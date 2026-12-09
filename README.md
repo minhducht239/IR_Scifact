@@ -30,6 +30,7 @@ d:\IR_Scifact\
 │   └── SciFact_IR_Colab_Demo.ipynb    # Notebook chạy trọn gói trên Google Colab & Local
 ├── app/streamlit_app.py               # Ứng dụng Web Hỏi đáp & Trực quan hóa
 ├── run_demo.ps1                       # Script mở nhanh Web Demo trên Windows Local
+├── PLAN_TEAM.md                       # Kế hoạch mở rộng & phân công 4 thành viên Nhóm 13
 └── results/                           # Bảng kết quả (.csv), run files (.json), biểu đồ (.png), báo cáo lỗi (.md)
 ```
 

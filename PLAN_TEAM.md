@@ -1,0 +1,124 @@
+# Kế hoạch Mở rộng & Phân công Nhóm 13 — SciFact IR (IT5411)
+
+- **Học phần:** IT5411 — Hệ thống Truy xuất Thông tin (Information Retrieval)
+- **GVHD:** PGS. TS. Lê Thanh Hương
+- **Đề tài:** Scientific Document Retrieval on SciFact
+- **Repository:** https://github.com/minhducht239/IR_Scifact
+- **Colab 1-click:** https://colab.research.google.com/github/minhducht239/IR_Scifact/blob/main/notebooks/SciFact_IR_Colab_Demo.ipynb
+
+---
+
+## 1. Tóm tắt Trạng thái Repo Hiện tại
+
+### 1.1. Thành phần đã hoàn thiện
+- **Dữ liệu & Dịch truy vấn:** `src/data/loader.py` (tải chuẩn BEIR SciFact: `5,183` abstracts, `809` train / `300` test claims, `339` test qrels), `src/data/translate_vi.py` (dịch cục bộ 300 test claims EN→VI bằng `facebook/nllb-200-distilled-600M` → `data/processed/queries_vi.jsonl`).
+- **Stage 1 (Retrieval):**
+  - Sparse: `src/retrieval/bm25.py` (BM25Okapi với tokenizer thân thiện thuật ngữ y sinh).
+  - Dense: `src/retrieval/dense.py` (`Qwen/Qwen3-Embedding-0.6B`, `intfloat/multilingual-e5-base` + FAISS `IndexFlatIP`).
+  - Hybrid: `src/retrieval/hybrid.py` (**RRF** & **Linear Score Fusion** Min-Max / Z-Score, tinh chỉnh $\alpha$ trên tập `train`).
+- **Stage 2 (Reranking):** `src/reranking/cross_encoder.py` (`BAAI/bge-reranker-base` & `Qwen/Qwen3-Reranker-0.6B` tối ưu `logits_to_keep=1` + dynamic length-sorted batching).
+- **Đánh giá & Phân tích lỗi:** `src/evaluation/metrics.py` (`nDCG@k`, `P@k`, `Recall@k`, `MRR`, `MAP`, `paired t-test`, `Wilcoxon`), `src/evaluation/error_analysis.py` → `results/error_analysis.md` + 6 biểu đồ (`results/figures/fig1`–`fig6`).
+- **Demo & Triển khai:** `app/streamlit_app.py` (trích xuất câu bằng chứng 100% offline + RAG API tùy chọn, hỗ trợ EN & VI), `run_demo.ps1` (Local Windows) và `notebooks/SciFact_IR_Colab_Demo.ipynb` (Google Colab + Cloudflare Quick Tunnel).
+
+### 1.2. Bảng Kết quả Baseline hiện có (`SciFact Test` — 300 claims)
+
+| Chế độ | Cấu hình | nDCG@10 | P@1 | Recall@10 | Recall@50 | MRR@10 | MAP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **EN → EN** | BM25 (title + abstract) | 0.6708 | 0.5467 | 0.7928 | 0.8726 | 0.6390 | 0.6312 |
+| **EN → EN** | Dense (`multilingual-e5-base`) | 0.6939 | 0.5833 | 0.8072 | 0.9020 | 0.6656 | 0.6588 |
+| **EN → EN** | Dense (`Qwen3-Embedding-0.6B`) | 0.7079 | 0.5700 | 0.8410 | 0.9133 | 0.6698 | 0.6649 |
+| **EN → EN** | Hybrid RRF (`BM25 + Qwen3-Emb`, k=60) | 0.7124 | 0.5867 | 0.8394 | 0.9327 | 0.6771 | 0.6723 |
+| **EN → EN** | Hybrid Linear Z-Score (α=0.6) | 0.7458 | 0.6300 | 0.8669 | 0.9367 | 0.7120 | 0.7077 |
+| **EN → EN** | Hybrid RRF + `bge-reranker-base` (N=50) | 0.7179 | 0.6033 | 0.8438 | 0.9327 | 0.6853 | 0.6781 |
+| **EN → EN** | **Hybrid RRF + `Qwen3-Reranker-0.6B` (N=50)** | **0.7735** | **0.6800** | **0.8812** | **0.9327** | **0.7448** | **0.7393** |
+| **VI → EN** | VI → BM25 (Direct Lexical) | 0.1146 | 0.0800 | 0.1567 | 0.2744 | 0.1024 | 0.1076 |
+| **VI → EN** | VI → Dense (`multilingual-e5-base`) | 0.5988 | 0.4800 | 0.7310 | 0.8289 | 0.5657 | 0.5582 |
+| **VI → EN** | VI → Dense (`Qwen3-Embedding-0.6B`) | 0.6403 | 0.4800 | 0.8082 | 0.9050 | 0.5902 | 0.5890 |
+| **VI → EN** | **VI → Hybrid + `Qwen3-Reranker-0.6B` (N=50)** | **0.7258** | **0.6100** | **0.8496** | **0.8793** | **0.6964** | **0.6839** |
+
+---
+
+## 2. Phân công Công việc Mở rộng (4 Thành viên)
+
+> Mỗi thành viên làm việc trên **1 nhánh Git độc lập** để tránh xung đột code. Vai trò có thể hoán đổi linh hoạt nếu nhóm cần điều chỉnh.
+
+### Thành viên 1 — Hoàng Trần Minh Đức *(Lead · Corpus Scaling & Vector Indexing ANN)*
+- **Nhánh Git:** `feat/corpus-scaling-ann`
+- **Mục tiêu:** Kiểm chứng độ bền và khả năng mở rộng của hệ thống khi kích thước kho tài liệu tăng 5x–20x.
+- **Checklist công việc:**
+  - [ ] Tạo tập corpus mở rộng theo các mốc **5K → 25K → 50K → 100K abstracts** (giữ nguyên 300 test claims + `qrels` của SciFact, trộn thêm distractors y sinh từ **TREC-COVID** hoặc **SciFact-Open**).
+  - [ ] Cài đặt module chỉ mục vector xấp xỉ (`src/retrieval/ann_index.py`) so sánh **FAISS Exact (`IndexFlatIP`)** với **ANN (`IVF-Flat`, `HNSW`)** theo các chỉ số: `nDCG@10`, `Recall@k`, độ trễ (`ms/q`), dung lượng RAM.
+  - [ ] Viết `scripts/06_corpus_scaling.py` chạy benchmark và xuất bảng `results/scaling_metrics.csv`.
+  - [ ] Vẽ biểu đồ đường cong suy giảm hiệu năng (BM25 vs Dense vs Hybrid vs Reranker) theo kích thước corpus và biểu đồ đánh đổi Recall–Latency của ANN.
+  - [ ] Review & merge PR của các thành viên, kiểm thử lại toàn bộ notebook trên Google Colab.
+
+---
+
+### Thành viên 2 — Phạm Đức Mạnh *(Đa-Dataset BEIR & Tối ưu Fusion/Rerank)*
+- **Nhánh Git:** `feat/multi-dataset-beir`
+- **Mục tiêu:** Chứng minh khả năng tổng quát hóa Zero-Shot trên nhiều bộ dữ liệu khoa học (gồm cả nhãn đa mức 0/1/2) và đẩy điểm pipeline chính lên cao hơn.
+- **Checklist công việc:**
+  - [ ] Mở rộng loader & viết `scripts/07_eval_multidataset.py` đánh giá Zero-Shot trên thêm tối thiểu 2 bộ chuẩn BEIR:
+    - [ ] **`SCIDOCS`** (`25,657` docs, `1,000` queries).
+    - [ ] **`NFCorpus`** (`3,633` docs, `323` queries, **nhãn đa mức 0/1/2**).
+    - [ ] *(Tùy chọn trên Colab GPU)* **`TREC-COVID`** (`171,332` docs, 50 queries, nhãn đa mức 0/1/2).
+  - [ ] Đánh giá thêm trên **`SciFact-Full` (`train + test = 1,109` claims)** song song với `SciFact-Test (300 claims)` để tăng sức mạnh kiểm định thống kê.
+  - [ ] Thử nghiệm tối ưu pipeline chính: nối **`Hybrid Linear (Z-Score / Min-Max)` + `Qwen3-Reranker-0.6B`** và tinh chỉnh BM25 (`k1, b`) / Weighted RRF để kiểm tra khả năng vượt mốc `0.7735`.
+  - [ ] Xuất `results/multidataset_summary.csv` và biểu đồ so sánh đa-dataset.
+
+---
+
+### Thành viên 3 — Phạm Đặng Mai Hương *(Cross-lingual VI→EN Chuyên sâu & Phân tích Lỗi)*
+- **Nhánh Git:** `feat/crosslingual-error-analysis`
+- **Mục tiêu:** Nâng chiều sâu nghiên cứu cho phần truy vấn tiếng Việt và chuẩn hóa phần Phân tích lỗi cho báo cáo.
+- **Checklist công việc:**
+  - [ ] Kiểm tra & hiệu đính thủ công mẫu **50–100 claims tiếng Việt** từ `data/processed/queries_vi.jsonl` (đặc biệt thuật ngữ y sinh, tên gene/protein, câu phủ định) → lưu `data/processed/queries_vi_curated.jsonl` để so sánh *dịch máy (NLLB)* vs *tiếng Việt chuẩn chuyên ngành*.
+  - [ ] Cài đặt thực nghiệm **Translate-Test** (`scripts/08_translate_test_vi.py`): dịch ngược truy vấn VI → EN rồi chạy pipeline EN `Hybrid + Reranker`, đối chiếu trực tiếp với **Direct Cross-lingual (VI → EN)** về `nDCG@10` và độ trễ.
+  - [ ] Phân tích định lượng toàn bộ lỗi từ `results/error_analysis.md` và `results/query_diagnostics.csv`: lập bảng phân loại nguyên nhân lỗi theo tỷ lệ % (lệch từ vựng chuyên ngành, câu phủ định/refute, nhiễu đồng chủ đề, cắt độ dài abstract) → xuất `results/error_taxonomy.md`.
+  - [ ] Tuyển chọn 4–6 case study trực quan nhất (Dense thắng BM25, BM25 thắng Dense, Hybrid cứu recall, Reranker hồi quy) cho báo cáo và slide.
+
+---
+
+### Thành viên 4 — Nguyễn Đức Quang *(Nâng cấp Web App Q&A, Fact Verification & Báo cáo/Slide)*
+- **Nhánh Git:** `feat/qa-app-upgrade`
+- **Mục tiêu:** Biến ứng dụng demo thành điểm nhấn trực quan khi thuyết trình và tổng hợp báo cáo/slide cuối kỳ.
+- **Checklist công việc:**
+  - [ ] Nâng cấp `app/streamlit_app.py`:
+    - [ ] Thêm chế độ **So sánh song song 2 cấu hình (Side-by-Side)** (ví dụ `BM25` vs `Hybrid + Qwen3-Reranker` cho cùng 1 truy vấn).
+    - [ ] Thêm module **Kiểm chứng lập trường nhẹ (`src/qa/verifier.py`)** gắn nhãn *Support / Refute / Neutral* trên câu bằng chứng top đầu (dùng NLI cross-encoder nhẹ như `cross-encoder/nli-deberta-v3-small`).
+    - [ ] Thêm tùy chọn chuyển đổi corpus (`SciFact 5K` / `SciFact Expanded 50K` / `SCIDOCS`) ngay trên sidebar.
+  - [ ] Xây dựng **kịch bản demo 5 phút** (3 truy vấn EN + 2 truy vấn VI) kiểm thử chạy mượt trên cả Local và Colab Cloudflare Tunnel.
+  - [ ] Tổng hợp bảng kết quả & biểu đồ từ cả 4 thành viên để hoàn thiện **Báo cáo cuối kỳ** và **Slide thuyết trình**.
+
+---
+
+## 3. Lộ trình Thực hiện Đề xuất (3 Tuần)
+
+| Tuần | Mục tiêu chính | Deliverable chốt cuối tuần |
+| :--- | :--- | :--- |
+| **Tuần 1** | Triển khai độc lập trên 4 nhánh `feat/*`. | Code chạy xong trên máy cá nhân / Colab, xuất file CSV kết quả vào `results/`. |
+| **Tuần 2** | Mở Pull Request, review & merge vào `main`; nâng cấp Streamlit v2. | Repo `main` tích hợp đủ 4 phần, kiểm thử chạy sạch trên Colab T4. |
+| **Tuần 3** | Viết báo cáo, đồng bộ biểu đồ, làm slide & diễn tập demo. | Báo cáo hoàn chỉnh + Slide + Kịch bản demo live (Local & Colab). |
+
+---
+
+## 4. Quy ước Git cho Cả Nhóm
+
+```bash
+# 1. Clone repo và tạo nhánh riêng theo phân công
+git clone https://github.com/minhducht239/IR_Scifact.git
+cd IR_Scifact
+git checkout -b feat/<ten-nhanh-cua-ban>
+
+# 2. Sau khi code & chạy thực nghiệm xong (không commit .venv/, data/raw/, data/indexes/)
+git status
+git add <cac-file-da-sua>
+git commit -m "feat: mo ta ngan gon thay doi"
+git push -u origin feat/<ten-nhanh-cua-ban>
+
+# 3. Tạo Pull Request vào nhánh main trên GitHub để Lead review & merge
+```
+
+**Lưu ý khi commit:**
+- Không đẩy các file nặng (>50 MB) như `.venv/`, `data/raw/`, `data/indexes/` (đã được chặn trong `.gitignore`).
+- Đặt tên file kết quả riêng theo từng thí nghiệm (`scaling_metrics.csv`, `multidataset_summary.csv`, `error_taxonomy.md`, ...) để tránh ghi đè kết quả baseline gốc.
