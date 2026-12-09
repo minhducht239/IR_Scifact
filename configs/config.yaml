@@ -1,0 +1,77 @@
+# Configuration for Scientific Document Retrieval on SciFact (IT5411)
+
+paths:
+  raw_data_dir: "data/raw/scifact"
+  processed_data_dir: "data/processed"
+  indexes_dir: "data/indexes"
+  results_dir: "results"
+  figures_dir: "results/figures"
+  runs_dir: "results/runs"
+
+dataset:
+  name: "scifact"
+  beir_url: "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
+  eval_split: "test"
+  tune_split: "train"
+
+bm25:
+  k1: 1.5
+  b: 0.75
+  use_title: true
+  title_boost: 1  # number of times title is repeated in indexed text
+
+dense_models:
+  qwen3_emb:
+    model_name: "Qwen/Qwen3-Embedding-0.6B"
+    query_instruction: "Instruct: Given a scientific claim, retrieve relevant scientific paper abstracts that support or refute the claim\nQuery: "
+    doc_prefix: ""
+    max_length: 512
+    batch_size: 16
+    pooling: "last_token"
+    normalize: true
+    fp16: true
+  me5_base:
+    model_name: "intfloat/multilingual-e5-base"
+    query_instruction: "query: "
+    doc_prefix: "passage: "
+    max_length: 512
+    batch_size: 32
+    pooling: "mean"
+    normalize: true
+    fp16: true
+
+hybrid:
+  candidate_pool: 100
+  rrf_k: 60
+  rrf_k_ablation: [10, 30, 60, 100]
+  linear_alphas: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  default_alpha: 0.6  # tuned on train split during experiments
+
+rerankers:
+  bge_base:
+    model_name: "BAAI/bge-reranker-base"
+    type: "sequence_classification"
+    max_length: 512
+    batch_size: 32
+    fp16: true
+  qwen3_reranker:
+    model_name: "Qwen/Qwen3-Reranker-0.6B"
+    type: "qwen3_causal"
+    instruction: "Given a scientific claim, judge whether the abstract provides relevant evidence that supports or refutes the claim."
+    max_length: 640
+    batch_size: 16
+    fp16: true
+
+evaluation:
+  top_k_retrieve: 100
+  rerank_top_n: 50
+  rerank_top_n_ablation: [10, 20, 50]
+  ndcg_ks: [5, 10]
+  precision_ks: [1, 5, 10]
+  recall_ks: [5, 10, 20, 50, 100]
+  mrr_k: 10
+  map_k: 100
+
+qa:
+  sentence_top_k: 3
+  min_sentence_chars: 25

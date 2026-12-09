@@ -1,0 +1,27 @@
+# Core ML & Transformers (PyTorch CUDA installed separately via cu124/cu126 index)
+transformers>=4.51.0
+sentence-transformers>=3.4.0
+accelerate>=1.0.0
+huggingface-hub>=0.28.0
+
+# Retrieval & Vector Search
+faiss-cpu>=1.8.0
+rank-bm25>=0.2.2
+
+# Dataset & Evaluation
+datasets>=3.0.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+numpy>=1.26.0
+pandas>=2.1.0
+
+# Visualization & Config
+matplotlib>=3.8.0
+seaborn>=0.13.0
+pyyaml>=6.0
+tqdm>=4.66.0
+
+# Cross-lingual Translation & Web App
+sentencepiece>=0.2.0
+streamlit>=1.38.0
+requests>=2.31.0
