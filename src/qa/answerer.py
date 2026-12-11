@@ -48,13 +48,15 @@ def extract_evidence_sentences(
     """
     candidates: List[Dict] = []
     for doc in retrieved_docs[:5]:
-        sents = split_sentences(doc.get("text", ""), min_chars=min_chars)
+        sents = doc.get("sentences") or split_sentences(doc.get("text", ""), min_chars=min_chars)
         for s in sents:
+            if len(s.strip()) < min_chars:
+                continue
             candidates.append(
                 {
                     "doc_id": doc["doc_id"],
                     "title": doc["title"],
-                    "sentence": s,
+                    "sentence": s.strip(),
                     "doc_rank": doc["rank"],
                 }
             )
@@ -64,7 +66,10 @@ def extract_evidence_sentences(
     if dense_retriever is not None:
         q_emb = dense_retriever.encode_queries([query], show_progress=False)
         sent_texts = [
-            f"{dense_retriever.doc_prefix}{c['sentence']}" for c in candidates
+            f"{dense_retriever.doc_prefix}{c['title']}: {c['sentence']}"
+            if c.get("title")
+            else f"{dense_retriever.doc_prefix}{c['sentence']}"
+            for c in candidates
         ]
         s_embs = dense_retriever.encode_texts(sent_texts, show_progress=False)
         sims = (s_embs @ q_emb.T).reshape(-1)

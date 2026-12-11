@@ -1,4 +1,6 @@
-"""Unified SearchPipeline combining BM25, Dense, Hybrid Fusion, and Cross-Encoder Reranking."""
+"""Unified SearchPipeline combining FastBM25, Dense, Hybrid Fusion, Cross-Encoder Reranking,
+and Stage-3 Sentence-Level Evidence Retrieval on official allenai/scifact.
+"""
 
 from __future__ import annotations
 
@@ -9,9 +11,10 @@ from typing import Dict, List, Optional
 from src.config import load_config, resolve_path
 from src.data.loader import load_corpus
 from src.reranking.cross_encoder import CrossEncoderReranker
-from src.retrieval.bm25 import BM25Retriever
+from src.retrieval.bm25 import FastBM25Retriever
 from src.retrieval.dense import DenseRetriever
 from src.retrieval.hybrid import linear_fuse_single, rrf_fuse_single
+from src.retrieval.sentence_retriever import collect_candidate_sentences
 
 
 class SciFactSearchPipeline:
@@ -22,26 +25,22 @@ class SciFactSearchPipeline:
         self.raw_dir = resolve_path(self.cfg["paths"]["raw_data_dir"])
         self.indexes_dir = resolve_path(self.cfg["paths"]["indexes_dir"])
 
-        self.corpus = load_corpus(self.raw_dir)
-        self.bm25: Optional[BM25Retriever] = None
+        self.corpus = load_corpus(self.raw_dir, clean=True)
+        self.bm25: Optional[FastBM25Retriever] = None
         self.dense_retrievers: Dict[str, DenseRetriever] = {}
         self.rerankers: Dict[str, CrossEncoderReranker] = {}
 
-    def get_bm25(self) -> BM25Retriever:
+    def get_bm25(self) -> FastBM25Retriever:
         if self.bm25 is None:
-            bm25_dir = self.indexes_dir / "bm25"
-            if (bm25_dir / "bm25_index.pkl").exists():
-                self.bm25 = BM25Retriever.load(bm25_dir)
-            else:
-                bcfg = self.cfg["bm25"]
-                self.bm25 = BM25Retriever(
-                    k1=bcfg["k1"],
-                    b=bcfg["b"],
-                    use_title=bcfg["use_title"],
-                    title_boost=bcfg["title_boost"],
-                )
-                self.bm25.build_index(self.corpus)
-                self.bm25.save(bm25_dir)
+            bcfg = self.cfg["bm25"]
+            self.bm25 = FastBM25Retriever(
+                k1=bcfg["k1"],
+                b=bcfg["b"],
+                use_title=bcfg["use_title"],
+                title_boost=bcfg["title_boost"],
+                normalize_greek=True,
+            )
+            self.bm25.build_index(self.corpus)
         return self.bm25
 
     def get_dense(self, model_key: str = "qwen3_emb") -> DenseRetriever:
@@ -66,7 +65,7 @@ class SciFactSearchPipeline:
             self.dense_retrievers[model_key] = ret
         return self.dense_retrievers[model_key]
 
-    def get_reranker(self, reranker_key: str = "bge_base") -> CrossEncoderReranker:
+    def get_reranker(self, reranker_key: str = "qwen3_reranker") -> CrossEncoderReranker:
         if reranker_key not in self.rerankers:
             rcfg = self.cfg["rerankers"][reranker_key]
             self.rerankers[reranker_key] = CrossEncoderReranker(
@@ -84,15 +83,18 @@ class SciFactSearchPipeline:
         query: str,
         mode: str = "hybrid_rerank",
         dense_key: str = "qwen3_emb",
-        reranker_key: str = "bge_base",
+        reranker_key: str = "qwen3_reranker",
         fusion_method: str = "rrf",
         rrf_k: int = 60,
         alpha: float = 0.6,
         candidate_pool: int = 100,
-        rerank_top_n: int = 50,
-        top_k: int = 10,
+        rerank_top_n: int = 20,
+        top_k: int = 5,
+        with_evidence_sentences: bool = False,
+        evidence_top_k_abstracts: int = 3,
+        evidence_top_k_sentences: int = 3,
     ) -> Dict:
-        """Run end-to-end retrieval and return ranked results with per-stage metadata."""
+        """Run end-to-end retrieval and optionally Stage-3 sentence evidence ranking."""
         t0 = time.perf_counter()
         bm25_scores: Dict[str, float] = {}
         dense_scores: Dict[str, float] = {}
@@ -164,6 +166,7 @@ class SciFactSearchPipeline:
                     "doc_id": did,
                     "title": doc["title"],
                     "text": doc["text"],
+                    "sentences": doc.get("sentences", []),
                     "final_score": float(score),
                     "bm25_score": bm25_scores.get(did),
                     "bm25_rank": bm25_ranks.get(did),
@@ -175,6 +178,20 @@ class SciFactSearchPipeline:
                 }
             )
 
+        t_sent = 0.0
+        evidence_sentences: List[Dict] = []
+        if with_evidence_sentences and hits:
+            ts0 = time.perf_counter()
+            evidence_sentences = self.rank_evidence_sentences(
+                query=query,
+                hits=hits[:evidence_top_k_abstracts],
+                mode=mode,
+                dense_key=dense_key,
+                reranker_key=reranker_key,
+                top_k_sentences=evidence_top_k_sentences,
+            )
+            t_sent = (time.perf_counter() - ts0) * 1000.0
+
         return {
             "query": query,
             "mode": mode,
@@ -182,6 +199,71 @@ class SciFactSearchPipeline:
             "reranker_key": reranker_key if "rerank" in mode else None,
             "latency_stage1_ms": round(t_stage1, 2),
             "latency_rerank_ms": round(t_rerank, 2),
-            "latency_total_ms": round(t_stage1 + t_rerank, 2),
+            "latency_sentence_ms": round(t_sent, 2),
+            "latency_total_ms": round(t_stage1 + t_rerank + t_sent, 2),
             "hits": hits,
+            "evidence_sentences": evidence_sentences,
         }
+
+    def rank_evidence_sentences(
+        self,
+        query: str,
+        hits: List[Dict],
+        mode: str = "hybrid_rerank",
+        dense_key: str = "qwen3_emb",
+        reranker_key: str = "qwen3_reranker",
+        top_k_sentences: int = 3,
+    ) -> List[Dict]:
+        """Stage-3 sentence evidence ranking using official allenai/scifact pre-split sentences + title context."""
+        doc_rank_map = {h["doc_id"]: h["rank"] for h in hits}
+        cand_doc_ids = [h["doc_id"] for h in hits]
+        cand_pairs = collect_candidate_sentences(
+            cand_doc_ids, self.corpus, include_title_context=True
+        )
+        if not cand_pairs:
+            return []
+
+        if "rerank" in mode:
+            reranker = self.get_reranker(reranker_key)
+            scores = reranker.score_pairs([(query, txt) for _, txt in cand_pairs])
+            scorer_label = reranker_key
+        elif mode != "bm25":
+            dense = self.get_dense(dense_key)
+            q_emb = dense.encode_queries([query], show_progress=False)
+            s_embs = dense.encode_texts(
+                [f"{dense.doc_prefix}{txt}" for _, txt in cand_pairs], show_progress=False
+            )
+            scores = (s_embs @ q_emb.T).reshape(-1).tolist()
+            scorer_label = dense_key
+        else:
+            from src.retrieval.bm25 import tokenize
+
+            q_toks = set(tokenize(query, normalize_greek=True))
+            scores = [
+                len(q_toks & set(tokenize(txt, normalize_greek=True))) / max(1, len(q_toks))
+                for _, txt in cand_pairs
+            ]
+            scorer_label = "bm25"
+
+        ranked = sorted(
+            zip(cand_pairs, scores), key=lambda x: x[1], reverse=True
+        )[:top_k_sentences]
+
+        results: List[Dict] = []
+        for (sid, _), sc in ranked:
+            did, s_part = sid.split("::s")
+            s_idx = int(s_part)
+            doc = self.corpus[did]
+            raw_sent = doc["sentences"][s_idx] if s_idx < len(doc.get("sentences", [])) else ""
+            results.append(
+                {
+                    "doc_id": did,
+                    "doc_rank": doc_rank_map.get(did, 0),
+                    "sent_idx": s_idx,
+                    "title": doc["title"],
+                    "sentence": raw_sent,
+                    "score": float(sc),
+                    "scorer": scorer_label,
+                }
+            )
+        return results
