@@ -48,10 +48,10 @@
 - **Nhánh Git:** `feat/corpus-scaling-ann`
 - **Mục tiêu:** Kiểm chứng độ bền và khả năng mở rộng của hệ thống truy vấn khi kho tài liệu tăng 5x–20x.
 - **Checklist công việc:**
-  - [ ] Tạo tập corpus mở rộng theo các mốc **5K → 25K → 50K → 100K abstracts** (giữ nguyên 300 test claims + `qrels` của SciFact, trộn thêm distractors y sinh từ **TREC-COVID** hoặc **SciFact-Open**).
-  - [ ] Cài đặt module chỉ mục vector xấp xỉ (`src/retrieval/ann_index.py`) so sánh **FAISS Exact (`IndexFlatIP`)** với **ANN (`IVF-Flat`, `HNSW`)** theo các chỉ số: `nDCG@10`, `Recall@k`, độ trễ (`ms/q`), dung lượng RAM.
-  - [ ] Viết `scripts/06_corpus_scaling.py` chạy benchmark và xuất bảng `results/scaling_metrics.csv`.
-  - [ ] Vẽ biểu đồ đường cong suy giảm chất lượng (BM25 vs Dense vs Hybrid vs Reranker) theo kích thước corpus và biểu đồ đánh đổi Recall–Latency của ANN.
+  - [x] Tạo tập corpus mở rộng theo các mốc **5K → 25K → 50K → 100K abstracts** (giữ nguyên 300 test claims + `qrels` của SciFact, trộn thêm 94,817 distractors y sinh từ **TREC-COVID** qua `src/data/distractors.py`).
+  - [x] Cài đặt module chỉ mục vector xấp xỉ (`src/retrieval/ann_index.py`) so sánh **FAISS Exact (`IndexFlatIP`)** với **ANN (`IVF-Flat`, `HNSW`, `IVF-PQ`)** theo các chỉ số: `nDCG@10`, `Recall@k`, độ trễ (`ms/q`), dung lượng RAM.
+  - [x] Viết `scripts/06_corpus_scaling.py` (kèm `FastBM25Retriever` nhanh gấp 110x) chạy benchmark và xuất bảng `results/scaling_metrics.csv`, `results/ann_tradeoff.csv`.
+  - [x] Vẽ biểu đồ đường cong suy giảm chất lượng (`results/figures/fig7_corpus_scaling.png`) và biểu đồ đánh đổi Recall–Latency–RAM của ANN (`results/figures/fig8_ann_tradeoff.png`).
   - [ ] Review & merge PR của các thành viên, kiểm thử tái lập toàn bộ script trên Local và Colab.
 
 ---

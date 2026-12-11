@@ -92,16 +92,22 @@ class DenseRetriever:
     def encode_texts(
         self, texts: List[str], batch_size: int | None = None, show_progress: bool = False
     ) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, 1), dtype=np.float32)
         self._load_encoder()
         bs = batch_size or self.batch_size
-        all_embs: List[np.ndarray] = []
 
-        iterator = range(0, len(texts), bs)
+        # Length-sorted dynamic batching minimizes padding waste while preserving exact output order
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        sorted_texts = [texts[i] for i in order]
+        sorted_embs: List[np.ndarray] = []
+
+        iterator = range(0, len(sorted_texts), bs)
         if show_progress:
             iterator = tqdm(iterator, desc=f"Encoding ({self.model_name.split('/')[-1]})")
 
         for start in iterator:
-            batch_texts = texts[start : start + bs]
+            batch_texts = sorted_texts[start : start + bs]
             encoded = self.tokenizer(
                 batch_texts,
                 padding=True,
@@ -120,9 +126,12 @@ class DenseRetriever:
                 emb = F.normalize(emb.float(), p=2, dim=1)
             else:
                 emb = emb.float()
-            all_embs.append(emb.cpu().numpy().astype(np.float32))
+            sorted_embs.append(emb.cpu().numpy().astype(np.float32))
 
-        return np.vstack(all_embs) if all_embs else np.zeros((0, 1), dtype=np.float32)
+        stacked = np.vstack(sorted_embs)
+        out = np.empty_like(stacked)
+        out[order] = stacked
+        return out
 
     def encode_queries(
         self, queries: List[str], show_progress: bool = False
