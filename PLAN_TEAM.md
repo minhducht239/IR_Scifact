@@ -6,6 +6,8 @@
 - **Repository:** https://github.com/minhducht239/IR_Scifact
 - **Colab 1-click:** https://colab.research.google.com/github/minhducht239/IR_Scifact/blob/main/notebooks/SciFact_IR_Colab_Demo.ipynb
 
+> **Định hướng ưu tiên:** Tập trung **100% nguồn lực vào hệ thống truy vấn cốt lõi** (chất lượng truy xuất, tối ưu mô hình, mở rộng dữ liệu, chỉ mục vector, đa ngôn ngữ và đánh giá/phân tích lỗi chuyên sâu). **Không cần dựng hay nâng cấp giao diện web demo cụ thể** — việc minh họa truy vấn thực hiện trực tiếp qua CLI hoặc cell trong Notebook/Colab.
+
 ---
 
 ## 1. Tóm tắt Trạng thái Repo Hiện tại
@@ -18,7 +20,7 @@
   - Hybrid: `src/retrieval/hybrid.py` (**RRF** & **Linear Score Fusion** Min-Max / Z-Score, tinh chỉnh $\alpha$ trên tập `train`).
 - **Stage 2 (Reranking):** `src/reranking/cross_encoder.py` (`BAAI/bge-reranker-base` & `Qwen/Qwen3-Reranker-0.6B` tối ưu `logits_to_keep=1` + dynamic length-sorted batching).
 - **Đánh giá & Phân tích lỗi:** `src/evaluation/metrics.py` (`nDCG@k`, `P@k`, `Recall@k`, `MRR`, `MAP`, `paired t-test`, `Wilcoxon`), `src/evaluation/error_analysis.py` → `results/error_analysis.md` + 6 biểu đồ (`results/figures/fig1`–`fig6`).
-- **Demo & Triển khai:** `app/streamlit_app.py` (trích xuất câu bằng chứng 100% offline + RAG API tùy chọn, hỗ trợ EN & VI), `run_demo.ps1` (Local Windows) và `notebooks/SciFact_IR_Colab_Demo.ipynb` (Google Colab + Cloudflare Quick Tunnel).
+- **Tái lập thực nghiệm:** Bộ script `scripts/01_download_data.py` → `05_eval_vietnamese.py` và notebook `notebooks/SciFact_IR_Colab_Demo.ipynb` chạy được cả Local và Google Colab.
 
 ### 1.2. Bảng Kết quả Baseline hiện có (`SciFact Test` — 300 claims)
 
@@ -38,57 +40,57 @@
 
 ---
 
-## 2. Phân công Công việc Mở rộng (4 Thành viên)
+## 2. Phân công Công việc Mở rộng (4 Thành viên — 100% Tập trung Hệ thống Truy vấn)
 
-> Mỗi thành viên làm việc trên **1 nhánh Git độc lập** để tránh xung đột code. Vai trò có thể hoán đổi linh hoạt nếu nhóm cần điều chỉnh.
+> Mỗi thành viên phụ trách **1 trụ cột kỹ thuật IR độc lập** trên 1 nhánh Git riêng để tránh xung đột mã nguồn. Vai trò có thể hoán đổi linh hoạt nếu nhóm cần điều chỉnh.
 
-### Thành viên 1 — Hoàng Trần Minh Đức *(Lead · Corpus Scaling & Vector Indexing ANN)*
+### Thành viên 1 — Hoàng Trần Minh Đức *(Corpus Scaling & Chỉ mục Vector ANN)*
 - **Nhánh Git:** `feat/corpus-scaling-ann`
-- **Mục tiêu:** Kiểm chứng độ bền và khả năng mở rộng của hệ thống khi kích thước kho tài liệu tăng 5x–20x.
+- **Mục tiêu:** Kiểm chứng độ bền và khả năng mở rộng của hệ thống truy vấn khi kho tài liệu tăng 5x–20x.
 - **Checklist công việc:**
   - [ ] Tạo tập corpus mở rộng theo các mốc **5K → 25K → 50K → 100K abstracts** (giữ nguyên 300 test claims + `qrels` của SciFact, trộn thêm distractors y sinh từ **TREC-COVID** hoặc **SciFact-Open**).
   - [ ] Cài đặt module chỉ mục vector xấp xỉ (`src/retrieval/ann_index.py`) so sánh **FAISS Exact (`IndexFlatIP`)** với **ANN (`IVF-Flat`, `HNSW`)** theo các chỉ số: `nDCG@10`, `Recall@k`, độ trễ (`ms/q`), dung lượng RAM.
   - [ ] Viết `scripts/06_corpus_scaling.py` chạy benchmark và xuất bảng `results/scaling_metrics.csv`.
-  - [ ] Vẽ biểu đồ đường cong suy giảm hiệu năng (BM25 vs Dense vs Hybrid vs Reranker) theo kích thước corpus và biểu đồ đánh đổi Recall–Latency của ANN.
-  - [ ] Review & merge PR của các thành viên, kiểm thử lại toàn bộ notebook trên Google Colab.
+  - [ ] Vẽ biểu đồ đường cong suy giảm chất lượng (BM25 vs Dense vs Hybrid vs Reranker) theo kích thước corpus và biểu đồ đánh đổi Recall–Latency của ANN.
+  - [ ] Review & merge PR của các thành viên, kiểm thử tái lập toàn bộ script trên Local và Colab.
 
 ---
 
-### Thành viên 2 — Phạm Đức Mạnh *(Đa-Dataset BEIR & Tối ưu Fusion/Rerank)*
+### Thành viên 2 — Phạm Đức Mạnh *(Tổng quát hóa Đa-Dataset BEIR & SciFact-Full)*
 - **Nhánh Git:** `feat/multi-dataset-beir`
-- **Mục tiêu:** Chứng minh khả năng tổng quát hóa Zero-Shot trên nhiều bộ dữ liệu khoa học (gồm cả nhãn đa mức 0/1/2) và đẩy điểm pipeline chính lên cao hơn.
+- **Mục tiêu:** Chứng minh khả năng tổng quát hóa Zero-Shot của pipeline trên nhiều bộ dữ liệu khoa học (gồm cả nhãn đa mức 0/1/2) và cỡ mẫu truy vấn lớn hơn.
 - **Checklist công việc:**
-  - [ ] Mở rộng loader & viết `scripts/07_eval_multidataset.py` đánh giá Zero-Shot trên thêm tối thiểu 2 bộ chuẩn BEIR:
-    - [ ] **`SCIDOCS`** (`25,657` docs, `1,000` queries).
-    - [ ] **`NFCorpus`** (`3,633` docs, `323` queries, **nhãn đa mức 0/1/2**).
-    - [ ] *(Tùy chọn trên Colab GPU)* **`TREC-COVID`** (`171,332` docs, 50 queries, nhãn đa mức 0/1/2).
-  - [ ] Đánh giá thêm trên **`SciFact-Full` (`train + test = 1,109` claims)** song song với `SciFact-Test (300 claims)` để tăng sức mạnh kiểm định thống kê.
-  - [ ] Thử nghiệm tối ưu pipeline chính: nối **`Hybrid Linear (Z-Score / Min-Max)` + `Qwen3-Reranker-0.6B`** và tinh chỉnh BM25 (`k1, b`) / Weighted RRF để kiểm tra khả năng vượt mốc `0.7735`.
-  - [ ] Xuất `results/multidataset_summary.csv` và biểu đồ so sánh đa-dataset.
+  - [ ] Tổng quát hóa loader & viết `scripts/07_eval_multidataset.py` đánh giá Zero-Shot cùng pipeline trên thêm tối thiểu 2 bộ chuẩn BEIR:
+    - [ ] **`SCIDOCS`** (`25,657` docs, `1,000` queries — tăng 5x corpus, 3.3x số query).
+    - [ ] **`NFCorpus`** (`3,633` docs, `323` queries — **nhãn đa mức 0/1/2**, kiểm chứng rõ hơn bản chất `nDCG@10`).
+    - [ ] *(Tùy chọn trên Colab GPU)* **`TREC-COVID`** (`171,332` docs, 50 queries, ~66K qrels đa mức 0/1/2).
+  - [ ] Đánh giá thêm trên **`SciFact-Full` (`train + test = 1,109` claims, 1,258 qrels)** song song với `SciFact-Test (300 claims)` để tăng độ tin cậy kiểm định thống kê.
+  - [ ] Xuất `results/multidataset_summary.csv`, kiểm định thống kê từng bộ và vẽ biểu đồ so sánh đa-dataset.
 
 ---
 
 ### Thành viên 3 — Phạm Đặng Mai Hương *(Cross-lingual VI→EN Chuyên sâu & Phân tích Lỗi)*
 - **Nhánh Git:** `feat/crosslingual-error-analysis`
-- **Mục tiêu:** Nâng chiều sâu nghiên cứu cho phần truy vấn tiếng Việt và chuẩn hóa phần Phân tích lỗi cho báo cáo.
+- **Mục tiêu:** Nâng chiều sâu nghiên cứu cho phần truy vấn tiếng Việt và chuẩn hóa phân tích lỗi định lượng + định tính.
 - **Checklist công việc:**
   - [ ] Kiểm tra & hiệu đính thủ công mẫu **50–100 claims tiếng Việt** từ `data/processed/queries_vi.jsonl` (đặc biệt thuật ngữ y sinh, tên gene/protein, câu phủ định) → lưu `data/processed/queries_vi_curated.jsonl` để so sánh *dịch máy (NLLB)* vs *tiếng Việt chuẩn chuyên ngành*.
-  - [ ] Cài đặt thực nghiệm **Translate-Test** (`scripts/08_translate_test_vi.py`): dịch ngược truy vấn VI → EN rồi chạy pipeline EN `Hybrid + Reranker`, đối chiếu trực tiếp với **Direct Cross-lingual (VI → EN)** về `nDCG@10` và độ trễ.
+  - [ ] Cài đặt thực nghiệm **Translate-Test** (`scripts/08_translate_test_vi.py`): dịch ngược truy vấn VI → EN rồi chạy pipeline EN `Hybrid + Reranker`, đối chiếu trực tiếp với **Direct Cross-lingual (VI → EN)** về `nDCG@10`, `Recall@10` và độ trễ.
   - [ ] Phân tích định lượng toàn bộ lỗi từ `results/error_analysis.md` và `results/query_diagnostics.csv`: lập bảng phân loại nguyên nhân lỗi theo tỷ lệ % (lệch từ vựng chuyên ngành, câu phủ định/refute, nhiễu đồng chủ đề, cắt độ dài abstract) → xuất `results/error_taxonomy.md`.
-  - [ ] Tuyển chọn 4–6 case study trực quan nhất (Dense thắng BM25, BM25 thắng Dense, Hybrid cứu recall, Reranker hồi quy) cho báo cáo và slide.
+  - [ ] Tuyển chọn 4–6 case study tiêu biểu nhất (Dense thắng BM25, BM25 thắng Dense, Hybrid cứu recall, Reranker hồi quy) cho báo cáo và slide.
 
 ---
 
-### Thành viên 4 — Nguyễn Đức Quang *(Nâng cấp Web App Q&A, Fact Verification & Báo cáo/Slide)*
-- **Nhánh Git:** `feat/qa-app-upgrade`
-- **Mục tiêu:** Biến ứng dụng demo thành điểm nhấn trực quan khi thuyết trình và tổng hợp báo cáo/slide cuối kỳ.
+### Thành viên 4 — Nguyễn Đức Quang *(Tối ưu Lõi Truy xuất: Fusion, Query Expansion & Reranking)*
+- **Nhánh Git:** `feat/retrieval-optimization`
+- **Mục tiêu:** Cải tiến thuật toán ở cả Stage 1 và Stage 2 nhằm đẩy hiệu năng truy vấn vượt mốc baseline `nDCG@10 = 0.7735` trên SciFact.
 - **Checklist công việc:**
-  - [ ] Nâng cấp `app/streamlit_app.py`:
-    - [ ] Thêm chế độ **So sánh song song 2 cấu hình (Side-by-Side)** (ví dụ `BM25` vs `Hybrid + Qwen3-Reranker` cho cùng 1 truy vấn).
-    - [ ] Thêm module **Kiểm chứng lập trường nhẹ (`src/qa/verifier.py`)** gắn nhãn *Support / Refute / Neutral* trên câu bằng chứng top đầu (dùng NLI cross-encoder nhẹ như `cross-encoder/nli-deberta-v3-small`).
-    - [ ] Thêm tùy chọn chuyển đổi corpus (`SciFact 5K` / `SciFact Expanded 50K` / `SCIDOCS`) ngay trên sidebar.
-  - [ ] Xây dựng **kịch bản demo 5 phút** (3 truy vấn EN + 2 truy vấn VI) kiểm thử chạy mượt trên cả Local và Colab Cloudflare Tunnel.
-  - [ ] Tổng hợp bảng kết quả & biểu đồ từ cả 4 thành viên để hoàn thiện **Báo cáo cuối kỳ** và **Slide thuyết trình**.
+  - [ ] **Tối ưu Stage 1 (Sparse & Hybrid):**
+    - [ ] Tinh chỉnh tham số BM25 (`k1`, `b`, `title_boost`) trên tập `train`, thử nghiệm thêm **Pseudo-Relevance Feedback (PRF / RM3)** hoặc Query Expansion nhẹ cho BM25.
+    - [ ] Thử nghiệm **Weighted RRF** và nối trực tiếp **`Hybrid Linear (Z-Score / Min-Max)`** vào Stage 2 Cross-Encoder (so sánh với `Hybrid RRF k=60 + Reranker`).
+  - [ ] **Tối ưu Stage 2 (Reranking & Score Blending):**
+    - [ ] So sánh thêm 1 mô hình Cross-Encoder đa ngôn ngữ mạnh hơn (ví dụ `BAAI/bge-reranker-v2-m3`) với `bge-reranker-base` và `Qwen3-Reranker-0.6B`.
+    - [ ] Thử nghiệm **Score Blending** kết hợp điểm Stage 1 (Hybrid) + điểm Stage 2 (Cross-Encoder) để giảm các ca *Reranker Regressions*.
+  - [ ] Viết `scripts/09_optimization_ablations.py` xuất `results/optimization_metrics.csv` + script CLI gọn (`scripts/query_cli.py`) để chạy thử nhanh truy vấn EN/VI trên terminal/Colab (không cần web UI), đồng thời tổng hợp bảng số liệu & biểu đồ cuối kỳ từ cả 4 thành viên.
 
 ---
 
@@ -96,9 +98,9 @@
 
 | Tuần | Mục tiêu chính | Deliverable chốt cuối tuần |
 | :--- | :--- | :--- |
-| **Tuần 1** | Triển khai độc lập trên 4 nhánh `feat/*`. | Code chạy xong trên máy cá nhân / Colab, xuất file CSV kết quả vào `results/`. |
-| **Tuần 2** | Mở Pull Request, review & merge vào `main`; nâng cấp Streamlit v2. | Repo `main` tích hợp đủ 4 phần, kiểm thử chạy sạch trên Colab T4. |
-| **Tuần 3** | Viết báo cáo, đồng bộ biểu đồ, làm slide & diễn tập demo. | Báo cáo hoàn chỉnh + Slide + Kịch bản demo live (Local & Colab). |
+| **Tuần 1** | Triển khai độc lập 4 nhánh IR lõi (`scaling`, `multi-dataset`, `cross-lingual + error`, `retrieval-optimization`). | Script chạy xong trên máy cá nhân / Colab, xuất file CSV kết quả vào `results/`. |
+| **Tuần 2** | Mở Pull Request, review & merge vào `main`; chạy kiểm thử chéo & kiểm định thống kê toàn hệ thống. | Repo `main` tích hợp đủ 4 phần, tái lập được toàn bộ bảng số liệu và biểu đồ. |
+| **Tuần 3** | Tổng hợp số liệu, đồng bộ biểu đồ, hoàn thiện báo cáo cuối kỳ & slide thuyết trình. | Báo cáo hoàn chỉnh + Slide + minh họa truy vấn nhanh qua CLI/Colab Notebook. |
 
 ---
 
@@ -121,4 +123,4 @@ git push -u origin feat/<ten-nhanh-cua-ban>
 
 **Lưu ý khi commit:**
 - Không đẩy các file nặng (>50 MB) như `.venv/`, `data/raw/`, `data/indexes/` (đã được chặn trong `.gitignore`).
-- Đặt tên file kết quả riêng theo từng thí nghiệm (`scaling_metrics.csv`, `multidataset_summary.csv`, `error_taxonomy.md`, ...) để tránh ghi đè kết quả baseline gốc.
+- Đặt tên file kết quả riêng theo từng thí nghiệm (`scaling_metrics.csv`, `multidataset_summary.csv`, `optimization_metrics.csv`, `error_taxonomy.md`, ...) để tránh ghi đè kết quả baseline gốc.
