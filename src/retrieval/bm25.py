@@ -30,12 +30,39 @@ ENGLISH_STOPWORDS = frozenset(
     }
 )
 
+GREEK_TO_ASCII = {
+    "α": "alpha",
+    "β": "beta",
+    "γ": "gamma",
+    "δ": "delta",
+    "ε": "epsilon",
+    "ζ": "zeta",
+    "η": "eta",
+    "θ": "theta",
+    "κ": "kappa",
+    "λ": "lambda",
+    "μ": "mu",
+    "ν": "nu",
+    "π": "pi",
+    "ρ": "rho",
+    "σ": "sigma",
+    "τ": "tau",
+    "φ": "phi",
+    "ω": "omega",
+}
+
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-+][a-z0-9]+)*")
 
 
-def tokenize(text: str, remove_stopwords: bool = True) -> List[str]:
+def tokenize(
+    text: str, remove_stopwords: bool = True, normalize_greek: bool = False
+) -> List[str]:
     """Tokenize scientific text while preserving biomedical terms and also emitting sub-tokens."""
     lowered = text.lower()
+    if normalize_greek:
+        for ch, name in GREEK_TO_ASCII.items():
+            if ch in lowered:
+                lowered = lowered.replace(ch, name)
     raw_tokens = TOKEN_RE.findall(lowered)
     tokens: List[str] = []
     for tok in raw_tokens:
@@ -157,6 +184,7 @@ class FastBM25Retriever:
         title_boost: int = 1,
         remove_stopwords: bool = True,
         epsilon: float = 0.25,
+        normalize_greek: bool = False,
     ) -> None:
         self.k1 = k1
         self.b = b
@@ -164,6 +192,7 @@ class FastBM25Retriever:
         self.title_boost = title_boost
         self.remove_stopwords = remove_stopwords
         self.epsilon = epsilon
+        self.normalize_greek = normalize_greek
 
         self.doc_ids: List[str] = []
         self.vocab: Dict[str, int] = {}
@@ -183,7 +212,11 @@ class FastBM25Retriever:
             text = format_document(
                 corpus[did], use_title=self.use_title, title_boost=self.title_boost
             )
-            toks = tokenize(text, remove_stopwords=self.remove_stopwords)
+            toks = tokenize(
+                text,
+                remove_stopwords=self.remove_stopwords,
+                normalize_greek=self.normalize_greek,
+            )
             doc_lens[d_idx] = float(len(toks))
             counts = Counter(toks)
             for term, tf in counts.items():
@@ -220,7 +253,11 @@ class FastBM25Retriever:
     def search(self, query: str, top_k: int = 100) -> List[Tuple[str, float]]:
         if self.weight_csc is None:
             raise RuntimeError("FastBM25 index not built.")
-        q_tokens = tokenize(query, remove_stopwords=self.remove_stopwords)
+        q_tokens = tokenize(
+            query,
+            remove_stopwords=self.remove_stopwords,
+            normalize_greek=self.normalize_greek,
+        )
         if not q_tokens:
             return []
         q_counts = Counter(q_tokens)

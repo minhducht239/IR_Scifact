@@ -1,7 +1,7 @@
 # Configuration for Scientific Document Retrieval on SciFact (IT5411)
 
 paths:
-  raw_data_dir: "data/raw/scifact"
+  raw_data_dir: "data/raw/allenai_scifact"
   processed_data_dir: "data/processed"
   indexes_dir: "data/indexes"
   results_dir: "results"
@@ -9,10 +9,12 @@ paths:
   runs_dir: "results/runs"
 
 dataset:
-  name: "scifact"
-  beir_url: "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
-  eval_split: "test"
-  tune_split: "train"
+  name: "allenai/scifact"
+  hf_page: "https://huggingface.co/datasets/allenai/scifact"
+  allenai_url: "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
+  eval_split: "dev"   # 300 labeled dev claims (claims_test.jsonl has hidden labels)
+  tune_split: "train" # 809 labeled train claims
+  qrel_mode: "cited"  # "cited" (all 300 dev claims) or "evidence" (188 verifiable claims)
 
 bm25:
   k1: 1.5

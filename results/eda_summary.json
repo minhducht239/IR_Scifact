@@ -1,14 +1,32 @@
 {
+  "dataset_source": "allenai/scifact (https://huggingface.co/datasets/allenai/scifact)",
   "num_corpus_docs": 5183,
+  "num_structured_abstracts": 977,
   "avg_title_words": 12.82,
   "avg_abstract_words": 201.81,
   "median_abstract_words": 192.0,
-  "num_train_queries": 809,
-  "num_train_qrels": 919,
-  "num_test_queries": 300,
-  "num_test_qrels": 339,
-  "avg_relevant_per_test_query": 1.13,
-  "max_relevant_per_test_query": 5,
-  "avg_test_query_words": 12.51,
-  "avg_query_gold_lexical_overlap": 0.4883
+  "avg_sentences_per_abstract": 8.87,
+  "num_train_claims": 809,
+  "train_label_distribution": {
+    "NEI": 304,
+    "CONTRADICT": 173,
+    "SUPPORT": 332
+  },
+  "num_dev_claims": 300,
+  "dev_label_distribution": {
+    "NEI": 112,
+    "SUPPORT": 124,
+    "CONTRADICT": 64
+  },
+  "num_test_unlabeled_claims": 300,
+  "num_dev_cited_qrels": 339,
+  "num_dev_evidence_claims": 188,
+  "num_dev_evidence_qrels": 209,
+  "avg_evidence_sentences_per_verifiable_claim": 1.95,
+  "avg_relevant_per_dev_query": 1.13,
+  "max_relevant_per_dev_query": 5,
+  "avg_dev_query_words": 12.51,
+  "avg_lexical_overlap_all_300": 0.4883,
+  "avg_lexical_overlap_verifiable_188": 0.5682,
+  "avg_lexical_overlap_nei_112": 0.3285
 }
