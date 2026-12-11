@@ -1,0 +1,17 @@
+regime,method,latency_ms_per_query,nDCG@10,P@1,Recall@10,Recall@50,MRR@10,MAP
+EN -> EN (Original),BM25,0.0,0.6708,0.5467,0.7928,0.8726,0.639,0.6312
+EN -> EN (Original),Dense (mE5-base),0.0,0.6939,0.5833,0.8072,0.902,0.6656,0.6588
+EN -> EN (Original),Dense (Qwen3-Emb),0.0,0.7079,0.57,0.841,0.9133,0.6698,0.6649
+EN -> EN (Original),Hybrid RRF (k=60),0.0,0.7124,0.5867,0.8394,0.9327,0.6771,0.6723
+EN -> EN (Original),Hybrid + Qwen3-Reranker,0.0,0.769,0.6733,0.8786,0.9327,0.7402,0.7329
+Direct VI -> EN,BM25,0.0,0.1146,0.08,0.1567,0.2744,0.1024,0.1076
+Direct VI -> EN,Dense (mE5-base),0.0,0.5988,0.48,0.731,0.8289,0.5657,0.5582
+Direct VI -> EN,Dense (Qwen3-Emb),0.0,0.6403,0.48,0.8082,0.905,0.5902,0.589
+Direct VI -> EN,Hybrid RRF (k=60),0.0,0.4378,0.2133,0.6946,0.8793,0.3601,0.3664
+Direct VI -> EN,Hybrid + Qwen3-Reranker,0.0,0.7258,0.61,0.8496,0.8793,0.6964,0.6839
+Translate-Test (VI->EN->EN),BM25,48.77,0.5917,0.4633,0.7269,0.8543,0.5552,0.5523
+Translate-Test (VI->EN->EN),Dense (mE5-base),50.62,0.6641,0.5433,0.7872,0.8953,0.6329,0.6258
+Translate-Test (VI->EN->EN),Dense (Qwen3-Emb),53.62,0.6837,0.5467,0.8282,0.89,0.6436,0.6367
+Translate-Test (VI->EN->EN),Hybrid RRF (k=60),53.77,0.6756,0.5433,0.8172,0.92,0.6403,0.6315
+Translate-Test (VI->EN->EN),Hybrid Linear (α=0.6),53.77,0.704,0.58,0.8424,0.9133,0.6663,0.6598
+Translate-Test (VI->EN->EN),Hybrid + Qwen3-Reranker,941.34,0.7303,0.62,0.856,0.92,0.6978,0.6891

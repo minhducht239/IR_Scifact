@@ -1,0 +1,7 @@
+vi_source,method,n_queries,nDCG@10,P@1,Recall@10,MRR@10,MAP
+NLLB Raw VI,Dense (mE5-base),60,0.6387,0.6,0.7017,0.6309,0.6224
+NLLB Raw VI,Dense (Qwen3-Emb),60,0.7002,0.55,0.85,0.6544,0.6529
+NLLB Raw VI,Hybrid + Qwen3-Reranker,60,0.7605,0.6667,0.8467,0.7346,0.7308
+Curated Biomedical VI,Dense (mE5-base),60,0.6782,0.5833,0.8133,0.6466,0.6313
+Curated Biomedical VI,Dense (Qwen3-Emb),60,0.7263,0.6,0.8833,0.6837,0.6767
+Curated Biomedical VI,Hybrid + Qwen3-Reranker,60,0.7917,0.6833,0.8883,0.759,0.7603
