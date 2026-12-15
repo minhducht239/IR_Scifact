@@ -1,0 +1,7 @@
+benchmark,model_variant,nDCG@10,P@1,Recall@10,Recall@50,MRR@10,MAP
+SciFact Dev (EN->EN),Zero-Shot,0.6938,0.5833,0.8072,0.902,0.6653,0.6587
+SciFact Dev (VI->EN),Zero-Shot,0.5988,0.48,0.731,0.8289,0.5656,0.5581
+NFCorpus (Out-of-Domain),Zero-Shot,0.3264,0.4427,0.1553,0.2424,0.5181,0.1452
+SciFact Dev (EN->EN),Fine-Tuned (SciFact Train),0.7729,0.6867,0.8691,0.959,0.75,0.7439
+SciFact Dev (VI->EN),Fine-Tuned (SciFact Train),0.681,0.5633,0.811,0.9197,0.6482,0.6411
+NFCorpus (Out-of-Domain),Fine-Tuned (SciFact Train),0.274,0.3622,0.1377,0.2349,0.4462,0.1207
