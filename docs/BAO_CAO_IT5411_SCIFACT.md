@@ -18,7 +18,7 @@
 | 1 | **Hoàng Trần Minh Đức** | Pipeline truy xuất đa giai đoạn trên `allenai/scifact`, phân rã nhãn `SUPPORT/CONTRADICT/NEI`, Truy xuất mức câu |
 | 2 | **Phạm Đức Mạnh** | Đánh giá tổng quát hóa Đa-Dataset BEIR (`NFCorpus`, `SCIDOCS`), `SciFact-Full` & 5-Fold Cross-Validation |
 | 3 | **Phạm Đặng Mai Hương** | Truy vấn chéo ngôn ngữ Tiếng Việt → Tiếng Anh (hiệu đính y sinh, đối chứng) & Phân loại lỗi định lượng |
-| 4 | **Nguyễn Đức Quang** | Tinh chỉnh BM25 y sinh, Hybrid Fusion (RRF / Linear Z-Score), tối ưu Top-N Reranking & Notebook Demo Colab/Kaggle |
+| 4 | **Nguyễn Đức Quang** | Tinh chỉnh Hybrid Fusion (RRF / Linear Z-Score), tối ưu Top-N Reranking & Notebook Demo Colab/Kaggle |
 
 **Mã nguồn dự án:** https://github.com/minhducht239/IR_Scifact  
 **Hà Nội, năm 2026**
@@ -31,7 +31,7 @@
 
 Trong bối cảnh khối lượng công bố khoa học tăng trưởng theo cấp số nhân, việc tìm kiếm chính xác các bài báo và câu bằng chứng liên quan cho một phát biểu khoa học (*scientific claim*) đặt ra nhiều thách thức về lệch từ vựng chuyên ngành, thuật ngữ đồng nghĩa, biểu thức phủ định và khả năng mở rộng khi kho tài liệu lớn lên. Báo cáo này trình bày quá trình thiết kế, triển khai và đánh giá hệ thống truy vấn thông tin khoa học trên bộ dữ liệu **`allenai/scifact`** (`5,183` abstracts khoa học, `809` train / `300` labeled dev claims kèm nhãn `SUPPORT`, `CONTRADICT`, `NEI` và câu bằng chứng `evidence_sentences`).
 
-Hệ thống là một pipeline truy xuất thống nhất 3 tầng kết hợp sparse retrieval (`Okapi BM25`) và dense retrieval (`Qwen/Qwen3-Embedding-0.6B`) thông qua **Hybrid Search** (`Reciprocal Rank Fusion` và `Linear Score Fusion`), sau đó xếp hạng lại tinh bằng **Cross-Encoder (`Qwen/Qwen3-Reranker-0.6B`)** ở Stage 2 và trích xuất **câu bằng chứng** ở Stage 3. Pipeline được đánh giá bằng bộ độ đo chuẩn IR (`nDCG@10`, `Precision@k`, `Recall@k`, `MRR`, `MAP`), kiểm định ý nghĩa thống kê (`Paired t-test`, `Wilcoxon Signed-Rank Test`) và nghiên cứu ablation từng thành phần. Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh & Tiếng Việt) chạy mượt trên **Google Colab / Kaggle**.
+Hệ thống là một pipeline truy xuất 3 tầng kết hợp sparse retrieval (`Okapi BM25`) và dense retrieval (`Qwen/Qwen3-Embedding-0.6B`) thông qua **Hybrid Search** (`Reciprocal Rank Fusion` và `Linear Score Fusion`), sau đó xếp hạng lại tinh bằng **Cross-Encoder (`Qwen/Qwen3-Reranker-0.6B`)** ở Stage 2 và trích xuất **câu bằng chứng** ở Stage 3. Pipeline được đánh giá bằng bộ độ đo chuẩn IR (`nDCG@10`, `Precision@k`, `Recall@k`, `MRR`, `MAP`), kiểm định ý nghĩa thống kê (`Paired t-test`, `Wilcoxon Signed-Rank Test`) và nghiên cứu ablation từng thành phần. Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh & Tiếng Việt) chạy mượt trên **Google Colab / Kaggle**.
 
 Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho thấy:
 1. Pipeline **`BM25 + Qwen3-Embedding-0.6B (Hybrid Linear) + Qwen3-Reranker-0.6B`** đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** — cải thiện **`+0.1045` điểm `nDCG@10`** so với BM25 cơ sở (`0.6708`, $p < 10^{-7}$). Trên riêng 188 claims có evidence, pipeline đạt **`nDCG@10 = 0.9057`** (`SUPPORT = 0.9198`, `CONTRADICT = 0.8785`) với **Hit@10 = 97.9% (184/188)**.
@@ -60,10 +60,10 @@ Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho th�
 
 ## 1.1. Đặt vấn đề và Bối cảnh Nghiên cứu
 
-Khối lượng ấn phẩm khoa học, đặc biệt trong lĩnh vực y sinh học (PubMed, S2ORC, CORD-19), hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin (*scientific fact-checking*) cần đối chiếu một phát biểu khoa học cụ thể — chẳng hạn *"Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn"* — họ phải nhanh chóng xác định chính xác một vài bản tóm tắt (*abstract*) và câu bằng chứng (*evidence sentences*) liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
+Khối lượng ấn phẩm khoa học hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin cần đối chiếu một phát biểu khoa học cụ thể — chẳng hạn *"Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn"* — họ phải nhanh chóng xác định chính xác một vài bản tóm tắt và câu bằng chứng liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
 
 Các hệ thống tìm kiếm truyền thống dựa hoàn toàn vào khớp từ khóa như **BM25** tuy rất nhanh và chính xác khi truy vấn chứa tên gene, mã protein hay hợp chất hóa học đặc thù (ví dụ `CYP2D6`, `PGAM1`, `CD4+`), nhưng lại gặp hai hạn chế cốt lõi trong văn bản khoa học:
-1. **Khoảng cách từ vựng (*Lexical Mismatch*):** Phát biểu khoa học thường diễn đạt lại (*paraphrase*) hoặc dùng thuật ngữ đồng nghĩa so với abstract gốc. Thống kê thực nghiệm trên tập đánh giá `allenai/scifact` cho thấy tỷ lệ trùng lặp từ khóa trung bình giữa claim và abstract trích dẫn chỉ đạt **48.83%** (hơn một nửa từ khóa truy vấn không xuất hiện trực tiếp trong tài liệu đích).
+1. **Khoảng cách từ vựng:** Phát biểu khoa học thường diễn đạt lại hoặc dùng thuật ngữ đồng nghĩa so với abstract gốc. Thống kê thực nghiệm trên tập đánh giá `allenai/scifact` cho thấy tỷ lệ trùng lặp từ khóa trung bình giữa claim và abstract trích dẫn chỉ đạt **48.83%** (hơn một nửa từ khóa truy vấn không xuất hiện trực tiếp trong tài liệu đích).
 2. **Thiếu hiểu biết ngữ nghĩa và quan hệ phủ định:** Các câu mâu thuẫn (*CONTRADICT*) thường đảo nghĩa hoặc thay đổi cấu trúc diễn đạt, khiến mô hình thuần từ khóa bỏ sót hoặc xếp hạng thấp tài liệu chứa bằng chứng phản bác.
 
 Ngược lại, các mô hình **Dense Retrieval (Bi-Encoder)** nắm bắt tốt ngữ nghĩa tương đồng và hỗ trợ truy vấn đa ngôn ngữ (ví dụ câu hỏi tiếng Việt trên kho tài liệu tiếng Anh), nhưng biểu diễn toàn bộ abstract vào một vector cố định duy nhất dẫn đến mất mát chi tiết khi gặp tên thực thể hiếm hoặc từ viết tắt y sinh. Do đó, xu hướng chủ đạo trong truy xuất thông tin hiện đại là **kiến trúc đa giai đoạn (Multi-Stage Retrieval)**: kết hợp tìm kiếm lai (**Hybrid Search**: Sparse + Dense) ở giai đoạn thu hẹp ứng viên để tối ưu **Recall**, sau đó dùng **Cross-Encoder Reranker** tương tác sâu theo từng cặp `(truy vấn, tài liệu)` ở giai đoạn tinh chỉnh để tối ưu chất lượng xếp hạng đầu danh sách (**nDCG@10**, **P@1**, **MRR**).
@@ -82,11 +82,11 @@ Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D}
 2. Định lượng đóng góp của từng thành phần thông qua ma trận **Ablation Study** (cùng tập truy vấn, cùng ground truth, không data leakage) kết hợp **kiểm định ý nghĩa thống kê** (`Paired t-test`, `Wilcoxon`).
 3. Khai thác cấu trúc đặc thù của `allenai/scifact` để phân rã hiệu năng theo nhóm nhãn (`SUPPORT` vs `CONTRADICT` vs `NEI`) và xây dựng bảng phân loại lỗi định lượng kèm các case study cụ thể.
 4. Đánh giá khả năng **tổng quát hóa Zero-Shot và mở rộng quy mô thực** của cùng một pipeline trên các bộ dữ liệu khoa học chuẩn nguyên bản có qrels chính thức (`SciFact-Full 1,109 claims`, `5-Fold CV`, `BEIR NFCorpus` nhãn đa mức `0/1/2`, `BEIR SCIDOCS` 25,657 docs / 1,000 queries).
-5. Kiểm chứng **truy vấn chéo ngôn ngữ Tiếng Việt → Corpus Tiếng Anh** trên cùng pipeline thống nhất (kèm đánh giá ảnh hưởng của chất lượng dịch thuật) và triển khai **notebook demo tương tác trên Google Colab / Kaggle**.
+5. Kiểm chứng **truy vấn chéo ngôn ngữ Tiếng Việt → Corpus Tiếng Anh** trên cùng pipeline thống nhất (kèm đánh giá ảnh hưởng của chất lượng dịch thuật) và triển khai **notebook demo trên Google Colab / Kaggle**.
 
 ## 1.4. Phạm vi Nghiên cứu và Tổng quan Kết quả Đạt được
 
-Đề tài tập trung hoàn toàn vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline truy xuất (`BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Sentence Retrieval`). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trực tiếp trên **Google Colab T4** hoặc **Kaggle T4/P100**.
+Đề tài tập trung hoàn toàn vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline truy xuất (`BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Sentence Retrieval`). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trên **Google Colab T4** hoặc **Kaggle T4/P100**.
 
 ---
 
@@ -124,7 +124,7 @@ $$\text{IDF}(t) = \ln\left(\frac{N - n(t) + 0.5}{n(t) + 0.5}\right)$$
 trong đó $k_1$ điều chỉnh độ bão hòa tần suất từ (mặc định $k_1 = 1.5$), $b \in [0, 1]$ điều chỉnh mức phạt độ dài tài liệu (mặc định $b = 0.75$), và các từ có $\text{IDF}(t) < 0$ được gán sàn $\epsilon \cdot \overline{\text{IDF}}$ ($\epsilon = 0.25$).
 
 ### 2.2.2. Biểu diễn chỉ mục ngược
-Thay vì quét tuyến tính toàn bộ danh sách tài liệu cho mỗi truy vấn, trọng số BM25 của mỗi cặp `(tài liệu, thuật ngữ)` được tiền tính và lưu dưới dạng **chỉ mục đảo ma trận thưa** $W \in \mathbb{R}^{N \times |V|}$ (truy cập trực tiếp theo danh sách đăng tải *posting list* của từng từ khóa $t \in q$). Nhờ chỉ cộng đúng các tài liệu chứa từ khóa truy vấn, độ phức tạp truy vấn giảm từ $\mathcal{O}(N \cdot |q|)$ xuống $\mathcal{O}(\sum_{t \in q} n(t))$, cho kết quả xếp hạng tương đương tuyệt đối 100% (`nDCG@10 = 0.6708`) với độ trễ chỉ `0.12 ms/truy vấn` trên `allenai/scifact`.
+Thay vì quét tuyến tính toàn bộ danh sách tài liệu cho mỗi truy vấn, trọng số BM25 của mỗi cặp `(tài liệu, thuật ngữ)` được tiền tính và lưu dưới dạng **chỉ mục ngược ma trận thưa** $W \in \mathbb{R}^{N \times |V|}$ (truy cập trực tiếp theo danh sách đăng tải *posting list* của từng từ khóa $t \in q$). Nhờ chỉ cộng đúng các tài liệu chứa từ khóa truy vấn, độ phức tạp truy vấn giảm từ $\mathcal{O}(N \cdot |q|)$ xuống $\mathcal{O}(\sum_{t \in q} n(t))$.
 
 ## 2.3. Dense Retrieval và Chỉ mục Vector FAISS
 
@@ -150,17 +150,17 @@ Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense bằn
    $$s_{\text{linear}}(q, d) = \alpha \cdot \tilde{s}_{\text{dense}}(q, d) + (1 - \alpha) \cdot \tilde{s}_{\text{bm25}}(q, d)$$
    Trọng số $\alpha \in [0.1, 0.9]$ được tinh chỉnh hoàn toàn trên tập `train` (hoặc 5-fold CV) trước khi đánh giá trên `dev`.
 
-## 2.5. Re-ranking bằng Cross-Encoder (Stage 2 & Stage 3)
+## 2.5. Re-ranking bằng Cross-Encoder
 
 Khác với Bi-Encoder mã hóa độc lập, **Cross-Encoder** nối trực tiếp truy vấn và tài liệu thành một chuỗi duy nhất $[q; d]$ để mọi token truy vấn thực hiện *full cross-attention* trực tiếp lên mọi token của abstract. Pipeline sử dụng cơ chế **Pointwise Causal LM Reranker có chỉ dẫn (`Qwen/Qwen3-Reranker-0.6B`)**: định dạng cặp `(Instruct, Query, Document)` và tính xác suất liên quan chuẩn hóa giữa hai token mục tiêu `"yes"` và `"no"` tại vị trí sinh tiếp theo:
 
 $$s_{\text{rerank}}(q, d) = \frac{\exp(z_{\text{yes}})}{\exp(z_{\text{yes}}) + \exp(z_{\text{no}})} \in (0, 1)$$
 
-Ở **Tầng 3 (Truy xuất Mức Câu Bằng chứng)**, cùng cơ chế chấm điểm này được áp dụng cho từng câu $s_{i,j}$ thuộc Top-$K$ tài liệu đã xếp hạng, kèm tiền tố tiêu đề $d'_{i,j} = \text{``}t_i\text{: }s_{i,j}\text{''}$ nhằm duy trì đầy đủ ngữ cảnh thực thể cho các câu chứa đại từ chỉ định.
+Ở **Tầng Truy xuất Mức Câu Bằng chứng**, cùng cơ chế chấm điểm này được áp dụng cho từng câu $s_{i,j}$ thuộc Top-$K$ tài liệu đã xếp hạng, kèm tiền tố tiêu đề $d'_{i,j} = \text{``}t_i\text{: }s_{i,j}\text{''}$ nhằm duy trì đầy đủ ngữ cảnh thực thể cho các câu chứa đại từ chỉ định.
 
 ## 2.6. Truy vấn Chéo Ngôn ngữ (VI → EN)
 
-Nhờ cả `Qwen3-Embedding-0.6B` và `Qwen3-Reranker-0.6B` đều là mô hình đa ngôn ngữ hỗ trợ trên 100 ngôn ngữ (bao gồm tiếng Việt và tiếng Anh), **cùng một pipeline duy nhất** có thể tiếp nhận trực tiếp câu hỏi tiếng Việt để truy xuất và xếp hạng abstract/câu bằng chứng tiếng Anh (**Direct Cross-Lingual Retrieval**) mà không cần thêm tầng dịch máy trung gian. Trong phần thực nghiệm (Mục 5.6), hiệu năng của phương pháp trực tiếp này được đối chiếu với kịch bản tham chiếu *Translate-Test (VI → dịch ngược EN → EN)* để định lượng khoảng cách thực tế.
+Nhờ cả `Qwen3-Embedding-0.6B` và `Qwen3-Reranker-0.6B` đều là mô hình đa ngôn ngữ hỗ trợ trên 100 ngôn ngữ (bao gồm tiếng Việt và tiếng Anh), **cùng một pipeline** có thể tiếp nhận trực tiếp câu hỏi tiếng Việt để truy xuất và xếp hạng abstract/câu bằng chứng tiếng Anh (**Direct Cross-Lingual Retrieval**) mà không cần thêm tầng dịch máy trung gian. Trong phần thực nghiệm (Mục 5.6), hiệu năng của phương pháp trực tiếp này được đối chiếu với kịch bản tham chiếu *Translate-Test (VI → dịch ngược EN → EN)* để định lượng khoảng cách thực tế.
 
 ## 2.7. Các độ đo đánh giá IR và Kiểm định Thống kê
 
