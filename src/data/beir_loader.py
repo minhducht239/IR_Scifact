@@ -1,6 +1,6 @@
 """Generic BEIR dataset downloader and loader for zero-shot multi-dataset evaluation.
 
-Supports NFCorpus, SCIDOCS, TREC-COVID, and any standard BEIR zip archive.
+Supports NFCorpus, SCIDOCS, and any standard BEIR zip archive.
 """
 
 from __future__ import annotations

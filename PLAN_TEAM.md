@@ -6,7 +6,7 @@
 - **Repository:** https://github.com/minhducht239/IR_Scifact
 - **Colab 1-click:** https://colab.research.google.com/github/minhducht239/IR_Scifact/blob/main/notebooks/SciFact_IR_Colab_Demo.ipynb
 
-> **Trạng thái:** Đã hoàn tất **100% toàn bộ 4 trụ cột kỹ thuật IR lõi** (`scripts/01`–`11` + `query_cli.py`), đầy đủ bảng số liệu CSV, phân tích lỗi định lượng và **13 biểu đồ (`fig1`–`fig13`)** sẵn sàng cho báo cáo cuối kỳ & thuyết trình.
+> **Trạng thái:** Đã chuẩn hóa về **1 pipeline thống nhất 3 tầng** (`Okapi BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Stage-3 Sentence Retrieval`) trên **3 bộ dữ liệu chuẩn nguyên bản** (`allenai/scifact`, `BEIR NFCorpus`, `BEIR SCIDOCS`), hoàn tất báo cáo (`docs/BAO_CAO_IT5411_SCIFACT.md`), notebook demo Colab/Kaggle và 10 biểu đồ báo cáo chính.
 
 ---
 
@@ -36,10 +36,8 @@
 
 ## 2. Hoàn thành Công việc Theo 4 Thành viên
 
-### Thành viên 1 — Hoàng Trần Minh Đức *(Nền `allenai/scifact`, Corpus Scaling 100K & ANN, Sentence Retrieval)*
-- [x] Mở rộng corpus **5.2K → 25K → 50K → 100K** abstracts y sinh (TREC-COVID distractors) + `FastBM25Retriever` (`0.12 ms/q`, nhanh 110x): `Hybrid + Qwen3-Reranker` chỉ giảm `-8.5%` (`0.7612 → 0.6967`), trong khi BM25 giảm `-15.9%` (`0.6708 → 0.5639`).
-- [x] So sánh **FAISS Exact (`Flat`) vs ANN (`IVF-Flat`, `HNSW`, `IVF-PQ`)** tại 100K vectors (`src/retrieval/ann_index.py`, `scripts/06_corpus_scaling.py`, `fig7`, `fig8`): **HNSW (`efSearch=256`)** nhanh gấp **17.6x** (`2.03 ms/q` vs `35.71 ms/q`) với `nDCG@10 = 0.6102` (gần như bằng exact `0.6110`); **IVF-PQ** nén RAM **34.9x** (`307.2 → 8.8 MB`).
-- [x] Chuẩn hóa loader chính thức sang **`allenai/scifact`** (`src/data/loader.py`), làm sạch nhẹ an toàn (`html.unescape` + chuẩn hóa khoảng trắng), phân rã `SUPPORT / CONTRADICT / NEI` (`scripts/07_eval_allenai_breakdown.py`, `fig9`).
+### Thành viên 1 — Hoàng Trần Minh Đức *(Nền `allenai/scifact`, Phân rã Nhãn & Truy xuất Mức Câu)*
+- [x] Chuẩn hóa loader chính thức sang **`allenai/scifact`** (`src/data/loader.py`), đối chiếu khớp 100% corpus/qrels với BEIR, làm sạch nhẹ không mất mát (`html.unescape` + chuẩn hóa khoảng trắng bên trong từng câu), phân rã `SUPPORT / CONTRADICT / NEI` (`scripts/07_eval_allenai_breakdown.py`, `fig9`).
 - [x] Xây dựng & đánh giá **Truy xuất Mức Câu Bằng chứng 2 tầng** (`src/retrieval/sentence_retriever.py`, `scripts/08_sentence_retrieval.py`, `fig10`): Oracle `Qwen3-Reranker = 0.7854`, End-to-End Top-10 `= 0.6794` (`Recall@5 = 0.7483`, `MRR@10 = 0.7285`).
 
 ### Thành viên 2 — Phạm Đức Mạnh *(Tổng quát hóa Đa-Dataset BEIR & SciFact-Full / 5-Fold CV)*
@@ -76,10 +74,7 @@
 4. `fig4_rerank_topn_tradeoff.png` — Đánh đổi `nDCG@10` – Độ trễ theo `Top-N` rerank (`10/20/50`)
 5. `fig5_error_breakdown.png` — Phân bố thứ hạng tài liệu liên quan đầu tiên qua các tầng
 6. `fig6_crosslingual_vi_en.png` — So sánh EN→EN vs Direct VI→EN
-7. `fig7_corpus_scaling.png` — Suy giảm hiệu năng khi mở rộng corpus `5.2K → 100K`
-8. `fig8_ann_tradeoff.png` — So sánh FAISS Exact (`Flat`) vs ANN (`IVF-Flat`, `HNSW`, `IVF-PQ`) tại 100K
-9. `fig9_label_breakdown.png` — Phân rã theo nhãn `allenai/scifact` (`SUPPORT / CONTRADICT / NEI` & `Evidence 188`)
-10. `fig10_sentence_retrieval.png` — Truy xuất mức câu bằng chứng 2 tầng (Oracle vs End-to-End)
-11. `fig11_multidataset.png` — Tổng quát hóa Zero-Shot đa bộ dữ liệu (`SciFact`, `NFCorpus 0/1/2`, `SCIDOCS`)
-12. `fig12_translate_test_and_errors.png` — Direct VI vs Translate-Test, Curated VI vs NLLB, và Error Taxonomy
-13. `fig13_optimization_finetune.png` — Tối ưu Stage 1/2 (`bge-v2-m3`, `Hybrid Linear + Qwen3-rr`) & In-Domain Fine-Tuning
+7. `fig9_label_breakdown.png` — Phân rã theo nhãn `allenai/scifact` (`SUPPORT / CONTRADICT / NEI` & `Evidence 188`)
+8. `fig10_sentence_retrieval.png` — Truy xuất mức câu bằng chứng 2 tầng (Oracle vs End-to-End)
+9. `fig11_multidataset.png` — Tổng quát hóa Zero-Shot đa bộ dữ liệu (`SciFact`, `NFCorpus 0/1/2`, `SCIDOCS`)
+10. `fig12_translate_test_and_errors.png` — Direct VI vs Translate-Test, Curated VI vs NLLB, và Error Taxonomy
