@@ -368,7 +368,7 @@ def main() -> None:
             p_val = sig["p_ttest"]
 
         row = {
-            "engine_config": name,
+            "algorithm_and_implementation": name,
             "nDCG@10": round(summary["nDCG@10"], 4),
             "Verifiable_nDCG@10": round(ev_summary["nDCG@10"], 4),
             "P@1": round(summary["P@1"], 4),
@@ -387,7 +387,7 @@ def main() -> None:
             f"| build={row['build_s']:.2f}s | {row['latency_ms_q']:.2f} ms/q | p={row['p_vs_baseline']}"
         )
 
-    # 1. Current FastBM25Retriever (default)
+    # 1. Okapi BM25 (CSC inverted index, default)
     t0 = time.perf_counter()
     bm_def = FastBM25Retriever(k1=1.5, b=0.75, use_title=True, title_boost=1, normalize_greek=False)
     bm_def.build_index(corpus)
@@ -395,9 +395,9 @@ def main() -> None:
     t1 = time.perf_counter()
     run_def = bm_def.batch_search(dev_q, top_k=100)
     lat = (time.perf_counter() - t1) * 1000.0 / len(dev_q)
-    record("FastBM25 (current default)", run_def, b_s, lat)
+    record("Okapi BM25 (CSC, default)", run_def, b_s, lat)
 
-    # 2. Current FastBM25Retriever (+ Greek)
+    # 2. Okapi BM25 (CSC inverted index, + Greek normalization)
     t0 = time.perf_counter()
     bm_gr = FastBM25Retriever(k1=1.5, b=0.75, use_title=True, title_boost=1, normalize_greek=True)
     bm_gr.build_index(corpus)
@@ -405,9 +405,9 @@ def main() -> None:
     t1 = time.perf_counter()
     run_gr = bm_gr.batch_search(dev_q, top_k=100)
     lat = (time.perf_counter() - t1) * 1000.0 / len(dev_q)
-    record("FastBM25 (+ Greek norm)", run_gr, b_s, lat)
+    record("Okapi BM25 (CSC, + Greek norm)", run_gr, b_s, lat)
 
-    # 3. Enhanced pure-Python FastBM25 (Lucene IDF + Greek + asciifolding + CamelCase/alnum + optional PyStemmer)
+    # 3. Lucene BM25 (CSC inverted index, NFKD + hyphen/CamelCase + optional Snowball Stemmer)
     try:
         import Stemmer
         opt_stemmer = Stemmer.Stemmer("english")
@@ -421,34 +421,38 @@ def main() -> None:
     t1 = time.perf_counter()
     run_enh = bm_enh.batch_search(dev_q, top_k=100)
     lat = (time.perf_counter() - t1) * 1000.0 / len(dev_q)
-    lbl = "FastBM25 (+ Bio Analyzer + Stemmer)" if opt_stemmer else "FastBM25 (+ Bio Analyzer, no stemmer)"
+    lbl = (
+        "Lucene BM25 (CSC, NFKD + split + Snowball)"
+        if opt_stemmer
+        else "Lucene BM25 (CSC, NFKD + split)"
+    )
     record(lbl, run_enh, b_s, lat)
 
-    # 4 & 5. bm25s (Lucene BM25 formula matching Elasticsearch)
+    # 4 & 5. Lucene BM25 via bm25s
     try:
         import bm25s  # noqa: F401
 
         run_s1, b_s, lat = run_bm25s_benchmark(corpus, dev_q, top_k=100, custom_bio=False)
-        record("bm25s (Lucene BM25 + En Stemmer)", run_s1, b_s, lat)
+        record("Lucene BM25 (bm25s, default + Snowball)", run_s1, b_s, lat)
 
         run_s2, b_s, lat = run_bm25s_benchmark(corpus, dev_q, top_k=100, custom_bio=True)
-        record("bm25s (Lucene BM25 + Bio Analyzer)", run_s2, b_s, lat)
+        record("Lucene BM25 (bm25s, NFKD + split + Snowball)", run_s2, b_s, lat)
     except ImportError:
         print("\n[Skip] bm25s not installed. Install with: pip install bm25s PyStemmer")
 
-    # 6 & 7. Tantivy (embedded Rust mini-Elasticsearch)
+    # 6 & 7. Lucene BM25 via Tantivy
     try:
         import tantivy  # noqa: F401
 
         run_t1, b_s, lat = run_tantivy_benchmark(
             corpus, dev_q, top_k=100, greek_norm=False, title_boost=1.0
         )
-        record("Tantivy (Rust Lucene, en_stem)", run_t1, b_s, lat)
+        record("Lucene BM25 (Tantivy, en_stem, 2 fields)", run_t1, b_s, lat)
 
         run_t2, b_s, lat = run_tantivy_benchmark(
             corpus, dev_q, top_k=100, greek_norm=True, title_boost=2.0
         )
-        record("Tantivy (en_stem + Greek + title^2)", run_t2, b_s, lat)
+        record("Lucene BM25 (Tantivy, en_stem + Greek, title*2)", run_t2, b_s, lat)
     except ImportError:
         print("\n[Skip] tantivy not installed. Install with: pip install tantivy")
 

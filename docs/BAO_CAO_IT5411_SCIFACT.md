@@ -13,12 +13,12 @@
 **Giảng viên hướng dẫn:** PGS. TS. Lê Thanh Hương  
 **Nhóm thực hiện:** Nhóm 13
 
-| STT | Họ và tên | Vai trò chính |
-| :---: | :--- | :--- |
-| 1 | **Hoàng Trần Minh Đức** | Pipeline truy xuất đa giai đoạn trên `allenai/scifact`, phân rã nhãn `SUPPORT/CONTRADICT/NEI`, Truy xuất mức câu |
-| 2 | **Phạm Đức Mạnh** | Đánh giá tổng quát hóa Đa-Dataset BEIR (`NFCorpus`, `SCIDOCS`), `SciFact-Full` & 5-Fold Cross-Validation |
-| 3 | **Phạm Đặng Mai Hương** | Truy vấn chéo ngôn ngữ Tiếng Việt → Tiếng Anh (hiệu đính y sinh, đối chứng) & Phân loại lỗi định lượng |
-| 4 | **Nguyễn Đức Quang** | Tinh chỉnh Hybrid Fusion (RRF / Linear Z-Score), tối ưu Top-N Reranking & Notebook Demo Colab/Kaggle |
+| STT | Họ và tên |
+| :---: | :--- |
+| 1 | **Hoàng Trần Minh Đức** |
+| 2 | **Phạm Đức Mạnh** |
+| 3 | **Phạm Đặng Mai Hương** |
+| 4 | **Nguyễn Đức Quang** |
 
 **Mã nguồn dự án:** https://github.com/minhducht239/IR_Scifact  
 **Hà Nội, năm 2026**
@@ -31,7 +31,7 @@
 
 Trong bối cảnh khối lượng công bố khoa học tăng trưởng theo cấp số nhân, việc tìm kiếm chính xác các bài báo và câu bằng chứng liên quan cho một phát biểu khoa học (*scientific claim*) đặt ra nhiều thách thức về lệch từ vựng chuyên ngành, thuật ngữ đồng nghĩa, biểu thức phủ định và khả năng mở rộng khi kho tài liệu lớn lên. Báo cáo này trình bày quá trình thiết kế, triển khai và đánh giá hệ thống truy vấn thông tin khoa học trên bộ dữ liệu **`allenai/scifact`** (`5,183` abstracts khoa học, `809` train / `300` labeled dev claims kèm nhãn `SUPPORT`, `CONTRADICT`, `NEI` và câu bằng chứng `evidence_sentences`).
 
-Hệ thống là một pipeline truy xuất 3 tầng kết hợp sparse retrieval (`Okapi BM25`) và dense retrieval (`Qwen/Qwen3-Embedding-0.6B`) thông qua **Hybrid Search** (`Reciprocal Rank Fusion` và `Linear Score Fusion`), sau đó xếp hạng lại tinh bằng **Cross-Encoder (`Qwen/Qwen3-Reranker-0.6B`)** ở Stage 2 và trích xuất **câu bằng chứng** ở Stage 3. Pipeline được đánh giá bằng bộ độ đo chuẩn IR (`nDCG@10`, `Precision@k`, `Recall@k`, `MRR`, `MAP`), kiểm định ý nghĩa thống kê (`Paired t-test`, `Wilcoxon Signed-Rank Test`) và nghiên cứu ablation từng thành phần. Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh & Tiếng Việt) chạy mượt trên **Google Colab / Kaggle**.
+Hệ thống là một pipeline truy xuất 3 tầng kết hợp sparse retrieval (`Okapi BM25`) và dense retrieval (`Qwen/Qwen3-Embedding-0.6B`) thông qua **Hybrid Search** (`Reciprocal Rank Fusion` và `Linear Score Fusion`), sau đó xếp hạng lại tinh bằng **Cross-Encoder (`Qwen/Qwen3-Reranker-0.6B`)** ở Stage 2 và trích xuất **câu bằng chứng** ở Stage 3. Pipeline được đánh giá bằng bộ độ đo chuẩn IR (`nDCG@10`, `Precision@k`, `Recall@k`, `MRR`, `MAP`), kiểm định ý nghĩa thống kê (`Paired t-test`, `Wilcoxon Signed-Rank Test`) và nghiên cứu ablation từng thành phần. Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh & Tiếng Việt) được thiết kế để chạy trực tiếp trên **Google Colab / Kaggle**.
 
 Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho thấy:
 1. Pipeline **`BM25 + Qwen3-Embedding-0.6B (Hybrid Linear) + Qwen3-Reranker-0.6B`** đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** — cải thiện **`+0.1045` điểm `nDCG@10`** so với BM25 cơ sở (`0.6708`, $p < 10^{-7}$). Trên riêng 188 claims có evidence, pipeline đạt **`nDCG@10 = 0.9057`** (`SUPPORT = 0.9198`, `CONTRADICT = 0.8785`) với **Hit@10 = 97.9% (184/188)**.
@@ -62,7 +62,7 @@ Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho th�
 
 Khối lượng ấn phẩm khoa học hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin cần đối chiếu một phát biểu khoa học cụ thể — chẳng hạn *"Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn"* — họ phải nhanh chóng xác định chính xác một vài bản tóm tắt và câu bằng chứng liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
 
-Các hệ thống tìm kiếm truyền thống dựa hoàn toàn vào khớp từ khóa như **BM25** tuy rất nhanh và chính xác khi truy vấn chứa tên gene, mã protein hay hợp chất hóa học đặc thù (ví dụ `CYP2D6`, `PGAM1`, `CD4+`), nhưng lại gặp hai hạn chế cốt lõi trong văn bản khoa học:
+Các hệ thống tìm kiếm truyền thống dựa vào khớp từ khóa như **BM25** tuy nhanh và chính xác khi truy vấn chứa tên gene, mã protein hay hợp chất hóa học đặc thù (ví dụ `CYP2D6`, `PGAM1`, `CD4+`), nhưng lại gặp hai hạn chế chính trong văn bản khoa học:
 1. **Khoảng cách từ vựng:** Phát biểu khoa học thường diễn đạt lại hoặc dùng thuật ngữ đồng nghĩa so với abstract gốc. Thống kê thực nghiệm trên tập đánh giá `allenai/scifact` cho thấy tỷ lệ trùng lặp từ khóa trung bình giữa claim và abstract trích dẫn chỉ đạt **48.83%** (hơn một nửa từ khóa truy vấn không xuất hiện trực tiếp trong tài liệu đích).
 2. **Thiếu hiểu biết ngữ nghĩa và quan hệ phủ định:** Các câu mâu thuẫn (*CONTRADICT*) thường đảo nghĩa hoặc thay đổi cấu trúc diễn đạt, khiến mô hình thuần từ khóa bỏ sót hoặc xếp hạng thấp tài liệu chứa bằng chứng phản bác.
 
@@ -77,7 +77,7 @@ Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D}
 
 ## 1.3. Mục tiêu và Phạm vi Thực hiện
 
-Đề tài tập trung vào chất lượng và khả năng tổng quát hóa của hệ thống truy vấn cốt lõi gồm 5 mục tiêu cụ thể:
+Đề tài tập trung vào chất lượng và khả năng tổng quát hóa của hệ thống truy vấn gồm 5 mục tiêu cụ thể:
 1. Xây dựng hoàn chỉnh một pipeline truy xuất thống nhất 3 stage trên bộ dữ liệu **`allenai/scifact`**: `BM25` → `Dense Retrieval (Qwen3-Emb)` → `Hybrid Search (RRF & Linear Fusion)` → `Cross-Encoder Reranking (Qwen3-Reranker)` → `Sentence-Level Evidence Retrieval`.
 2. Định lượng đóng góp của từng thành phần thông qua ma trận **Ablation Study** (cùng tập truy vấn, cùng ground truth, không data leakage) kết hợp **kiểm định ý nghĩa thống kê** (`Paired t-test`, `Wilcoxon`).
 3. Khai thác cấu trúc đặc thù của `allenai/scifact` để phân rã hiệu năng theo nhóm nhãn (`SUPPORT` vs `CONTRADICT` vs `NEI`) và xây dựng bảng phân loại lỗi định lượng kèm các case study cụ thể.
@@ -86,7 +86,7 @@ Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D}
 
 ## 1.4. Phạm vi Nghiên cứu và Tổng quan Kết quả Đạt được
 
-Đề tài tập trung hoàn toàn vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline truy xuất (`BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Sentence Retrieval`). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trên **Google Colab T4** hoặc **Kaggle T4/P100**.
+Đề tài tập trung vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline truy xuất (`BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Sentence Retrieval`). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trên **Google Colab T4** hoặc **Kaggle T4/P100**.
 
 ---
 
@@ -94,7 +94,7 @@ Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D}
 
 ## 2.1. Sơ lược Cách tiếp cận Đa giai đoạn (Multi-Stage Retrieval)
 
-Việc chạy trực tiếp một mô hình Cross-Encoder trên toàn bộ kho tài liệu có độ phức tạp $\mathcal{O}(|\mathcal{D}|)$ lượt suy luận Transformer cho mỗi truy vấn — bất khả thi khi $|\mathcal{D}|$ đạt hàng nghìn đến hàng trăm nghìn văn bản. Vì vậy, đề tài áp dụng cách tiếp cận hình phễu **3 tầng (Multi-Stage Funnel)**:
+Việc chạy trực tiếp một mô hình Cross-Encoder trên toàn bộ kho tài liệu có độ phức tạp $\mathcal{O}(|\mathcal{D}|)$ lượt suy luận Transformer cho mỗi truy vấn, gây chi phí tính toán quá lớn khi $|\mathcal{D}|$ đạt hàng nghìn đến hàng trăm nghìn văn bản. Vì vậy, đề tài áp dụng cách tiếp cận hình phễu **3 tầng (Multi-Stage Funnel)**:
 
 ```mermaid
 flowchart LR
@@ -110,7 +110,7 @@ flowchart LR
 
 - **Tầng 1 (Candidate Generation — < 20 ms/truy vấn):** Kết hợp BM25 và Dense Retrieval để thu hẹp từ hàng nghìn đến hàng chục nghìn abstracts (`5,183` trên SciFact tới `25,657` trên SCIDOCS) xuống $N \in \{20, 50\}$ ứng viên giàu tiềm năng nhất, ưu tiên tối đa hóa **Recall@50**.
 - **Tầng 2 (Fine-grained Reranking — 0.1–2.0 s/truy vấn):** Cross-Encoder đọc đồng thời toàn bộ cặp `(claim, title + abstract)` với cơ chế *full cross-attention* giữa mọi token truy vấn và tài liệu để sắp xếp chính xác nhất lên Top-10.
-- **Tầng 3 (Sentence-Level Evidence Extraction):** Tách các abstract Top-$K$ ($K \in \{1, 3, 5, 10\}$) thành từng câu chuẩn từ `allenai/scifact`, ghép ngữ cảnh tiêu đề (`"{title}: {sentence}"`) và chấm điểm lại để trích xuất chính xác các câu bằng chứng cốt lõi.
+- **Tầng 3 (Sentence-Level Evidence Extraction):** Tách các abstract Top-$K$ ($K \in \{1, 3, 5, 10\}$) thành từng câu chuẩn từ `allenai/scifact`, ghép ngữ cảnh tiêu đề (`"{title}: {sentence}"`) và chấm điểm lại để trích xuất chính xác các câu bằng chứng liên quan.
 
 ## 2.2. Sparse Retrieval: Okapi BM25 và Chỉ mục ngược
 
@@ -136,19 +136,19 @@ $$s_{\text{dense}}(q, d) = \mathbf{v}_q^\top \mathbf{v}_d \in [-1, 1]$$
 Với mô hình nền Decoder-only nhân quả (`Qwen3-Embedding-0.6B`), vector đại diện được trích xuất bằng **Last-Token Pooling (kèm Left-Padding)**: lấy trạng thái ẩn lớp cuối tại token cuối cùng của chuỗi vì đây là vị trí duy nhất đã tích hợp ngữ cảnh của toàn bộ phát biểu hoặc abstract qua cơ chế *causal self-attention*.
 
 ### 2.3.2. Tìm kiếm Vector Chính xác bằng FAISS (`IndexFlatIP`)
-Toàn bộ vector tài liệu chuẩn hóa L2 được lập chỉ mục bằng **FAISS `IndexFlatIP`** (tìm kiếm tích vô hướng chính xác trên CPU/GPU). Ở quy mô các bộ dữ liệu chuẩn của đề tài (`3,633` – `25,657` tài liệu), `IndexFlatIP` vừa đảm bảo **độ chính xác truy xuất vector tuyệt đối (`Recall = 1.0`, không có sai số xấp xỉ)**, vừa đạt độ trễ chỉ vài mili-giây mỗi truy vấn (`4.0 ms/q` trên SciFact).
+Toàn bộ vector tài liệu chuẩn hóa L2 được lập chỉ mục bằng **FAISS `IndexFlatIP`** (tìm kiếm tích vô hướng chính xác trên CPU/GPU). Ở quy mô các bộ dữ liệu chuẩn của đề tài (`3,633` – `25,657` tài liệu), `IndexFlatIP` vừa đảm bảo **tìm kiếm vector chính xác (`Recall = 1.0`, không có sai số xấp xỉ)**, vừa đạt độ trễ chỉ vài mili-giây mỗi truy vấn (`4.0 ms/q` trên SciFact).
 
 ## 2.4. Tìm kiếm lai
 
 Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense bằng 2 họ phương pháp:
 
-1. **Reciprocal Rank Fusion (RRF & Weighted RRF)** (Cormack et al., 2009): Chỉ sử dụng thứ hạng $\text{rank}(d)$, hoàn toàn bất biến với thang đo điểm số khác nhau giữa BM25 ($[0, +\infty)$) và Cosine ($[-1, 1]$):
+1. **Reciprocal Rank Fusion (RRF & Weighted RRF)** (Cormack et al., 2009): Chỉ sử dụng thứ hạng $\text{rank}(d)$, độc lập với sự khác biệt về thang đo điểm số giữa BM25 ($[0, +\infty)$) và Cosine ($[-1, 1]$):
    $$s_{\text{RRF}}(q, d) = \frac{w_{\text{bm25}}}{k + \text{rank}_{\text{bm25}}(d)} + \frac{w_{\text{dense}}}{k + \text{rank}_{\text{dense}}(d)}$$
    trong đó $k$ là hằng số làm mượt (mặc định $k = 60$, được khảo sát ablation với $k \in \{10, 30, 60, 100\}$ và biến thể trọng số $w_{\text{bm25}}, w_{\text{dense}}$).
 
 2. **Chuẩn hóa Điểm và Tổ hợp Tuyến tính (Score Normalization + Linear Fusion):** Giữ lại thông tin khoảng cách điểm số (điều mà RRF bỏ qua) bằng cách chuẩn hóa điểm của từng nguồn theo **Min-Max** ($\tilde{s}_i = \frac{s_i - s_{\min}}{s_{\max} - s_{\min}}$) hoặc **Z-Score** ($\tilde{s}_i = \frac{s_i - \mu}{\sigma}$), sau đó gộp tuyến tính:
    $$s_{\text{linear}}(q, d) = \alpha \cdot \tilde{s}_{\text{dense}}(q, d) + (1 - \alpha) \cdot \tilde{s}_{\text{bm25}}(q, d)$$
-   Trọng số $\alpha \in [0.1, 0.9]$ được tinh chỉnh hoàn toàn trên tập `train` (hoặc 5-fold CV) trước khi đánh giá trên `dev`.
+   Trọng số $\alpha \in [0.1, 0.9]$ được tinh chỉnh riêng trên tập `train` (hoặc 5-fold CV) trước khi đánh giá trên `dev`.
 
 ## 2.5. Re-ranking bằng Cross-Encoder
 
@@ -184,20 +184,23 @@ Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR:
 1. **Bổ trợ toàn diện giữa khớp từ khóa chính xác và hiểu ngữ nghĩa sâu:** Kết hợp mô hình xác suất từ khóa cổ điển với Bi-Encoder và Cross-Encoder.
 2. **Năng lực tổng quát hóa Zero-Shot mạnh:** Hiểu tốt diễn đạt khoa học và cấu trúc phủ định (`CONTRADICT`) mà không cần huấn luyện lại cho từng bộ dữ liệu.
 3. **Hỗ trợ cả Tiếng Anh lẫn Tiếng Việt:** Truy vấn trực tiếp Tiếng Việt trên kho tài liệu Tiếng Anh mà không cần tầng dịch máy tách rời.
-4. **Gọn nhẹ và dễ tái lập trên GPU đám mây miễn phí:** Mỗi mô hình neural có quy mô chỉ `0.6B` tham số, chạy mượt trên **Google Colab T4** và **Kaggle T4/P100**.
+4. **Gọn nhẹ và dễ tái lập trên GPU đám mây miễn phí:** Mỗi mô hình neural có quy mô khoảng `0.6B` tham số, có thể triển khai trên **Google Colab T4** và **Kaggle T4/P100**.
 
 Bảng 3.1 tóm tắt **3 thành phần** chạy tuần tự trong pipeline:
 
-| Tầng trong Pipeline | Mô hình / Thuật toán được chọn | Kiến trúc & Quy mô | Biểu diễn / Độ dài | Vai trò cốt lõi trong Pipeline |
+| Tầng trong Pipeline | Mô hình / Thuật toán được chọn | Kiến trúc & Quy mô | Biểu diễn / Độ dài | Vai trò trong Pipeline |
 | :--- | :--- | :--- | :---: | :--- |
-| **Stage 1a — Sparse** | **`Okapi BM25`** *(chuẩn hóa y sinh)* | Xác suất TF-IDF, chỉ mục đảo | Từ vựng mở | Khớp chính xác tuyệt đối tên gene, mã protein, hoạt chất hóa học, từ viết tắt hiếm (`0.12 ms/q`) |
+| **Stage 1a — Sparse** | **`Okapi BM25`** *(chuẩn hóa y sinh)* | Xác suất TF-IDF, chỉ mục đảo | Từ vựng mở | Khớp chính xác tên gene, mã protein, hoạt chất hóa học, từ viết tắt hiếm (`0.12 ms/q`) |
 | **Stage 1b — Dense** | **`Qwen/Qwen3-Embedding-0.6B`** | Qwen3 Decoder-only (~0.6B) | Vector 1,024d / 512 tok | Biểu diễn ngữ nghĩa theo chỉ dẫn (*instruction-aware*), xử lý paraphrase và đa ngôn ngữ (100+ ngôn ngữ) |
 | **Stage 2 & 3 — Reranker** | **`Qwen/Qwen3-Reranker-0.6B`** | Qwen3 Causal LM (~0.6B) | Yes/No / 640 tok | Tương tác chéo toàn chuỗi (*cross-attention*) để xếp hạng lại Top-$N$ abstract (Stage 2) và trích xuất câu bằng chứng (Stage 3) |
 
 ## 3.2. Tầng 1a — Okapi BM25 với Chuẩn hóa thuật ngữ
 
-Trong kho tài liệu khoa học, nhiều phát biểu chứa các thực thể đặc thù có giá trị $\text{IDF}$ rất cao như tên thuốc (`ivermectin`, `albendazole`), tên bệnh hiếm (`onchocerciasis`) hoặc ký hiệu gene (`PPM1D`, `p53`). `Okapi BM25` nắm bắt cực tốt những trường hợp này ngay cả khi tiêu đề bài báo mang tính khái quát cao. Để tối ưu cho văn bản khoa học mà vẫn giữ tính tổng quát, tầng BM25 áp dụng:
-- Gộp cả **tiêu đề và tóm tắt (`title + abstract`)** cùng tinh chỉnh tham số $(k_1, b)$ và trọng số tiêu đề (*title boost*) trên tập `train`.
+Trong kho tài liệu khoa học, nhiều phát biểu chứa các thực thể đặc thù có giá trị $\text{IDF}$ rất cao như tên thuốc (`ivermectin`, `albendazole`), tên bệnh hiếm (`onchocerciasis`) hoặc ký hiệu gene (`PPM1D`, `p53`). `Okapi BM25` xử lý hiệu quả những trường hợp này ngay cả khi tiêu đề bài báo mang tính khái quát cao. Để tối ưu cho văn bản khoa học mà vẫn giữ tính tổng quát, tầng BM25 áp dụng:
+- Gộp cả **tiêu đề và tóm tắt (`title + abstract`)** và tinh chỉnh lưới siêu tham số trên 809 claims `train` ($k_1 \in \{0.9, 1.2, 1.5, 1.8\}$, $b \in \{0.4, 0.6, 0.75\}$, $\text{title\_boost} \in \{1, 2\}$), thu được cấu hình **`k₁ = 0.9, b = 0.4, title_boost = 2`** (so với mặc định `1.5, 0.75, 1`):
+  - **Giảm $k_1$ (`1.5 → 0.9`):** Tăng tốc độ bão hòa tần suất từ (`TF`), tránh tình trạng bài báo lặp nhiều lần một thuật ngữ chung (như `cancer`, `cells`) lấn át bài báo khớp đúng nhiều thực thể y sinh hiếm nhưng chỉ xuất hiện 1–2 lần trong abstract ngắn (~200 từ).
+  - **Giảm $b$ (`0.75 → 0.4`):** Giảm mức phạt độ dài tài liệu vì độ dài abstract khoa học tương đối tập trung (trung vị 192 từ) và các abstract dài hơn thường chứa nhiều kết quả chi tiết hơn chứ không phải văn bản nhiễu như trang web phổ thông.
+  - **Tăng `title_boost` (`1 → 2`):** Tiêu đề bài báo khoa học (~12.8 từ) cô đọng trực tiếp đối tượng và kết luận chính nên cần trọng số cao hơn so với phần thân abstract.
 - **Tách token bảo toàn gạch nối** (`il-6` → `il-6`, `il`, `6`) và **chuẩn hóa ký tự Hy Lạp** (`α→alpha`, `β→beta`, `γ→gamma`) giúp khớp đồng nhất các cách ký hiệu khoa học khác nhau (ví dụ `IFN-γ` và `IFN-gamma`).
 
 ## 3.3. Tầng 1b — `Qwen/Qwen3-Embedding-0.6B` (Instruction-Aware Dense Bi-Encoder)
@@ -212,15 +215,15 @@ Trong kho tài liệu khoa học, nhiều phát biểu chứa các thực thể 
 
 ## 3.4. Tầng 2 & Tầng 3 — `Qwen/Qwen3-Reranker-0.6B` (Cross-Encoder Đa tầng)
 
-Do Bi-Encoder nén toàn bộ abstract ~200 từ vào một vector duy nhất, thông tin tương tác chi tiết giữa các mệnh đề nhân quả hay phủ định (ví dụ *"does not affect"*, *"reduces risk vs increases risk"*) có thể bị mờ nhạt. `Qwen/Qwen3-Reranker-0.6B` khắc phục hoàn toàn hạn chế này ở hai tầng liên tiếp:
+Do Bi-Encoder nén toàn bộ abstract ~200 từ vào một vector duy nhất, thông tin tương tác chi tiết giữa các mệnh đề nhân quả hay phủ định (ví dụ *"does not affect"*, *"reduces risk vs increases risk"*) có thể bị mờ nhạt. `Qwen/Qwen3-Reranker-0.6B` giảm thiểu đáng kể hạn chế này ở hai tầng liên tiếp:
 - **Tầng 2 (Abstract Reranking):** Nhận Top-$N$ ứng viên ($N \in \{20, 50\}$) từ Hybrid Fusion, đọc đồng thời toàn bộ cặp `(Instruct, Claim, Title + Abstract)` với *full cross-attention* và chấm điểm bằng xác suất chuẩn hóa $P(\text{``yes''} \mid q, d) \in (0, 1)$.
-- **Tầng 3 (Sentence-Level Evidence Retrieval):** Tái sử dụng chính `Qwen3-Reranker-0.6B` để chấm điểm từng câu ứng viên trong Top-$K$ abstract đã chọn theo định dạng `"{title}: {sentence}"`, nhờ đó trích xuất trực tiếp các câu bằng chứng cốt lõi mà không cần nạp thêm bất kỳ mô hình nào khác.
+- **Tầng 3 (Sentence-Level Evidence Retrieval):** Tái sử dụng chính `Qwen3-Reranker-0.6B` để chấm điểm từng câu ứng viên trong Top-$K$ abstract đã chọn theo định dạng `"{title}: {sentence}"`, nhờ đó trích xuất trực tiếp các câu bằng chứng mà không cần nạp thêm bất kỳ mô hình nào khác.
 
 ---
 
 # CHƯƠNG 4. BỘ DỮ LIỆU THỬ NGHIỆM VÀ TIỀN XỬ LÝ
 
-Một nguyên tắc nghiêm ngặt của đề tài là **chỉ sử dụng các bộ dữ liệu nghiên cứu chính thức, nguyên bản với tập nhãn (`qrels`) do chuyên gia hoặc dữ liệu trích dẫn xác lập** — tuyệt đối **không trộn ghép nhân tạo tài liệu nhiễu ngoài miền** (vốn dễ gây lệch cấu trúc dữ liệu gốc và phát sinh lỗi *unjudged relevant documents* làm sai lệch độ đo IR).
+Một nguyên tắc nhất quán của đề tài là **chỉ sử dụng các bộ dữ liệu nghiên cứu chính thức, nguyên bản với tập nhãn (`qrels`) do chuyên gia hoặc dữ liệu trích dẫn xác lập** — **không trộn ghép nhân tạo tài liệu nhiễu ngoài miền** (vốn dễ gây lệch cấu trúc dữ liệu gốc và phát sinh lỗi *unjudged relevant documents* làm sai lệch độ đo IR).
 
 ## 4.1. Bộ Dữ liệu Chính thức `allenai/scifact` và Đối chiếu với BEIR
 
@@ -230,10 +233,10 @@ Nhóm đã thực hiện đối chiếu tự động từng ký tự giữa `all
 - **Corpus (`5,183` abstracts):** Khớp chính xác **5,183 / 5,183** trên cả trường `title` và chuỗi ghép `abstract` (`100.0%`).
 - **Tập đánh giá (`300` claims):** Tập `claims_test.jsonl` (300 claims) của `allenai/scifact` bị ẩn nhãn trên leaderboard gốc; do đó toàn bộ cộng đồng IR và BEIR sử dụng tập **`claims_dev.jsonl` (300 claims có nhãn đầy đủ)** làm tập đánh giá chính thức, với `qrels` khớp **100%** trường `cited_doc_ids`.
 
-Việc đọc trực tiếp từ `allenai/scifact` gốc mang lại **4 siêu dữ liệu cốt lõi** mà bản BEIR đã lược bỏ:
+Việc đọc trực tiếp từ `allenai/scifact` gốc mang lại **4 siêu dữ liệu quan trọng** mà bản BEIR đã lược bỏ:
 1. **Phân tách `cited_doc_ids` (300 claims) vs `evidence` (188 verifiable claims):** Phân biệt rõ các phát biểu thực sự có bằng chứng trong abstract với 112 phát biểu **NEI (*Not Enough Info*, `evidence = {}`)**.
 2. **Nhãn lập trường `SUPPORT` (124) vs `CONTRADICT` (64) vs `NEI` (112):** Cho phép phân rã hiệu năng giữa câu đồng thuận và câu phủ định/mâu thuẫn.
-3. **Danh sách câu tách chuẩn `abstract: List[str]` và `evidence_sentences`:** Mở ra bài toán **Tầng 3 — Truy xuất Mức Câu Bằng chứng** hoàn toàn chuẩn xác.
+3. **Danh sách câu tách chuẩn `abstract: List[str]` và `evidence_sentences`:** Cho phép triển khai bài toán **Tầng 3 — Truy xuất Mức Câu Bằng chứng** theo đúng chỉ số câu gốc.
 4. **Bộ 5-Fold Cross-Validation gốc** (`cross_validation/fold_1..5`) trên toàn bộ `1,109` claims có nhãn (`809 train + 300 dev`) phục vụ kiểm định độ ổn định siêu tham số.
 
 ## 4.2. Tổng quan 3 Bộ Dữ liệu Khoa học Chuẩn Nguyên bản & Tập Đánh giá Tiếng Việt
@@ -253,13 +256,13 @@ Nhằm kiểm chứng cả **khả năng tổng quát hóa Zero-Shot** lẫn **�
 | **Độ dài TB Tiêu đề / Abstract (từ)** | 12.82 / 201.81 *(max 1,541)* | 12.79 / 220.98 *(max 1,460)* | 9.48 / 167.24 *(max 3,649)* |
 | **Tỷ lệ Abstract dài > 350 từ** | 284 (5.5%) | 132 (3.6%) | 724 (2.8%) |
 | **Độ dài TB Truy vấn (từ)** | 12.51 *(phát biểu đầy đủ)* | **3.29** *(trung vị 2 — rất ngắn)* | 9.44 *(dạng tiêu đề bài báo)* |
-| **Độ trùng từ khóa TB (Query ↔ Rel Doc)** | **48.83%** | **14.71%** *(rất thấp!)* | **22.77%** *(thấp)* |
+| **Độ trùng từ khóa TB (Query ↔ Rel Doc)** | **48.83%** | **14.71%** *(thấp)* | **22.77%** *(thấp)* |
 
-Bảng 4.1 cho thấy 3 bộ dữ liệu chuẩn bổ sung cho nhau cực kỳ chặt chẽ về mặt thử thách IR:
+Bảng 4.1 cho thấy 3 bộ dữ liệu chuẩn bổ sung cho nhau rõ rệt về mặt thử thách IR:
 - **`allenai/scifact`** giàu siêu dữ liệu (lập trường phủ định + vị trí câu bằng chứng), đại diện cho truy vấn dạng phát biểu khoa học hoàn chỉnh.
-- **`BEIR NFCorpus`** có truy vấn y học cực ngắn (trung vị chỉ **2 từ**), nhãn liên quan **đa mức `0/1/2`**, nhiều tài liệu đúng trên mỗi truy vấn (`38.19` docs/q) và độ trùng từ khóa cực thấp (**`14.71%`**).
-- **`BEIR SCIDOCS`** mở rộng quy mô thật lên **`25,657` tài liệu và `1,000` truy vấn** với tập `qrels` trích dẫn chính thức và độ trùng từ khóa chỉ **`22.77%`**.
-- **`SciFact-VI` (Đánh giá chéo ngôn ngữ VI → EN):** Chuyển ngữ 300 claims `dev` sang tiếng Việt bằng mô hình cục bộ `NLLB-200`, đồng thời **hiệu đính thủ công 60 claims y sinh** (chuẩn hóa thuật ngữ chuyên ngành như *đại thực bào*, *xơ hóa*, *tế bào nội mô*…) và giữ nguyên hoàn toàn `corpus` tiếng Anh cùng `qrels` gốc của `allenai/scifact`.
+- **`BEIR NFCorpus`** có truy vấn y học ngắn (trung vị **2 từ**), nhãn liên quan **đa mức `0/1/2`**, nhiều tài liệu liên quan trên mỗi truy vấn (`38.19` docs/q) và độ trùng từ khóa thấp (**`14.71%`**).
+- **`BEIR SCIDOCS`** mở rộng quy mô lên **`25,657` tài liệu và `1,000` truy vấn** với tập `qrels` trích dẫn chính thức và độ trùng từ khóa chỉ **`22.77%`**.
+- **`SciFact-VI` (Đánh giá chéo ngôn ngữ VI → EN):** Chuyển ngữ 300 claims `dev` sang tiếng Việt bằng mô hình cục bộ `NLLB-200`, đồng thời **hiệu đính thủ công 60 claims y sinh** (chuẩn hóa thuật ngữ chuyên ngành như *đại thực bào*, *xơ hóa*, *tế bào nội mô*…) và giữ nguyên `corpus` tiếng Anh cùng `qrels` gốc của `allenai/scifact`.
 
 ## 4.3. Khám phá Dữ liệu (EDA) Chuyên sâu trên `allenai/scifact`
 
@@ -285,10 +288,10 @@ Mọi bước xử lý dữ liệu đều tuân thủ nguyên tắc **bảo toà
 Áp dụng thống nhất khi nạp `allenai/scifact`, `NFCorpus` và `SCIDOCS`:
 - **Giải mã thực thể HTML (`html.unescape`):** Khôi phục các ký tự khoa học bị mã hóa trong văn bản gốc (ví dụ `C/EBP&egr;` → `C/EBPε`).
 - **Thu gọn khoảng trắng và ký tự xuống dòng thừa (`\s+ → " "`):** Loại bỏ 964 trường hợp ngắt dòng giữa câu trong `allenai/scifact` mà không làm thay đổi nội dung từ vựng.
-- **Bảo toàn tuyệt đối ranh giới dữ liệu gốc:**
-  - Trên **`allenai/scifact`**: Làm sạch bên trong **từng câu** của danh sách `abstract: List[str]` rồi ghép bằng khoảng trắng để tạo trường `text` mức Abstract; **tuyệt đối không tách lại câu bằng biểu thức chính quy** để giữ khớp 100% chỉ số `evidence_sentences`.
+- **Bảo toàn ranh giới dữ liệu gốc:**
+  - Trên **`allenai/scifact`**: Làm sạch bên trong **từng câu** của danh sách `abstract: List[str]` rồi ghép bằng khoảng trắng để tạo trường `text` mức Abstract; **không tách lại câu bằng biểu thức chính quy** để giữ khớp 100% chỉ số `evidence_sentences`.
   - Trên **`BEIR NFCorpus`**: Giữ nguyên đủ `3,633` docs, `323` test queries và toàn bộ `12,334` cặp `qrels` đa mức (`score ∈ {1, 2}`), không nhị phân hóa nhãn để phép tính `nDCG@10` phản ánh đúng mức độ liên quan bậc 2.
-  - Trên **`BEIR SCIDOCS`**: Giữ nguyên đủ `25,657` docs và `1,000` test queries; **không loại bỏ** 344 bản ghi có `text` rỗng vì trường `title` vẫn tồn tại đầy đủ (0 title rỗng) và nhằm bảo đảm so sánh công bằng tuyệt đối theo chuẩn BEIR.
+  - Trên **`BEIR SCIDOCS`**: Giữ nguyên đủ `25,657` docs và `1,000` test queries; **không loại bỏ** 344 bản ghi có `text` rỗng vì trường `title` vẫn tồn tại đầy đủ (0 title rỗng) và nhằm bảo đảm so sánh công bằng theo chuẩn BEIR.
 
 ### Bước 2 — Tiền xử lý riêng cho Tầng Sparse (`Okapi BM25`)
 - Chuyển chữ thường, loại bỏ stopwords chức năng tiếng Anh nhưng **giữ lại các từ phủ định** (`no`, `not`, `without`) và **không dùng stemming mạnh** (như Porter/Snowball) để tránh làm biến dạng mã gene, protein và hoạt chất.
@@ -304,7 +307,7 @@ Mọi bước xử lý dữ liệu đều tuân thủ nguyên tắc **bảo toà
 
 # CHƯƠNG 5. KẾT QUẢ THỰC NGHIỆM VÀ NGHIÊN CỨU ABLATION
 
-Tất cả thực nghiệm dưới đây được thực hiện theo giao thức đánh giá nghiêm ngặt, bảo đảm tuyệt đối **không rò rỉ dữ liệu (*zero data leakage*)**: mọi siêu tham số của pipeline ($\alpha$ của Linear Fusion, $k_1/b$ của BM25) đều được tinh chỉnh **hoàn toàn trên tập `train` (809 claims)** hoặc qua **5-Fold Cross-Validation** trước khi đánh giá cố định trên tập **`allenai/scifact` `dev` (300 claims)**. Độ trễ truy vấn trong các bảng được đo trực tiếp trên GPU đơn (tương đương môi trường GPU T4/RTX trên Google Colab / Kaggle).
+Tất cả thực nghiệm dưới đây được thực hiện theo giao thức tách dữ liệu chuẩn nhằm tránh **rò rỉ dữ liệu (*zero data leakage*)**: các siêu tham số của pipeline ($\alpha$ của Linear Fusion, $k_1/b$ của BM25) đều được tinh chỉnh **riêng trên tập `train` (809 claims)** hoặc qua **5-Fold Cross-Validation** trước khi đánh giá cố định trên tập **`allenai/scifact` `dev` (300 claims)**. Độ trễ truy vấn trong các bảng được đo trực tiếp trên GPU đơn (tương đương môi trường GPU T4/RTX trên Google Colab / Kaggle).
 
 ## 5.1. Đánh giá Tổng thể và Ablation Từng Thành phần của Pipeline (EN → EN)
 
@@ -320,7 +323,7 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 | `Hybrid RRF (k=10)` | 0.7306 | 0.6067 | 0.8586 | 0.9327 | 0.6948 | 0.6901 | 4.2 |
 | `Hybrid Linear Min-Max (α=0.6)` | 0.7424 | 0.6233 | 0.8686 | 0.9333 | 0.7063 | 0.7022 | 4.2 |
 | `Hybrid Linear Z-Score (α=0.6)` | 0.7458 | 0.6267 | 0.8736 | 0.9333 | 0.7094 | 0.7052 | 4.2 |
-| `Hybrid Linear Z-Score (BM25 tinh chỉnh)` | 0.7481 | 0.6267 | 0.8802 | 0.9367 | 0.7118 | 0.7074 | 4.2 |
+| `Hybrid Linear Z-Score (BM25 tinh chỉnh: k₁=0.9, b=0.4, tb=2)` | 0.7481 | 0.6267 | 0.8802 | 0.9367 | 0.7118 | 0.7074 | 4.2 |
 | `BM25 + Qwen3-Reranker-0.6B (N=50)` | 0.7510 | 0.6500 | 0.8569 | 0.8726 | 0.7219 | 0.7166 | 2,085 |
 | `Dense (Qwen3) + Qwen3-Reranker (N=50)` | 0.7670 | 0.6733 | 0.8712 | 0.9133 | 0.7385 | 0.7330 | 2,088 |
 | `Hybrid RRF + Qwen3-Reranker (N=20)` | 0.7690 | 0.6733 | 0.8762 | 0.9327 | 0.7405 | 0.7351 | 847 |
@@ -334,9 +337,9 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 
 ### Phân tích từ Bảng 5.1:
 
-1. **Tác động của tiêu đề (`Title`) và chuẩn hóa Hy Lạp:** Bổ sung tiêu đề bài báo giúp BM25 tăng ngay **`+0.0217` `nDCG@10`** (`0.6491 → 0.6708`), và chuẩn hóa ký tự Hy Lạp (`α/β/γ`) tiếp tục cải thiện nhẹ lên `0.6722` mà không tăng độ trễ.
-2. **Giá trị bổ trợ hai chiều của Hybrid Search:** Mặc dù `Dense (Qwen3)` (`0.7079`) vượt `BM25` (`0.6708`), nhưng `Recall@50` của cả hai nguồn đơn lẻ chỉ lần lượt đạt `87.26%` và `91.33%`. Khi kết hợp Hybrid, **`Recall@50` nhảy vọt lên `93.27%`–`93.67%`**, tạo trần phủ ứng viên cao hơn hẳn cho tầng Reranker phía sau. Nhờ vậy, `Hybrid + Qwen3-Reranker` (`0.7735`–`0.7753`) vượt trội rõ rệt so với cả `BM25 + Qwen3-Reranker` (`0.7510`, $+2.25$ điểm) lẫn `Dense + Qwen3-Reranker` (`0.7670`, $+0.65$ điểm).
-3. **Sức mạnh của `Qwen3-Reranker-0.6B` ở Stage 2:** So với `Hybrid RRF` (`0.7124`), tầng Cross-Encoder `Qwen3-Reranker-0.6B` tạo bước nhảy vọt lên **`0.7735`–`0.7753`** (vượt xa mốc đối chứng nhẹ `bge-reranker-base` chỉ đạt `0.7246`), đẩy độ chính xác ngay tại vị trí đầu tiên (`P@1`) từ `54.67%` (BM25) lên **`68.00%`** (+13.33 điểm phần trăm).
+1. **Tác động của tiêu đề (`Title`), chuẩn hóa Hy Lạp và tinh chỉnh BM25:** Bổ sung tiêu đề bài báo giúp BM25 tăng ngay **`+0.0217` `nDCG@10`** (`0.6491 → 0.6708`), và chuẩn hóa ký tự Hy Lạp (`α/β/γ`) tiếp tục cải thiện nhẹ lên `0.6722` mà không tăng độ trễ. Khi kết hợp thêm bộ tham số BM25 tinh chỉnh trên tập `train` (`k₁ = 0.9, b = 0.4, title_boost = 2`), tầng `Hybrid Linear Z-Score` tiếp tục tăng từ `0.7458 → 0.7481` (`Recall@10: 0.8736 → 0.8802`, `Recall@50: 0.9367`), tạo đầu vào cho cấu hình đỉnh **`0.7753`** ở Stage 2.
+2. **Giá trị bổ trợ hai chiều của Hybrid Search:** Mặc dù `Dense (Qwen3)` (`0.7079`) cao hơn `BM25` (`0.6708`), `Recall@50` của cả hai nguồn đơn lẻ lần lượt là `87.26%` và `91.33%`. Khi kết hợp Hybrid, **`Recall@50` tăng lên `93.27%`–`93.67%`**, tạo mức phủ ứng viên tốt hơn cho tầng Reranker phía sau. Nhờ vậy, `Hybrid + Qwen3-Reranker` (`0.7735`–`0.7753`) đạt điểm cao hơn cả `BM25 + Qwen3-Reranker` (`0.7510`, $+2.25$ điểm) lẫn `Dense + Qwen3-Reranker` (`0.7670`, $+0.65$ điểm).
+3. **Hiệu quả của `Qwen3-Reranker-0.6B` ở Stage 2:** So với `Hybrid RRF` (`0.7124`), tầng Cross-Encoder `Qwen3-Reranker-0.6B` nâng `nDCG@10` lên **`0.7735`–`0.7753`** (cao hơn mốc đối chứng nhẹ `bge-reranker-base` ở mức `0.7246`), đưa độ chính xác tại vị trí đầu tiên (`P@1`) từ `54.67%` (BM25) lên **`68.00%`** (+13.33 điểm phần trăm).
 
 ### Kiểm định Ý nghĩa Thống kê (Paired t-test & Wilcoxon Signed-Rank Test)
 
@@ -345,10 +348,10 @@ Bảng 5.2 trình bày kết quả kiểm định ý nghĩa thống kê trên ph
 | Cặp so sánh (B vs A) | $\Delta$ nDCG@10 | t-stat | p-value (t-test) | p-value (Wilcoxon) | Thắng / Thua / Hòa | Kết luận ($\alpha = 0.05$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `Dense (Qwen3)` vs `BM25` | +0.0371 | 1.830 | 0.0683 | 0.0687 | 82 / 57 / 161 | Sát ngưỡng ý nghĩa (cả 2 bổ trợ nhau) |
-| `Hybrid RRF` vs `BM25` | +0.0416 | 3.668 | **0.00029** | **0.000085** | 64 / 19 / 217 | **Rất có ý nghĩa thống kê ($p < 10^{-3}$)** |
-| `Hybrid RRF` vs `Dense (Qwen3)` | +0.0045 | 0.293 | 0.7695 | 0.4666 | 63 / 54 / 183 | Tương đương ở Top-10, Hybrid thắng mạnh ở Recall@50 |
-| `Hybrid + Qwen3-rr` vs `Hybrid` | **+0.0611** | 4.208 | **$3.41 \times 10^{-5}$** | **$2.90 \times 10^{-5}$** | 71 / 32 / 197 | **Cực kỳ có ý nghĩa thống kê ($p < 10^{-4}$)** |
-| `Qwen3-rr` vs `bge-base` *(đối chứng)* | **+0.0556** | 4.261 | **$2.73 \times 10^{-5}$** | **$1.27 \times 10^{-5}$** | 71 / 31 / 198 | **Cực kỳ có ý nghĩa thống kê ($p < 10^{-4}$)** |
+| `Hybrid RRF` vs `BM25` | +0.0416 | 3.668 | **0.00029** | **0.000085** | 64 / 19 / 217 | **Có ý nghĩa thống kê ($p < 10^{-3}$)** |
+| `Hybrid RRF` vs `Dense (Qwen3)` | +0.0045 | 0.293 | 0.7695 | 0.4666 | 63 / 54 / 183 | Không khác biệt có ý nghĩa ở Top-10; Hybrid cao hơn ở Recall@50 |
+| `Hybrid + Qwen3-rr` vs `Hybrid` | **+0.0611** | 4.208 | **$3.41 \times 10^{-5}$** | **$2.90 \times 10^{-5}$** | 71 / 32 / 197 | **Có ý nghĩa thống kê ($p < 10^{-4}$)** |
+| `Qwen3-rr` vs `bge-base` *(đối chứng)* | **+0.0556** | 4.261 | **$2.73 \times 10^{-5}$** | **$1.27 \times 10^{-5}$** | 71 / 31 / 198 | **Có ý nghĩa thống kê ($p < 10^{-4}$)** |
 
 Đáng chú ý: `Dense (Qwen3)` đơn lẻ tuy cao hơn `BM25` `+3.71` điểm nhưng chưa đạt $p < 0.05$ (`p = 0.0683`) do phương sai lớn (BM25 vẫn thắng Dense trên 57 truy vấn giàu thực thể y sinh hiếm). Ngay khi kết hợp hai nguồn thành **`Hybrid`**, số ca thua giảm mạnh từ 57 xuống chỉ còn 19 (`64 thắng / 19 thua`), lập tức đạt ý nghĩa thống kê rất cao ($p = 0.00029$).
 
@@ -358,7 +361,7 @@ Bảng 5.2 trình bày kết quả kiểm định ý nghĩa thống kê trên ph
 
 Khảo sát trên tập `train` (809 claims) và kiểm định độc lập trên `dev` (300 claims) cho thấy:
 - **Hằng số $k$ của RRF:** Khi giảm $k$ từ `100 → 60 → 30 → 10`, `nDCG@10` trên `dev` tăng đơn điệu từ `0.7102 → 0.7124 → 0.7178 → 0.7306` (`+0.0204`), vì trên tập corpus ~5K tài liệu có mật độ 1–2 tài liệu đúng/truy vấn, hằng số $k$ nhỏ tôn trọng mạnh hơn các ứng viên đứng Top-1 đến Top-5 của mỗi bộ tìm kiếm.
-- **Trọng số $\alpha$ của Linear Fusion:** Quét $\alpha \in [0.1, 0.9]$ trên `train` chọn ra giá trị tối ưu $\alpha^* = 0.6$ (`train nDCG@10 = 0.7598`, đồng nhất tuyệt đối trên cả 5/5 fold của 5-Fold CV). Khi áp sang `dev`, **Linear Min-Max (`0.7424`)** và **Linear Z-Score (`0.7458`)** vượt `RRF k=60` tới **`+0.0300` đến `+0.0334` điểm** vì giữ lại độ chênh lệch biên độ điểm thực tế giữa tài liệu Top-1 và các tài liệu nhiễu phía dưới.
+- **Trọng số $\alpha$ của Linear Fusion:** Quét $\alpha \in [0.1, 0.9]$ trên `train` chọn ra giá trị tối ưu $\alpha^* = 0.6$ (`train nDCG@10 = 0.7598`, đồng nhất trên cả 5/5 fold của 5-Fold CV). Khi áp sang `dev`, **Linear Min-Max (`0.7424`)** và **Linear Z-Score (`0.7458`)** vượt `RRF k=60` tới **`+0.0300` đến `+0.0334` điểm** vì giữ lại độ chênh lệch biên độ điểm thực tế giữa tài liệu Top-1 và các tài liệu nhiễu phía dưới.
 
 ![Ablation chiến lược gộp điểm RRF (k) và Linear Fusion (α)](../results/figures/fig3_fusion_ablation.png)
 
@@ -366,12 +369,12 @@ Khảo sát trên tập `train` (809 claims) và kiểm định độc lập tr�
 
 ![Đánh đổi Chất lượng (nDCG@10) và Độ trễ (ms/truy vấn) theo Top-N Reranking](../results/figures/fig4_rerank_topn_tradeoff.png)
 
-- Với **`Qwen3-Reranker-0.6B`**: `N=10` đạt `0.7467` (`432 ms/q`), `N=20` nhảy vọt lên **`0.7690`** (`847 ms/q`, tăng `+0.0223`), và `N=50` đạt **`0.7735`** (`2,091 ms/q`, tăng thêm chỉ `+0.0045` nhưng tốn gấp `2.5x` thời gian). Như vậy, **`N=20`** là điểm cân bằng (*sweet spot*) lý tưởng cho triển khai trực tuyến, còn **`N=50`** phù hợp cho kịch bản yêu cầu độ chính xác tối đa.
+- Với **`Qwen3-Reranker-0.6B`**: `N=10` đạt `0.7467` (`432 ms/q`), `N=20` tăng lên **`0.7690`** (`847 ms/q`, `+0.0223`), và `N=50` đạt **`0.7735`** (`2,091 ms/q`, tăng thêm `+0.0045` với thời gian xử lý gấp khoảng `2.5x`). Như vậy, **`N=20`** là điểm cân bằng phù hợp cho triển khai trực tuyến, còn **`N=50`** phù hợp khi ưu tiên độ chính xác cao hơn.
 - Ngược lại, **`bge-reranker-base`** đạt đỉnh tại `N=20` (`0.7246`, `111 ms/q`) và bắt đầu giảm nhẹ ở `N=50` (`0.7179`, `252 ms/q`), phản ánh sức phân biệt hạn chế hơn khi danh sách ứng viên mở rộng chứa nhiều *hard negatives*.
 
 ## 5.3. Phân rã Hiệu năng Theo Nhãn `allenai/scifact` (`SUPPORT` vs `CONTRADICT` vs `NEI`)
 
-Khai thác trực tiếp cấu trúc nhãn gốc của `allenai/scifact` cho thấy sự khác biệt rất sâu sắc giữa 3 nhóm truy vấn (Bảng 5.3):
+Khai thác trực tiếp cấu trúc nhãn gốc của `allenai/scifact` cho thấy sự khác biệt đáng kể giữa 3 nhóm truy vấn (Bảng 5.3):
 
 | Cấu hình hệ thống | All Dev (300) | Verifiable `evidence` (188) | `SUPPORT` (124) | `CONTRADICT` (64) | `NEI` (112) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -384,7 +387,7 @@ Khai thác trực tiếp cấu trúc nhãn gốc của `allenai/scifact` cho th�
 ![Phân rã nDCG@10 theo nhóm nhãn SUPPORT, CONTRADICT và NEI trên allenai/scifact](../results/figures/fig9_label_breakdown.png)
 
 Hai nhận xét khoa học nổi bật rút ra từ Bảng 5.3:
-1. **Lợi thế áp đảo của truy xuất ngữ nghĩa trên nhóm `CONTRADICT`:** BM25 tụt dốc mạnh từ `0.8570` (`SUPPORT`) xuống chỉ còn **`0.7324` (`CONTRADICT`, giảm `-0.1246`)**, bởi các phát biểu phản bác thường thay đổi cấu trúc phủ định hoặc diễn đạt ngược lại so với văn bản gốc. Trong khi đó, `Dense (Qwen3)` tăng vọt nhóm `CONTRADICT` lên **`0.8361` (+10.37 điểm)** và `Hybrid Linear` / `Hybrid + Qwen3-Reranker` đạt **`0.8791` / `0.8785` (+14.6 điểm so với BM25)**.
+1. **Lợi thế rõ rệt của truy xuất ngữ nghĩa trên nhóm `CONTRADICT`:** BM25 giảm từ `0.8570` (`SUPPORT`) xuống **`0.7324` (`CONTRADICT`, giảm `-0.1246`)**, bởi các phát biểu phản bác thường thay đổi cấu trúc phủ định hoặc diễn đạt ngược lại so với văn bản gốc. Trong khi đó, `Dense (Qwen3)` nâng nhóm `CONTRADICT` lên **`0.8361` (+10.37 điểm)** và `Hybrid Linear` / `Hybrid + Qwen3-Reranker` đạt **`0.8791` / `0.8785` (+14.6 điểm so với BM25)**.
 2. **Hiệu năng thực chất trên nhóm có bằng chứng (`Verifiable = 188 claims`):** Điểm `nDCG@10` đạt tới **`0.9057`** (tỷ lệ lọt Top-10 đạt **184/188 = 97.9%**). Trái lại, nhóm **`NEI` (112 claims)** — nơi bản thân abstract trích dẫn không chứa bằng chứng xác nhận hay bác bỏ — kéo điểm trung bình toàn cục giảm sâu xuống `0.7735` và chiếm tới **15/16 (93.8%)** số trường hợp bị bỏ sót ngoài Top-100.
 
 ## 5.4. Truy xuất Mức Câu Bằng chứng (Sentence-Level Evidence Retrieval)
@@ -408,11 +411,11 @@ Trên 188 claims có nhãn câu bằng chứng thật (`366` câu đích trong `
 
 Hai khám phá quan trọng ở tầng câu:
 1. **Hiệu quả của ngữ cảnh tiêu đề (`"{title}: {sentence}"`):** Ghép tiêu đề vào trước mỗi câu đơn lẻ giúp `Dense Qwen3` tăng **`+0.0190` `Sent nDCG@5`** (`0.6352 → 0.6542`), khắc phục hiện tượng nhiều câu trong abstract dùng đại từ như *"This treatment..."*, *"These cells..."* không lặp lại tên bệnh hay thuốc.
-2. **Độ bền trước nhiễu khi tăng $K$:** Khi mở rộng nguồn câu từ `Top-1 → Top-10` abstracts (~9 → ~90 câu ứng viên), `BM25` tụt mạnh (`0.5573 → 0.4289`) vì bị câu nhiễu ở các bài báo Top 2–10 đánh lừa. Ngược lại, **`Qwen3-Reranker` cải thiện đơn điệu (`0.6651 → 0.6736 → 0.6757 → 0.6794`)**, chứng tỏ khả năng tận dụng Recall tăng thêm mà không bị nhiễu.
+2. **Độ ổn định trước nhiễu khi tăng $K$:** Khi mở rộng nguồn câu từ `Top-1 → Top-10` abstracts (~9 → ~90 câu ứng viên), `BM25` giảm đáng kể (`0.5573 → 0.4289`) do chịu ảnh hưởng từ các câu nhiễu ở tài liệu Top 2–10. Ngược lại, **`Qwen3-Reranker` cải thiện đơn điệu (`0.6651 → 0.6736 → 0.6757 → 0.6794`)**, cho thấy khả năng tận dụng Recall tăng thêm mà ít bị nhiễu.
 
 ## 5.5. Tổng quát hóa Zero-Shot trên 3 Bộ Dữ liệu Khoa học Chuẩn và 5-Fold Cross-Validation
 
-Để khẳng định pipeline thống nhất không bị quá khớp riêng cho `allenai/scifact` `dev` (300 claims) và kiểm chứng hành vi ở quy mô tài liệu lớn hơn thật bằng ground truth chính thức, nhóm đánh giá Zero-Shot nguyên cấu hình pipeline trên 3 tập chuẩn (`SciFact-Full`, `BEIR NFCorpus`, `BEIR SCIDOCS`, Bảng 5.4):
+Để kiểm tra khả năng tổng quát hóa của pipeline ngoài tập `allenai/scifact` `dev` (300 claims) và đánh giá hành vi ở quy mô tài liệu lớn hơn bằng ground truth chính thức, nhóm đánh giá Zero-Shot nguyên cấu hình pipeline trên 3 tập chuẩn (`SciFact-Full`, `BEIR NFCorpus`, `BEIR SCIDOCS`, Bảng 5.4):
 
 | Bộ dữ liệu chuẩn | Quy mô (Docs / Queries) | BM25 | Dense (`Qwen3`) | Hybrid Linear | **Hybrid + `Qwen3-Reranker`** | $\Delta$ vs BM25 ($p$-value) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -423,7 +426,7 @@ Hai khám phá quan trọng ở tầng câu:
 ![Tổng quát hóa Zero-Shot trên SciFact-Full, NFCorpus, SCIDOCS và 5-Fold Cross-Validation](../results/figures/fig11_multidataset.png)
 
 - **Độ ổn định trên 5-Fold Cross-Validation (`allenai/scifact` 1,109 claims):** Tham số tối ưu **$\alpha^* = 0.6$** lặp lại nhất quán trên **5/5 folds**. Độ lệch chuẩn giữa các fold rất thấp: `BM25 = 0.6630 ± 0.0250`, `Dense Qwen3 = 0.7303 ± 0.0195`, `Hybrid RRF = 0.7218 ± 0.0238`, và **`Hybrid Linear = 0.7547 ± 0.0118`** (`Recall@50 = 0.9471 ± 0.0062`).
-- **Tính nhất quán đa miền và ở quy mô 25.6K tài liệu:** Ở cả 3 bộ dữ liệu chuẩn nguyên bản — từ kiểm chứng khoa học (`SciFact-Full`), y học dinh dưỡng truy vấn rất ngắn với độ trùng từ khóa chỉ `14.71%` (`NFCorpus`), đến tìm kiếm bài báo theo trích dẫn quy mô gấp 5 lần tài liệu / 3.3 lần truy vấn (`SCIDOCS`) — trật tự hiệu năng **`BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker`** đều được bảo toàn tuyệt đối với mức ý nghĩa thống kê cực cao ($p < 10^{-14}$).
+- **Tính nhất quán đa miền và ở quy mô 25.6K tài liệu:** Ở cả 3 bộ dữ liệu chuẩn nguyên bản — từ kiểm chứng khoa học (`SciFact-Full`), y học dinh dưỡng có truy vấn ngắn với độ trùng từ khóa `14.71%` (`NFCorpus`), đến tìm kiếm bài báo theo trích dẫn quy mô gấp 5 lần tài liệu / 3.3 lần truy vấn (`SCIDOCS`) — trật tự hiệu năng **`BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker`** đều được giữ nguyên nhất quán và có ý nghĩa thống kê ($p < 10^{-14}$).
 
 ## 5.6. Thực nghiệm Truy vấn Chéo Ngôn ngữ Tiếng Việt → Corpus Tiếng Anh
 
@@ -450,7 +453,7 @@ Nhóm thực hiện hiệu đính thủ công **60 claims y sinh tiếng Việt*
 | **`Hybrid + Qwen3-Reranker-0.6B`** | 0.7605 | **0.7917** | **+0.0312** | 0.8467 → **0.8883** |
 
 Kết luận quan trọng cho bài toán Cross-Lingual IR:
-1. Nhờ năng lực đa ngôn ngữ mạnh của cặp `Qwen3-Embedding + Qwen3-Reranker`, **chạy trực tiếp pipeline thống nhất trên câu hỏi Tiếng Việt (`0.7258`) chỉ kém phương án dùng thêm mô hình dịch máy (`0.7303`) đúng `0.0045` điểm**, chứng minh hoàn toàn có thể giữ nguyên 1 pipeline gọn gàng duy nhất cho cả Tiếng Anh và Tiếng Việt.
+1. Nhờ năng lực đa ngôn ngữ của cặp `Qwen3-Embedding + Qwen3-Reranker`, **chạy trực tiếp pipeline thống nhất trên câu hỏi Tiếng Việt (`0.7258`) chỉ thấp hơn phương án dùng thêm mô hình dịch máy (`0.7303`) `0.0045` điểm**, cho thấy tính khả thi của việc dùng chung một pipeline cho cả Tiếng Anh và Tiếng Việt.
 2. Phần lớn khoảng cách `~4.8` điểm giữa `Direct VI→EN` (`0.7258`) và `EN→EN` (`0.7735`) thực chất đến từ **nhiễu dịch máy tự động** (`+3.12` điểm được khôi phục ngay khi thuật ngữ y sinh tiếng Việt được viết chuẩn xác như người dùng chuyên ngành thực thụ).
 
 ---
@@ -479,8 +482,8 @@ Trên toàn bộ 300 truy vấn tập `dev`, cấu hình `Hybrid RRF + Qwen3-Rer
 
 | Query ID & Nhãn | Nội dung Claim & Tài liệu Đích (Gold Abstract) | Rank: BM25 / Dense / Hybrid / Rerank | Phân tích cơ chế & Bài học rút ra |
 | :--- | :--- | :---: | :--- |
-| **`Q1`** *(NEI)* | *"0-dimensional biomaterials show inductive properties."* → Gold `31715818`: *New opportunities: the use of nanotechnologies to manipulate and track stem cells* (overlap `0.00`) | `999 / 999 / 999 / 999` | **Lỗi đặc trưng nhóm NEI:** Abstract không hề chứa thuật ngữ *"0-dimensional"* hay *"inductive"* và không có câu bằng chứng. Hệ thống trả về `4346436` (*Nonlinear Elasticity in Biological Gels*) với điểm tin cậy rất thấp (`0.0575`). |
-| **`Q1200`** *(SUPPORT)* | *"The binding orientation of the ML-SA1 activator at hTRPML2 is different from... hTRPML1."* → Gold `3441524`: *Human TRPML1 channel structures in open and closed conformations* (overlap `0.22`) | `999 / 1 / 14 / 1` | **Dense + Reranker cứu hoàn toàn BM25:** BM25 bỏ sót hoàn toàn vì lệch ký hiệu `hTRPML1` vs `Human TRPML1`. Dense đưa thẳng lên **#1**, Hybrid RRF bị kéo xuống #14 do BM25 mất dấu, nhưng **Qwen3-Reranker phục hồi ngay về #1** (`score=0.8706`). |
+| **`Q1`** *(NEI)* | *"0-dimensional biomaterials show inductive properties."* → Gold `31715818`: *New opportunities: the use of nanotechnologies to manipulate and track stem cells* (overlap `0.00`) | `999 / 999 / 999 / 999` | **Lỗi đặc trưng nhóm NEI:** Abstract không chứa thuật ngữ *"0-dimensional"* hay *"inductive"* và không có câu bằng chứng. Hệ thống trả về `4346436` (*Nonlinear Elasticity in Biological Gels*) với điểm tin cậy thấp (`0.0575`). |
+| **`Q1200`** *(SUPPORT)* | *"The binding orientation of the ML-SA1 activator at hTRPML2 is different from... hTRPML1."* → Gold `3441524`: *Human TRPML1 channel structures in open and closed conformations* (overlap `0.22`) | `999 / 1 / 14 / 1` | **Dense + Reranker bù đắp cho BM25:** BM25 bỏ sót vì lệch ký hiệu `hTRPML1` vs `Human TRPML1`. Dense đưa lên **#1**, Hybrid RRF bị kéo xuống #14 do BM25 không khớp, sau đó **Qwen3-Reranker đưa trở lại #1** (`score=0.8706`). |
 | **`Q660`** *(SUPPORT)* | *"Ivermectin is used to treat onchocerciasis."* → Gold `1215116`: *"Rapid-Impact Interventions": Integrated Control for Africa's Neglected Tropical Diseases* (overlap `0.25`) | `1 / 36 / 1 / 1` | **BM25 cứu Dense nhờ thực thể hiếm:** Tiêu đề tài liệu đích mang tính khái quát chính sách y tế nên Dense chỉ xếp #36, nhưng **BM25** bắt chính xác 2 thực thể hiếm `ivermectin` + `onchocerciasis` trong nội dung abstract đưa lên **#1**, giúp Hybrid và Reranker giữ vững **#1**. |
 | **`Q239`** *(SUPPORT)* | *"Cellular aging closely links to an older appearance."* → Gold `14079881`: *Perceived age as clinically useful biomarker of ageing: cohort study* (overlap `0.17`) | `999 / 7 / 50 / 13` | **Khoảng cách từ vựng nặng:** *"older appearance"* trong claim được viết là *"perceived age"* trong abstract đích. Reranker ưu tiên bài `19343151` (*p16INK4A... biomarker of cellular aging in human skin*) vì khớp sát hơn với cụm *"cellular aging"*. |
 | **`Q475`** *(SUPPORT)* | *"Glycolysis is one of the primary glycometabolic pathways in cells."* → Gold `18678095`: *Vesicular Glycolysis Provides On-Board Energy for Fast Axonal Transport* (overlap `0.17`) | `10 / 27 / 10 / 16` | **Hồi quy Cross-Encoder:** Hybrid đã giữ tài liệu ở #10, nhưng Cross-Encoder đẩy bài `8724666` (*Cell-State-Specific Metabolic Dependency...*) lên #1 và đẩy bài đích xuống #16 do tiêu đề bài đích thiên về vận chuyển sợi trục thần kinh (*axonal transport*). |
@@ -500,14 +503,14 @@ Thông qua notebook demo tương tác chạy trên **Google Colab / Kaggle**, ng
 ### Ví dụ 2 — Truy vấn Tiếng Việt trực tiếp trên Corpus Tiếng Anh
 - **Truy vấn Tiếng Việt:** *"Điều trị bằng tamoxifen trong 10 năm giúp giảm tỷ lệ tái phát ung thư vú hiệu quả hơn so với chỉ dùng trong 5 năm."*
 - **So sánh xếp hạng tài liệu đích `Doc 24341590` (*Long-term effects of continuing adjuvant tamoxifen to 10 years versus stopping at 5 years...*, thử nghiệm ATLAS đăng trên *The Lancet*):**
-  - `BM25`: **Rank #21** (chỉ bắt được đúng từ khóa duy nhất `tamoxifen`, bị đánh bại bởi 20 bài báo khác nhắc nhiều lần từ `tamoxifen`).
+  - `BM25`: **Rank #21** (chỉ khớp đúng từ khóa `tamoxifen`, xếp sau 20 bài báo khác có tần suất xuất hiện từ `tamoxifen` cao hơn).
   - `Dense (Qwen3-Embedding)`: **Rank #1** (`cosine = 0.742`).
   - `Hybrid + Qwen3-Reranker`: **Rank #1** (`score = 0.9997`), thời gian phản hồi thực tế ~`0.9s`.
 - **Câu bằng chứng trích xuất tự động (Stage 3):**
   1. `[0.999]` *"Allocation to continue tamoxifen to 10 years reduced the risk of breast cancer recurrence (617 recurrences in 3428 women allocated to continue vs 711 in 3418 controls, p=0.002)..."*
   2. `[0.996]` *"INTERPRETATION: For women with ER-positive disease, continuing tamoxifen to 10 years rather than stopping at 5 years produces a further reduction in recurrence and mortality, particularly after year 10."*
 
-Hai ví dụ trên minh chứng trực quan cách pipeline 3 tầng hoàn thành trọn vẹn chu trình truy xuất từ câu hỏi tự nhiên (kể cả bằng tiếng Việt) tới đúng bài báo gốc và đúng câu kết quả lâm sàng nằm sâu trong abstract tiếng Anh.
+Hai ví dụ trên minh họa trực quan cách pipeline 3 tầng thực hiện chu trình truy xuất từ câu hỏi tự nhiên (kể cả bằng tiếng Việt) tới bài báo đích và câu kết quả lâm sàng trong abstract tiếng Anh.
 
 ---
 
@@ -515,11 +518,11 @@ Hai ví dụ trên minh chứng trực quan cách pipeline 3 tầng hoàn thành
 
 ## 7.1. Tổng kết Các Đóng góp Chính
 
-Báo cáo đã trình bày trọn vẹn phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán **truy xuất thông tin khoa học đa giai đoạn** trên bộ dữ liệu **`allenai/scifact`**. Các kết quả chính đạt được bao gồm:
+Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán **truy xuất thông tin khoa học đa giai đoạn** trên bộ dữ liệu **`allenai/scifact`**. Các kết quả chính đạt được bao gồm:
 
-1. **Xây dựng và đánh giá toàn diện một pipeline truy xuất 3 tầng thống nhất:** Kết hợp `Okapi BM25` (chuẩn hóa y sinh), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** trên `allenai/scifact` `dev` (**+0.1045 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng thật.
-2. **Khai thác trọn vẹn cấu trúc dữ liệu `allenai/scifact`:** Làm rõ định lượng khoảng cách hiệu năng giữa `SUPPORT` (`0.9198`), `CONTRADICT` (`0.8785` — nơi truy xuất ngữ nghĩa vượt BM25 gần `+15` điểm) và `NEI` (`0.5564` — chiếm `87.9%` lỗi ngoài Top-10 và `93.8%` ca bỏ sót ngoài Top-100); đồng thời đạt **`Sentence nDCG@5 = 0.6794`** (E2E Top-10) và **`0.7854`** (Oracle) ở bài toán truy xuất mức câu.
-3. **Khẳng định tính tổng quát Zero-Shot trên 3 bộ dữ liệu khoa học chuẩn nguyên bản:** Bảo toàn tuyệt đối thứ tự hiệu năng `BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker` trên `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV` với $\alpha^* = 0.6$ trên 5/5 fold), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`0.3867`, $+8.14$ điểm) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36\%$ vs BM25).
+1. **Xây dựng và đánh giá pipeline truy xuất 3 tầng thống nhất:** Kết hợp `Okapi BM25` (tiền xử lý cho văn bản khoa học), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** trên `allenai/scifact` `dev` (**+0.1045 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng.
+2. **Phân tích theo cấu trúc nhãn của `allenai/scifact`:** Làm rõ định lượng khoảng cách hiệu năng giữa `SUPPORT` (`0.9198`), `CONTRADICT` (`0.8785` — nơi truy xuất ngữ nghĩa cao hơn BM25 gần `+15` điểm) và `NEI` (`0.5564` — chiếm `87.9%` lỗi ngoài Top-10 và `93.8%` ca bỏ sót ngoài Top-100); đồng thời đạt **`Sentence nDCG@5 = 0.6794`** (E2E Top-10) và **`0.7854`** (Oracle) ở bài toán truy xuất mức câu.
+3. **Đánh giá tính tổng quát Zero-Shot trên 3 bộ dữ liệu khoa học chuẩn nguyên bản:** Giữ nguyên nhất quán thứ tự hiệu năng `BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker` trên `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV` với $\alpha^* = 0.6$ trên 5/5 fold), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`0.3867`, $+8.14$ điểm) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36\%$ vs BM25).
 4. **Hỗ trợ liền mạch Truy vấn Chéo Ngôn ngữ VI → EN trên cùng pipeline:** `Direct VI → EN` đạt **`0.7258`** (giữ **93.8%** hiệu năng tiếng Anh, gần ngang phương pháp dịch máy `0.7303` mà không cần tầng dịch) và tăng thêm **`+3.12` điểm** (`0.7917`) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác.
 
 ## 7.2. Hạn chế Hiện tại
