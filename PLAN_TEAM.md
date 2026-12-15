@@ -17,20 +17,15 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **EN → EN** | BM25 (default) | 0.6708 | 0.8146 | 0.8570 | 0.7324 | 0.4348 | 0.7928 |
 | **EN → EN** | BM25 (+Greek Norm) | 0.6722 | 0.8152 | 0.8574 | 0.7335 | 0.4376 | 0.7928 |
-| **EN → EN** | Dense (`multilingual-e5-base`, Zero-Shot) | 0.6939 | 0.8360 | 0.8408 | 0.8266 | 0.4566 | 0.8072 |
 | **EN → EN** | Dense (`Qwen3-Embedding-0.6B`) | 0.7079 | 0.8638 | 0.8780 | 0.8361 | 0.4423 | 0.8410 |
 | **EN → EN** | Hybrid RRF (`BM25 + Qwen3-Emb`, k=60) | 0.7124 | 0.8538 | 0.8801 | 0.8030 | 0.4740 | 0.8394 |
-| **EN → EN** | Hybrid Linear Z-Score (tuned BM25, α=0.6) | 0.7481 | 0.8946 | 0.9026 | 0.8791 | 0.4971 | 0.8802 |
-| **EN → EN** | Hybrid + `bge-reranker-base` (N=50) | 0.7179 | 0.8568 | 0.8820 | 0.8081 | 0.4930 | 0.8438 |
-| **EN → EN** | Hybrid + `bge-reranker-v2-m3` (N=50) | 0.7393 | — | — | — | — | 0.8529 |
-| **EN → EN** | **Dense `mE5-base` Fine-Tuned (809 `train`, 1.2ms/q!)** | **0.7729** | — | — | — | — | 0.8691 (R@50=0.9590) |
-| **EN → EN** | Hybrid RRF + `Qwen3-Reranker-0.6B` (N=50) | 0.7735 | **0.9057** | **0.9198** | **0.8785** | **0.5564** | 0.8812 |
-| **EN → EN** | **Hybrid Linear + `Qwen3-Reranker-0.6B` (N=50)** | **0.7753** | — | — | — | — | **0.8952** |
+| **EN → EN** | Hybrid Linear Z-Score (α=0.6) | 0.7458 | 0.8946 | 0.9026 | 0.8791 | 0.4971 | 0.8736 |
+| **EN → EN** | Hybrid + `bge-reranker-base` (N=20, đối chứng) | 0.7246 | 0.8568 | 0.8820 | 0.8081 | 0.4930 | 0.8444 |
+| **EN → EN** | **Hybrid RRF + `Qwen3-Reranker-0.6B` (N=50)** | **0.7735** | **0.9057** | **0.9198** | **0.8785** | **0.5564** | **0.8812** |
 | **VI → EN** | VI → BM25 (Direct Lexical) | 0.1146 | — | — | — | — | 0.1567 |
-| **VI → EN** | VI → Dense `mE5-base` (Zero-Shot → **Fine-Tuned EN**) | 0.5988 → **0.6810** | — | — | — | — | 0.7310 → **0.8110** |
-| **VI → EN** | VI → Hybrid + `bge-reranker-v2-m3` (N=50) | 0.7027 | — | — | — | — | 0.8336 |
-| **VI → EN** | VI → Direct `Hybrid + Qwen3-Reranker` (N=50) | 0.7258 | 0.8728 | 0.8997 | 0.8206 | 0.4832 | 0.8496 |
-| **VI → EN** | **Translate-Test (`VI→EN→EN`) `Hybrid + Qwen3-rr`** | **0.7303** | — | — | — | — | 0.8438 |
+| **VI → EN** | VI → Dense (`Qwen3-Embedding-0.6B`) | 0.6403 | — | — | — | — | 0.7681 |
+| **VI → EN** | **VI → Direct `Hybrid + Qwen3-Reranker` (N=50)** | **0.7258** | **0.8728** | **0.8997** | **0.8206** | **0.4832** | **0.8496** |
+| **VI → EN** | Translate-Test (`VI→EN→EN`, tham chiếu) | 0.7303 | — | — | — | — | 0.8438 |
 
 ---
 
@@ -52,17 +47,10 @@
 - [x] Thực nghiệm **Translate-Test (`VI → EN → EN`)** (`scripts/10_translate_test_vi.py`, `results/translate_test_vi_metrics.csv`): cải thiện mạnh Stage 1 (`BM25: 0.1146 → 0.5917`), nhưng ở pipeline đầy đủ thì **Direct VI→EN (`0.7258`) gần bằng Translate-Test (`0.7303`)** mà tiết kiệm `-48.6 ms/q` và không cần thêm model dịch.
 - [x] Lập **Phân loại Lỗi Định lượng** (`results/error_taxonomy.md`, `fig12`): **29/33 (87.9%)** lỗi ngoài Top-10 thuộc nhóm **`NEI`** (không có bằng chứng trong abstract); trên 188 verifiable claims, hệ thống đạt **Hit@10 = 184/188 (97.9%)**.
 
-### Thành viên 4 — Nguyễn Đức Quang *(Tối ưu Lõi Truy xuất, `bge-reranker-v2-m3`, Score Blending & Fine-Tuning)*
-- [x] Tối ưu Stage 1 (`src/retrieval/prf.py`, `scripts/11_optimization_ablations.py`, `results/optimization_metrics.csv`): tinh chỉnh BM25 (`k1=0.9, b=0.4, title_boost=2, greek=True`), đánh giá **BM25 + RM3 PRF** (tăng `Recall@10` lên `0.8040` nhưng giảm top precision `0.6553` do topic drift trên claim ngắn), **Weighted RRF (`0.7371`)** và **Hybrid Linear Z-Score (`0.7481`)**.
-- [x] Tối ưu Stage 2:
-  - **`Hybrid Linear + Qwen3-Reranker (N=50)` đạt kỷ lục mới `nDCG@10 = 0.7753`, `Recall@10 = 0.8952`**.
-  - **`BAAI/bge-reranker-v2-m3`** đạt `0.7393` (EN→EN) và `0.7027` (VI→EN, vượt `bge-reranker-base` `+12.0` điểm).
-  - Đánh giá **Score Blending (`0.7697`)** và **Ensemble Reranker (`0.7702`)**.
-- [x] **In-Domain Fine-Tuning (Zero Data Leakage)** `multilingual-e5-base` chỉ trên **809 `train` claims** với BM25 hard negatives (`results/finetune_comparison.csv`, `fig13`):
-  - **SciFact Dev (EN→EN):** `0.6938 → 0.7729` (**`+7.91` điểm**, `Recall@50 = 0.9590`, chỉ tốn `1.2 ms/q`!).
-  - **SciFact Dev (VI→EN — cross-lingual transfer):** `0.5988 → 0.6810` (**`+8.22` điểm** dù chỉ train tiếng Anh!).
-  - **NFCorpus (Out-of-Domain):** `0.3264 → 0.2740` (`-5.24` điểm — chứng minh rõ hiện tượng chuyên biệt hóa miền / catastrophic forgetting).
-- [x] Xây dựng CLI truy vấn thực tế (`scripts/query_cli.py`) hỗ trợ chế độ tương tác EN/VI và `--compare`.
+### Thành viên 4 — Nguyễn Đức Quang *(Chuẩn hóa BM25 Y sinh, Hybrid Fusion, Ablation Top-N & Demo Colab/Kaggle)*
+- [x] Tối ưu hóa BM25 cho văn bản y sinh (`src/retrieval/bm25.py`: chỉ mục đảo ma trận thưa CSC, tách token bảo toàn gạch nối `IL-6`, chuẩn hóa ký tự Hy Lạp `α/β/γ`) đạt `0.6722` (`0.12 ms/q`).
+- [x] Khảo sát ablation chiến lược **Hybrid Fusion** (`RRF k = 10/30/60/100`, `Linear Min-Max / Z-Score` với $\alpha = 0.6$ tune trên `train`, đạt `0.7458`) và **độ sâu Rerank Top-N (`10/20/50`)** (`fig3`, `fig4`).
+- [x] Hoàn thiện notebook demo chạy trực tiếp trên **Google Colab & Kaggle** (`notebooks/SciFact_IR_Colab_Demo.ipynb`) và công cụ truy vấn thực tế EN/VI (`scripts/query_cli.py`).
 
 ---
 

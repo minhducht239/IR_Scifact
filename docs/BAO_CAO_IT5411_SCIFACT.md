@@ -34,7 +34,7 @@ Trong bối cảnh khối lượng công bố khoa học tăng trưởng theo c�
 Hệ thống là một pipeline truy xuất thống nhất 3 tầng kết hợp sparse retrieval (`Okapi BM25`) và dense retrieval (`Qwen/Qwen3-Embedding-0.6B`) thông qua **Hybrid Search** (`Reciprocal Rank Fusion` và `Linear Score Fusion`), sau đó xếp hạng lại tinh bằng **Cross-Encoder (`Qwen/Qwen3-Reranker-0.6B`)** ở Stage 2 và trích xuất **câu bằng chứng** ở Stage 3. Pipeline được đánh giá bằng bộ độ đo chuẩn IR (`nDCG@10`, `Precision@k`, `Recall@k`, `MRR`, `MAP`), kiểm định ý nghĩa thống kê (`Paired t-test`, `Wilcoxon Signed-Rank Test`) và nghiên cứu ablation từng thành phần. Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh & Tiếng Việt) chạy mượt trên **Google Colab / Kaggle**.
 
 Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho thấy:
-1. Pipeline **`BM25 + Qwen3-Embedding-0.6B (Hybrid Linear) + Qwen3-Reranker-0.6B`** đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** — cải thiện **`+0.1045` điểm `nDCG@10`** so với BM25 cơ sở (`0.6708`, $p < 10^{-7}$). Trên riêng 188 claims có evidence, pipeline đạt **`nDCG@10 = 0.9057`** (`SUPPORT = 0.9198`, `CONTRADICT = 0.8785`) với **Hit@10 = 97.9% (184/188)**.
+1. Pipeline **`BM25 + Qwen3-Embedding-0.6B (Hybrid) + Qwen3-Reranker-0.6B`** đạt **`nDCG@10 = 0.7735`**, **`P@1 = 0.6800`**, **`Recall@10 = 0.8812`**, **`MRR@10 = 0.7448`** — cải thiện **`+0.1027` điểm `nDCG@10`** so với BM25 cơ sở (`0.6708`, $p < 10^{-7}$). Trên riêng 188 claims có evidence, pipeline đạt **`nDCG@10 = 0.9057`** (`SUPPORT = 0.9198`, `CONTRADICT = 0.8785`) với **Hit@10 = 97.9% (184/188)**.
 2. **Phân tích lỗi định lượng** phát hiện **29/33 (87.9%)** lỗi ngoài Top-10 và **15/16 (93.8%)** trường hợp bỏ sót ngoài Top-100 thuộc nhóm **`NEI`** (không chứa bằng chứng thật trong abstract trích dẫn).
 3. Ở **Tầng 3 — Truy xuất Mức Câu Bằng chứng**, `Qwen3-Reranker-0.6B` đạt `Sentence nDCG@5 = 0.7854` (Oracle) và `0.6794` (End-to-End Top-10 abstracts, `Recall@5 = 0.7483`, `MRR@10 = 0.7285`).
 4. Pipeline tổng quát hóa nhất quán Zero-Shot trên toàn bộ 3 bộ dữ liệu khoa học chuẩn nguyên bản: `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV`), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`3,633` docs / `323` queries, `0.3867`, $+8.14$ điểm vs BM25) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36.0\%$ vs BM25).
@@ -60,7 +60,7 @@ Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho th�
 
 ## 1.1. Đặt vấn đề và Bối cảnh Nghiên cứu
 
-Khối lượng ấn phẩm khoa học, đặc biệt trong lĩnh vực y sinh học (PubMed, S2ORC, CORD-19), hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin (*scientific fact-checking*) cần đối chiếu một phát biểu khoa học cụ thể — chẳng hạn *"Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn"* — họ phải nhanh chóng xác định chính xác một vài bản tóm tắt (*abstract*) và câu bằng chứng (*evidence sentences*) liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
+Khối lượng ấn phẩm khoa học hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin cần đối chiếu một phát biểu khoa học cụ thể — chẳng hạn *"Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn"* — họ phải nhanh chóng xác định chính xác một vài bản tóm tắt và câu bằng chứng liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
 
 Các hệ thống tìm kiếm truyền thống dựa hoàn toàn vào khớp từ khóa như **BM25** tuy rất nhanh và chính xác khi truy vấn chứa tên gene, mã protein hay hợp chất hóa học đặc thù (ví dụ `CYP2D6`, `PGAM1`, `CD4+`), nhưng lại gặp hai hạn chế cốt lõi trong văn bản khoa học:
 1. **Khoảng cách từ vựng (*Lexical Mismatch*):** Phát biểu khoa học thường diễn đạt lại (*paraphrase*) hoặc dùng thuật ngữ đồng nghĩa so với abstract gốc. Thống kê thực nghiệm trên tập đánh giá `allenai/scifact` cho thấy tỷ lệ trùng lặp từ khóa trung bình giữa claim và abstract trích dẫn chỉ đạt **48.83%** (hơn một nửa từ khóa truy vấn không xuất hiện trực tiếp trong tài liệu đích).
@@ -322,12 +322,10 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 | `Hybrid RRF (k=10)` | 0.7306 | 0.6067 | 0.8586 | 0.9327 | 0.6948 | 0.6901 | 4.2 |
 | `Hybrid Linear Min-Max (α=0.6)` | 0.7424 | 0.6233 | 0.8686 | 0.9333 | 0.7063 | 0.7022 | 4.2 |
 | `Hybrid Linear Z-Score (α=0.6)` | 0.7458 | 0.6267 | 0.8736 | 0.9333 | 0.7094 | 0.7052 | 4.2 |
-| `Hybrid Linear Z-Score (BM25 tinh chỉnh)` | 0.7481 | 0.6267 | 0.8802 | 0.9367 | 0.7118 | 0.7074 | 4.2 |
 | `BM25 + Qwen3-Reranker-0.6B (N=50)` | 0.7510 | 0.6500 | 0.8569 | 0.8726 | 0.7219 | 0.7166 | 2,085 |
 | `Dense (Qwen3) + Qwen3-Reranker (N=50)` | 0.7670 | 0.6733 | 0.8712 | 0.9133 | 0.7385 | 0.7330 | 2,088 |
 | `Hybrid RRF + Qwen3-Reranker (N=20)` | 0.7690 | 0.6733 | 0.8762 | 0.9327 | 0.7405 | 0.7351 | 847 |
-| `Hybrid RRF + Qwen3-Reranker (N=50)` | 0.7735 | **0.6800** | 0.8812 | 0.9327 | **0.7448** | **0.7393** | 2,091 |
-| **`Hybrid Linear + Qwen3-Reranker (N=50)`** | **0.7753** | 0.6767 | **0.8952** | **0.9367** | 0.7426 | 0.7381 | 2,091 |
+| **`Hybrid RRF + Qwen3-Reranker (N=50)`** | **0.7735** | **0.6800** | **0.8812** | **0.9327** | **0.7448** | **0.7393** | 2,091 |
 | *Đối chứng nhẹ: `Hybrid + bge-reranker-base (N=20)`* | *0.7246* | *0.6067* | *0.8444* | *0.9327* | *0.6915* | *0.6860* | *111* |
 
 ![So sánh hiệu năng tổng thể các thành phần của pipeline trên allenai/scifact](../results/figures/fig1_main_comparison.png)
@@ -337,8 +335,8 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 ### Phân tích các phát hiện cốt lõi từ Bảng 5.1:
 
 1. **Tác động của tiêu đề (`Title`) và chuẩn hóa Hy Lạp:** Bổ sung tiêu đề bài báo giúp BM25 tăng ngay **`+0.0217` `nDCG@10`** (`0.6491 → 0.6708`), và chuẩn hóa ký tự Hy Lạp (`α/β/γ`) tiếp tục cải thiện nhẹ lên `0.6722` mà không tăng độ trễ.
-2. **Giá trị bổ trợ hai chiều của Hybrid Search:** Mặc dù `Dense (Qwen3)` (`0.7079`) vượt `BM25` (`0.6708`), nhưng `Recall@50` của cả hai nguồn đơn lẻ chỉ lần lượt đạt `87.26%` và `91.33%`. Khi kết hợp Hybrid, **`Recall@50` nhảy vọt lên `93.27%`–`93.67%`**, tạo trần phủ ứng viên cao hơn hẳn cho tầng Reranker phía sau. Nhờ vậy, `Hybrid + Qwen3-Reranker` (`0.7735`–`0.7753`) vượt trội rõ rệt so với cả `BM25 + Qwen3-Reranker` (`0.7510`, $+2.25$ điểm) lẫn `Dense + Qwen3-Reranker` (`0.7670`, $+0.65$ điểm).
-3. **Sức mạnh của `Qwen3-Reranker-0.6B` ở Stage 2:** So với `Hybrid RRF` (`0.7124`), tầng Cross-Encoder `Qwen3-Reranker-0.6B` tạo bước nhảy vọt lên **`0.7735`–`0.7753`** (vượt xa mốc đối chứng nhẹ `bge-reranker-base` chỉ đạt `0.7246`), đẩy độ chính xác ngay tại vị trí đầu tiên (`P@1`) từ `54.67%` (BM25) lên **`68.00%`** (+13.33 điểm phần trăm).
+2. **Giá trị bổ trợ hai chiều của Hybrid Search:** Mặc dù `Dense (Qwen3)` (`0.7079`) vượt `BM25` (`0.6708`), nhưng `Recall@50` của cả hai nguồn đơn lẻ chỉ lần lượt đạt `87.26%` và `91.33%`. Khi kết hợp Hybrid, **`Recall@50` nhảy vọt lên `93.27%`–`93.33%`**, tạo trần phủ ứng viên cao hơn hẳn cho tầng Reranker phía sau. Nhờ vậy, `Hybrid + Qwen3-Reranker` (`0.7735`) vượt trội rõ rệt so với cả `BM25 + Qwen3-Reranker` (`0.7510`, $+2.25$ điểm) lẫn `Dense + Qwen3-Reranker` (`0.7670`, $+0.65$ điểm).
+3. **Sức mạnh của `Qwen3-Reranker-0.6B` ở Stage 2:** So với `Hybrid RRF` (`0.7124`), tầng Cross-Encoder `Qwen3-Reranker-0.6B` tạo bước nhảy vọt lên **`0.7735`** (vượt xa mốc đối chứng nhẹ `bge-reranker-base` chỉ đạt `0.7246`), đẩy độ chính xác ngay tại vị trí đầu tiên (`P@1`) từ `54.67%` (BM25) lên **`68.00%`** (+13.33 điểm phần trăm).
 
 ### Kiểm định Ý nghĩa Thống kê (Paired t-test & Wilcoxon Signed-Rank Test)
 
@@ -519,7 +517,7 @@ Hai ví dụ trên minh chứng trực quan cách pipeline 3 tầng hoàn thành
 
 Báo cáo đã trình bày trọn vẹn phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán **truy xuất thông tin khoa học đa giai đoạn** trên bộ dữ liệu chính chủ **`allenai/scifact`**. Các kết quả chính đạt được bao gồm:
 
-1. **Xây dựng và đánh giá toàn diện một pipeline truy xuất 3 tầng thống nhất:** Kết hợp `Okapi BM25` (chuẩn hóa y sinh), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** trên `allenai/scifact` `dev` (**+0.1045 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng thật.
+1. **Xây dựng và đánh giá toàn diện một pipeline truy xuất 3 tầng thống nhất:** Kết hợp `Okapi BM25` (chuẩn hóa y sinh), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7735`**, **`P@1 = 0.6800`**, **`Recall@10 = 0.8812`**, **`MRR@10 = 0.7448`** trên `allenai/scifact` `dev` (**+0.1027 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng thật.
 2. **Khai thác trọn vẹn cấu trúc dữ liệu `allenai/scifact`:** Làm rõ định lượng khoảng cách hiệu năng giữa `SUPPORT` (`0.9198`), `CONTRADICT` (`0.8785` — nơi truy xuất ngữ nghĩa vượt BM25 gần `+15` điểm) và `NEI` (`0.5564` — chiếm `87.9%` lỗi ngoài Top-10 và `93.8%` ca bỏ sót ngoài Top-100); đồng thời đạt **`Sentence nDCG@5 = 0.6794`** (E2E Top-10) và **`0.7854`** (Oracle) ở bài toán truy xuất mức câu.
 3. **Khẳng định tính tổng quát Zero-Shot trên 3 bộ dữ liệu khoa học chuẩn nguyên bản:** Bảo toàn tuyệt đối thứ tự hiệu năng `BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker` trên `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV` với $\alpha^* = 0.6$ trên 5/5 fold), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`0.3867`, $+8.14$ điểm) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36\%$ vs BM25).
 4. **Hỗ trợ liền mạch Truy vấn Chéo Ngôn ngữ VI → EN trên cùng pipeline:** `Direct VI → EN` đạt **`0.7258`** (giữ **93.8%** hiệu năng tiếng Anh, gần ngang phương pháp dịch máy `0.7303` mà không cần tầng dịch) và tăng thêm **`+3.12` điểm** (`0.7917`) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác.
@@ -545,13 +543,11 @@ Báo cáo đã trình bày trọn vẹn phương pháp tiếp cận, lựa chọ
 3. Robertson, S., & Zaragoza, H. (2009). *The Probabilistic Relevance Framework: BM25 and Beyond*. Foundations and Trends in Information Retrieval, 3(4), 333–389.
 4. Cormack, G. V., Clarke, C. L., & Buettcher, S. (2009). *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods*. Proceedings of the 32nd International ACM SIGIR Conference, pp. 758–759.
 5. Thakur, N., Reimers, N., Rücklé, A., Srivastava, A., & Gurevych, I. (2021). *BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models*. Advances in Neural Information Processing Systems (NeurIPS 2021 Datasets and Benchmarks Track).
-6. Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., & Wei, F. (2024). *Multilingual E5 Text Embeddings: A Technical Report*. arXiv preprint arXiv:2402.05672.
-7. Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., & Liu, Z. (2024). *BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation*. arXiv preprint arXiv:2402.03216.
-8. Zhang, Y., Li, M., Long, D., Zhang, X., Lin, H., Yang, B., et al. (2025). *Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models*. arXiv preprint arXiv:2506.05176.
-9. Johnson, J., Douze, M., & Jégou, H. (2019). *Billion-Scale Similarity Search with GPUs (FAISS)*. IEEE Transactions on Big Data, 7(3), 535–547.
-10. Malkov, Y. A., & Yashunin, D. A. (2018). *Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs (HNSW)*. IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 42(4), 824–836.
-11. Lavrenko, V., & Croft, W. B. (2001). *Relevance-Based Language Models (RM3)*. Proceedings of the 24th Annual International ACM SIGIR Conference, pp. 120–127.
-12. NLLB Team, Costa-jussà, M. R., Cross, J., Çelebi, O., et al. (2022). *No Language Left Behind: Scaling Human-Centered Machine Translation*. arXiv preprint arXiv:2207.04672.
+6. Zhang, Y., Li, M., Long, D., Zhang, X., Lin, H., Yang, B., et al. (2025). *Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models*. arXiv preprint arXiv:2506.05176.
+7. Xiao, S., Liu, Z., Zhang, P., & Muennighoff, N. (2024). *C-Pack: Packed Resources For General Chinese Embeddings (BGE)*. Proceedings of the 47th International ACM SIGIR Conference.
+8. Johnson, J., Douze, M., & Jégou, H. (2019). *Billion-Scale Similarity Search with GPUs (FAISS)*. IEEE Transactions on Big Data, 7(3), 535–547.
+9. Malkov, Y. A., & Yashunin, D. A. (2018). *Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs (HNSW)*. IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 42(4), 824–836.
+10. NLLB Team, Costa-jussà, M. R., Cross, J., Çelebi, O., et al. (2022). *No Language Left Behind: Scaling Human-Centered Machine Translation*. arXiv preprint arXiv:2207.04672.
 
 ---
 
