@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
-from rank_bm25 import BM25Okapi
 from scipy import sparse
 
 from src.data.loader import format_document
@@ -95,9 +94,11 @@ class BM25Retriever:
         self.title_boost = title_boost
         self.remove_stopwords = remove_stopwords
         self.doc_ids: List[str] = []
-        self.bm25: BM25Okapi | None = None
+        self.bm25 = None
 
     def build_index(self, corpus: Dict[str, Dict[str, str]]) -> None:
+        from rank_bm25 import BM25Okapi
+
         self.doc_ids = list(corpus.keys())
         tokenized_corpus = [
             tokenize(
