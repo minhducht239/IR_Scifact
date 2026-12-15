@@ -73,20 +73,20 @@ Ngược lại, các mô hình **Dense Retrieval (Bi-Encoder)** nắm bắt tố
 Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D} = \{d_1, d_2, \dots, d_N\}$, trong đó mỗi tài liệu $d_i = (t_i, S_i)$ gồm tiêu đề $t_i$ và danh sách câu tóm tắt $S_i = [s_{i,0}, s_{i,1}, \dots, s_{i,m_i-1}]$. Cho một phát biểu khoa học đầu vào (query/claim) $q$ (có thể viết bằng tiếng Anh hoặc tiếng Việt). Hệ thống cần giải quyết hai bài toán truy xuất liên hoàn:
 
 1. **Bài toán 1 — Truy xuất Tài liệu (Abstract Retrieval):** Xây dựng hàm chấm điểm $f_{\text{doc}}(q, d) \in \mathbb{R}$ nhằm sinh ra danh sách xếp hạng Top-$K$ tài liệu $[d_{\pi(1)}, \dots, d_{\pi(K)}]$ sao cho các tài liệu chứa bằng chứng liên quan nằm ở các vị trí cao nhất.
-2. **Bài toán 2 — Truy xuất Mức Câu Bằng chứng (Sentence-Level Evidence Retrieval):** Từ tập Top-$K_{\text{abs}}$ tài liệu ứng viên thu được ở Bài toán 1, xây dựng hàm chấm điểm mức câu $f_{\text{sent}}(q, s_{i,j}; t_i) \in \mathbb{R}$ để xếp hạng và trích xuất đúng các câu bằng chứng cốt lõi (`evidence_sentences`) hỗ trợ hoặc phản bác phát biểu $q$.
+2. **Bài toán 2 — Truy xuất Mức Câu Bằng chứng (Sentence-Level Evidence Retrieval):** Từ tập Top-$K_{\text{abs}}$ tài liệu ứng viên thu được ở Bài toán 1, xây dựng hàm chấm điểm mức câu $f_{\text{sent}}(q, s_{i,j}; t_i) \in \mathbb{R}$ để xếp hạng và trích xuất đúng các evidence_sentences hỗ trợ hoặc phản bác phát biểu $q$.
 
 ## 1.3. Mục tiêu và Phạm vi Thực hiện
 
-Bám sát định hướng học phần **IT5411**, đề tài tập trung vào **chất lượng, tính chuẩn xác khoa học và khả năng tổng quát hóa của hệ thống truy vấn cốt lõi** gồm 5 mục tiêu cụ thể:
-1. Xây dựng hoàn chỉnh một pipeline truy xuất thống nhất 3 tầng trên nguồn dữ liệu **`allenai/scifact`**: `BM25` → `Dense Retrieval (Qwen3-Emb)` → `Hybrid Search (RRF & Linear Fusion)` → `Cross-Encoder Reranking (Qwen3-Reranker)` → `Sentence-Level Evidence Retrieval`.
-2. Định lượng đóng góp của từng thành phần thông qua ma trận **Ablation Study** công bằng (cùng tập truy vấn, cùng ground truth, tuyệt đối không rò rỉ dữ liệu) kết hợp **kiểm định ý nghĩa thống kê** (`Paired t-test`, `Wilcoxon`).
-3. Khai thác cấu trúc đặc thù của `allenai/scifact` để phân rã hiệu năng theo nhóm nhãn (`SUPPORT` vs `CONTRADICT` vs `NEI`) và xây dựng **bảng phân loại lỗi định lượng (Error Taxonomy)** kèm các case study cụ thể.
+Đề tài tập trung vào chất lượng và khả năng tổng quát hóa của hệ thống truy vấn cốt lõi gồm 5 mục tiêu cụ thể:
+1. Xây dựng hoàn chỉnh một pipeline truy xuất thống nhất 3 stage trên bộ dữ liệu **`allenai/scifact`**: `BM25` → `Dense Retrieval (Qwen3-Emb)` → `Hybrid Search (RRF & Linear Fusion)` → `Cross-Encoder Reranking (Qwen3-Reranker)` → `Sentence-Level Evidence Retrieval`.
+2. Định lượng đóng góp của từng thành phần thông qua ma trận **Ablation Study** (cùng tập truy vấn, cùng ground truth, không data leakage) kết hợp **kiểm định ý nghĩa thống kê** (`Paired t-test`, `Wilcoxon`).
+3. Khai thác cấu trúc đặc thù của `allenai/scifact` để phân rã hiệu năng theo nhóm nhãn (`SUPPORT` vs `CONTRADICT` vs `NEI`) và xây dựng bảng phân loại lỗi định lượng kèm các case study cụ thể.
 4. Đánh giá khả năng **tổng quát hóa Zero-Shot và mở rộng quy mô thực** của cùng một pipeline trên các bộ dữ liệu khoa học chuẩn nguyên bản có qrels chính thức (`SciFact-Full 1,109 claims`, `5-Fold CV`, `BEIR NFCorpus` nhãn đa mức `0/1/2`, `BEIR SCIDOCS` 25,657 docs / 1,000 queries).
-5. Kiểm chứng **truy vấn chéo ngôn ngữ Tiếng Việt → Corpus Tiếng Anh** trên cùng pipeline thống nhất (kèm đánh giá ảnh hưởng của chất lượng dịch thuật ngữ y sinh) và triển khai **notebook demo tương tác chạy trực tiếp trên Google Colab / Kaggle**.
+5. Kiểm chứng **truy vấn chéo ngôn ngữ Tiếng Việt → Corpus Tiếng Anh** trên cùng pipeline thống nhất (kèm đánh giá ảnh hưởng của chất lượng dịch thuật) và triển khai **notebook demo tương tác trên Google Colab / Kaggle**.
 
 ## 1.4. Phạm vi Nghiên cứu và Tổng quan Kết quả Đạt được
 
-Đề tài tập trung hoàn toàn vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực **Truy xuất Thông tin (Information Retrieval)** xoay quanh **một pipeline truy xuất thống nhất 3 tầng (`BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Sentence Retrieval`)** — không đi sâu vào thiết kế giao diện web hay vận hành hạ tầng phần mềm. Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trực tiếp trên GPU đám mây miễn phí (**Google Colab T4** hoặc **Kaggle T4/P100**).
+Đề tài tập trung hoàn toàn vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline truy xuất (`BM25 + Qwen3-Embedding-0.6B → Hybrid Fusion → Qwen3-Reranker-0.6B → Sentence Retrieval`). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trực tiếp trên **Google Colab T4** hoặc **Kaggle T4/P100**.
 
 ---
 
@@ -112,7 +112,7 @@ flowchart LR
 - **Tầng 2 (Fine-grained Reranking — 0.1–2.0 s/truy vấn):** Cross-Encoder đọc đồng thời toàn bộ cặp `(claim, title + abstract)` với cơ chế *full cross-attention* giữa mọi token truy vấn và tài liệu để sắp xếp chính xác nhất lên Top-10.
 - **Tầng 3 (Sentence-Level Evidence Extraction):** Tách các abstract Top-$K$ ($K \in \{1, 3, 5, 10\}$) thành từng câu chuẩn từ `allenai/scifact`, ghép ngữ cảnh tiêu đề (`"{title}: {sentence}"`) và chấm điểm lại để trích xuất chính xác các câu bằng chứng cốt lõi.
 
-## 2.2. Truy xuất Thưa (Sparse Retrieval): Okapi BM25 và Chỉ mục Đảo
+## 2.2. Sparse Retrieval: Okapi BM25 và Chỉ mục ngược
 
 ### 2.2.1. Mô hình xác suất Okapi BM25
 BM25 (Robertson & Zaragoza, 2009) chấm điểm mức độ liên quan giữa truy vấn $q$ và tài liệu $d$ dựa trên tần suất từ $f(t, d)$, độ dài tài liệu $|d|$ so với độ dài trung bình $\text{avgdl}$, và trọng số nghịch đảo tần suất tài liệu $\text{IDF}(t)$:
@@ -123,10 +123,10 @@ $$\text{IDF}(t) = \ln\left(\frac{N - n(t) + 0.5}{n(t) + 0.5}\right)$$
 
 trong đó $k_1$ điều chỉnh độ bão hòa tần suất từ (mặc định $k_1 = 1.5$), $b \in [0, 1]$ điều chỉnh mức phạt độ dài tài liệu (mặc định $b = 0.75$), và các từ có $\text{IDF}(t) < 0$ được gán sàn $\epsilon \cdot \overline{\text{IDF}}$ ($\epsilon = 0.25$).
 
-### 2.2.2. Biểu diễn Chỉ mục Đảo (Inverted Index)
+### 2.2.2. Biểu diễn chỉ mục ngược
 Thay vì quét tuyến tính toàn bộ danh sách tài liệu cho mỗi truy vấn, trọng số BM25 của mỗi cặp `(tài liệu, thuật ngữ)` được tiền tính và lưu dưới dạng **chỉ mục đảo ma trận thưa** $W \in \mathbb{R}^{N \times |V|}$ (truy cập trực tiếp theo danh sách đăng tải *posting list* của từng từ khóa $t \in q$). Nhờ chỉ cộng đúng các tài liệu chứa từ khóa truy vấn, độ phức tạp truy vấn giảm từ $\mathcal{O}(N \cdot |q|)$ xuống $\mathcal{O}(\sum_{t \in q} n(t))$, cho kết quả xếp hạng tương đương tuyệt đối 100% (`nDCG@10 = 0.6708`) với độ trễ chỉ `0.12 ms/truy vấn` trên `allenai/scifact`.
 
-## 2.3. Truy xuất Dày (Dense Retrieval) và Chỉ mục Vector FAISS
+## 2.3. Dense Retrieval và Chỉ mục Vector FAISS
 
 ### 2.3.1. Kiến trúc Bi-Encoder và Cơ chế Last-Token Pooling
 Mô hình Bi-Encoder ánh xạ độc lập truy vấn $q$ và tài liệu $d$ sang không gian vector chuẩn hóa đơn vị $\mathbb{R}^m$ thông qua hai lượt mã hóa riêng biệt: $\mathbf{v}_q = \frac{E_Q(q)}{\|E_Q(q)\|_2}$ và $\mathbf{v}_d = \frac{E_D(d)}{\|E_D(d)\|_2}$. Độ tương đồng ngữ nghĩa được tính bằng tích vô hướng (tương đương độ tương đồng Cosine):
@@ -138,7 +138,7 @@ Với mô hình nền Decoder-only nhân quả (`Qwen3-Embedding-0.6B`), vector 
 ### 2.3.2. Tìm kiếm Vector Chính xác bằng FAISS (`IndexFlatIP`)
 Toàn bộ vector tài liệu chuẩn hóa L2 được lập chỉ mục bằng **FAISS `IndexFlatIP`** (tìm kiếm tích vô hướng chính xác trên CPU/GPU). Ở quy mô các bộ dữ liệu chuẩn của đề tài (`3,633` – `25,657` tài liệu), `IndexFlatIP` vừa đảm bảo **độ chính xác truy xuất vector tuyệt đối (`Recall = 1.0`, không có sai số xấp xỉ)**, vừa đạt độ trễ chỉ vài mili-giây mỗi truy vấn (`4.0 ms/q` trên SciFact).
 
-## 2.4. Tìm kiếm Lai (Hybrid Search Fusion)
+## 2.4. Tìm kiếm lai
 
 Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense bằng 2 họ phương pháp:
 
@@ -150,7 +150,7 @@ Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense bằn
    $$s_{\text{linear}}(q, d) = \alpha \cdot \tilde{s}_{\text{dense}}(q, d) + (1 - \alpha) \cdot \tilde{s}_{\text{bm25}}(q, d)$$
    Trọng số $\alpha \in [0.1, 0.9]$ được tinh chỉnh hoàn toàn trên tập `train` (hoặc 5-fold CV) trước khi đánh giá trên `dev`.
 
-## 2.5. Xếp hạng lại Tinh bằng Cross-Encoder (Stage 2 & Stage 3)
+## 2.5. Re-ranking bằng Cross-Encoder (Stage 2 & Stage 3)
 
 Khác với Bi-Encoder mã hóa độc lập, **Cross-Encoder** nối trực tiếp truy vấn và tài liệu thành một chuỗi duy nhất $[q; d]$ để mọi token truy vấn thực hiện *full cross-attention* trực tiếp lên mọi token của abstract. Pipeline sử dụng cơ chế **Pointwise Causal LM Reranker có chỉ dẫn (`Qwen/Qwen3-Reranker-0.6B`)**: định dạng cặp `(Instruct, Query, Document)` và tính xác suất liên quan chuẩn hóa giữa hai token mục tiêu `"yes"` và `"no"` tại vị trí sinh tiếp theo:
 
@@ -158,11 +158,11 @@ $$s_{\text{rerank}}(q, d) = \frac{\exp(z_{\text{yes}})}{\exp(z_{\text{yes}}) + \
 
 Ở **Tầng 3 (Truy xuất Mức Câu Bằng chứng)**, cùng cơ chế chấm điểm này được áp dụng cho từng câu $s_{i,j}$ thuộc Top-$K$ tài liệu đã xếp hạng, kèm tiền tố tiêu đề $d'_{i,j} = \text{``}t_i\text{: }s_{i,j}\text{''}$ nhằm duy trì đầy đủ ngữ cảnh thực thể cho các câu chứa đại từ chỉ định.
 
-## 2.6. Truy vấn Chéo Ngôn ngữ Trực tiếp (Direct VI → EN)
+## 2.6. Truy vấn Chéo Ngôn ngữ (VI → EN)
 
 Nhờ cả `Qwen3-Embedding-0.6B` và `Qwen3-Reranker-0.6B` đều là mô hình đa ngôn ngữ hỗ trợ trên 100 ngôn ngữ (bao gồm tiếng Việt và tiếng Anh), **cùng một pipeline duy nhất** có thể tiếp nhận trực tiếp câu hỏi tiếng Việt để truy xuất và xếp hạng abstract/câu bằng chứng tiếng Anh (**Direct Cross-Lingual Retrieval**) mà không cần thêm tầng dịch máy trung gian. Trong phần thực nghiệm (Mục 5.6), hiệu năng của phương pháp trực tiếp này được đối chiếu với kịch bản tham chiếu *Translate-Test (VI → dịch ngược EN → EN)* để định lượng khoảng cách thực tế.
 
-## 2.7. Các Độ đo Đánh giá IR và Kiểm định Thống kê
+## 2.7. Các độ đo đánh giá IR và Kiểm định Thống kê
 
 Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR:
 
@@ -178,15 +178,15 @@ Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR:
 
 # CHƯƠNG 3. CÁC MÔ HÌNH LỰA CHỌN
 
-## 3.1. Tiêu chí Lựa chọn và 3 Thành phần Lõi của Pipeline Thống nhất
+## 3.1. Tiêu chí lựa chọn và 3 thành phần Pipeline
 
-Đề tài xây dựng **một pipeline truy xuất thống nhất gồm đúng 3 thành phần mô hình lõi**, được lựa chọn theo 4 tiêu chí trọng tâm của bài toán truy xuất tài liệu khoa học:
-1. **Bổ trợ toàn diện giữa khớp từ khóa chính xác và hiểu ngữ nghĩa sâu:** Kết hợp mô hình xác suất từ khóa cổ điển với Bi-Encoder và Cross-Encoder thế hệ mới.
-2. **Năng lực tổng quát hóa Zero-Shot mạnh trên miền y sinh:** Hiểu tốt diễn đạt khoa học (*paraphrase*) và cấu trúc phủ định (`CONTRADICT`) mà không cần huấn luyện lại cho từng bộ dữ liệu.
-3. **Hỗ trợ xuyên suốt cả Tiếng Anh lẫn Tiếng Việt trong cùng một pipeline:** Truy vấn trực tiếp Tiếng Việt trên kho tài liệu Tiếng Anh mà không cần tầng dịch máy tách rời.
+Đề tài xây dựng **một pipeline truy xuất thống nhất gồm đúng 3 thành phần**, được lựa chọn theo 4 tiêu chí của bài toán truy xuất tài liệu khoa học:
+1. **Bổ trợ toàn diện giữa khớp từ khóa chính xác và hiểu ngữ nghĩa sâu:** Kết hợp mô hình xác suất từ khóa cổ điển với Bi-Encoder và Cross-Encoder.
+2. **Năng lực tổng quát hóa Zero-Shot mạnh:** Hiểu tốt diễn đạt khoa học và cấu trúc phủ định (`CONTRADICT`) mà không cần huấn luyện lại cho từng bộ dữ liệu.
+3. **Hỗ trợ cả Tiếng Anh lẫn Tiếng Việt:** Truy vấn trực tiếp Tiếng Việt trên kho tài liệu Tiếng Anh mà không cần tầng dịch máy tách rời.
 4. **Gọn nhẹ và dễ tái lập trên GPU đám mây miễn phí:** Mỗi mô hình neural có quy mô chỉ `0.6B` tham số, chạy mượt trên **Google Colab T4** và **Kaggle T4/P100**.
 
-Bảng 3.1 tóm tắt **3 thành phần cốt lõi** chạy tuần tự trong pipeline duy nhất của đề tài:
+Bảng 3.1 tóm tắt **3 thành phần** chạy tuần tự trong pipeline:
 
 | Tầng trong Pipeline | Mô hình / Thuật toán được chọn | Kiến trúc & Quy mô | Biểu diễn / Độ dài | Vai trò cốt lõi trong Pipeline |
 | :--- | :--- | :--- | :---: | :--- |
@@ -194,11 +194,9 @@ Bảng 3.1 tóm tắt **3 thành phần cốt lõi** chạy tuần tự trong pi
 | **Stage 1b — Dense** | **`Qwen/Qwen3-Embedding-0.6B`** | Qwen3 Decoder-only (~0.6B) | Vector 1,024d / 512 tok | Biểu diễn ngữ nghĩa theo chỉ dẫn (*instruction-aware*), xử lý paraphrase và đa ngôn ngữ (100+ ngôn ngữ) |
 | **Stage 2 & 3 — Reranker** | **`Qwen/Qwen3-Reranker-0.6B`** | Qwen3 Causal LM (~0.6B) | Yes/No / 640 tok | Tương tác chéo toàn chuỗi (*cross-attention*) để xếp hạng lại Top-$N$ abstract (Stage 2) và trích xuất câu bằng chứng (Stage 3) |
 
-*(Ghi chú: Trong Chương 5, `bge-reranker-base` chỉ xuất hiện ở vai trò mốc đối chứng Cross-Encoder nhỏ hơn và `nllb-200` chỉ dùng tạo tập truy vấn tiếng Việt đối chứng nhằm kiểm chứng ưu thế của pipeline chính 3 thành phần nêu trên.)*
+## 3.2. Tầng 1a — Okapi BM25 với Chuẩn hóa thuật ngữ
 
-## 3.2. Tầng 1a — Okapi BM25 với Chuẩn hóa Thuật ngữ Y sinh
-
-Trong kho tài liệu khoa học, nhiều phát biểu chứa các thực thể đặc thù có giá trị $\text{IDF}$ rất cao như tên thuốc (`ivermectin`, `albendazole`), tên bệnh hiếm (`onchocerciasis`) hoặc ký hiệu gene (`PPM1D`, `p53`). `Okapi BM25` nắm bắt cực tốt những trường hợp này ngay cả khi tiêu đề bài báo mang tính khái quát cao. Để tối ưu cho văn bản y sinh mà vẫn giữ tính tổng quát, tầng BM25 áp dụng:
+Trong kho tài liệu khoa học, nhiều phát biểu chứa các thực thể đặc thù có giá trị $\text{IDF}$ rất cao như tên thuốc (`ivermectin`, `albendazole`), tên bệnh hiếm (`onchocerciasis`) hoặc ký hiệu gene (`PPM1D`, `p53`). `Okapi BM25` nắm bắt cực tốt những trường hợp này ngay cả khi tiêu đề bài báo mang tính khái quát cao. Để tối ưu cho văn bản khoa học mà vẫn giữ tính tổng quát, tầng BM25 áp dụng:
 - Gộp cả **tiêu đề và tóm tắt (`title + abstract`)** cùng tinh chỉnh tham số $(k_1, b)$ và trọng số tiêu đề (*title boost*) trên tập `train`.
 - **Tách token bảo toàn gạch nối** (`il-6` → `il-6`, `il`, `6`) và **chuẩn hóa ký tự Hy Lạp** (`α→alpha`, `β→beta`, `γ→gamma`) giúp khớp đồng nhất các cách ký hiệu khoa học khác nhau (ví dụ `IFN-γ` và `IFN-gamma`).
 
@@ -334,7 +332,7 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 
 ![Đường cong Recall@k từ k=1 đến k=100 của các tầng trong pipeline](../results/figures/fig2_recall_curve.png)
 
-### Phân tích các phát hiện cốt lõi từ Bảng 5.1:
+### Phân tích từ Bảng 5.1:
 
 1. **Tác động của tiêu đề (`Title`) và chuẩn hóa Hy Lạp:** Bổ sung tiêu đề bài báo giúp BM25 tăng ngay **`+0.0217` `nDCG@10`** (`0.6491 → 0.6708`), và chuẩn hóa ký tự Hy Lạp (`α/β/γ`) tiếp tục cải thiện nhẹ lên `0.6722` mà không tăng độ trễ.
 2. **Giá trị bổ trợ hai chiều của Hybrid Search:** Mặc dù `Dense (Qwen3)` (`0.7079`) vượt `BM25` (`0.6708`), nhưng `Recall@50` của cả hai nguồn đơn lẻ chỉ lần lượt đạt `87.26%` và `91.33%`. Khi kết hợp Hybrid, **`Recall@50` nhảy vọt lên `93.27%`–`93.67%`**, tạo trần phủ ứng viên cao hơn hẳn cho tầng Reranker phía sau. Nhờ vậy, `Hybrid + Qwen3-Reranker` (`0.7735`–`0.7753`) vượt trội rõ rệt so với cả `BM25 + Qwen3-Reranker` (`0.7510`, $+2.25$ điểm) lẫn `Dense + Qwen3-Reranker` (`0.7670`, $+0.65$ điểm).
@@ -442,7 +440,7 @@ Bảng 5.5 đánh giá hiệu năng của chính pipeline thống nhất khi nh�
 
 ![So sánh hiệu năng truy vấn chéo ngôn ngữ Tiếng Việt sang Corpus Tiếng Anh](../results/figures/fig6_crosslingual_vi_en.png)
 
-### Ảnh hưởng của Chất lượng Dịch Thuật ngữ Y sinh (60 Claims Hiệu đính Thủ công vs Dịch Máy Thô)
+### Ảnh hưởng của Chất lượng Dịch Thuật ngữ (60 Claims Hiệu đính Thủ công vs Dịch Máy Thô)
 
 Nhóm thực hiện hiệu đính thủ công **60 claims y sinh tiếng Việt** để sửa các lỗi dịch máy thường gặp (như sai danh pháp protein, nhầm nghĩa cơ chế ức chế/hoạt hóa, dịch cứng cụm từ lâm sàng). So sánh đối chứng trên đúng 60 claims đó:
 
