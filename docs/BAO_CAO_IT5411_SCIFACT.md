@@ -77,8 +77,8 @@ Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D}
 
 ## 1.3. Mục tiêu và Phạm vi Thực hiện
 
-Bám sát định hướng học phần **IT5411**, đề tài tập trung 100% vào **chất lượng, tính chuẩn xác khoa học và khả năng tổng quát hóa của hệ thống truy vấn cốt lõi**, gồm 5 mục tiêu cụ thể:
-1. Xây dựng hoàn chỉnh một pipeline truy xuất thống nhất 3 tầng trên nguồn dữ liệu chính chủ **`allenai/scifact`**: `BM25` → `Dense Retrieval (Qwen3-Emb)` → `Hybrid Search (RRF & Linear Fusion)` → `Cross-Encoder Reranking (Qwen3-Reranker)` → `Sentence-Level Evidence Retrieval`.
+Bám sát định hướng học phần **IT5411**, đề tài tập trung vào **chất lượng, tính chuẩn xác khoa học và khả năng tổng quát hóa của hệ thống truy vấn cốt lõi** gồm 5 mục tiêu cụ thể:
+1. Xây dựng hoàn chỉnh một pipeline truy xuất thống nhất 3 tầng trên nguồn dữ liệu **`allenai/scifact`**: `BM25` → `Dense Retrieval (Qwen3-Emb)` → `Hybrid Search (RRF & Linear Fusion)` → `Cross-Encoder Reranking (Qwen3-Reranker)` → `Sentence-Level Evidence Retrieval`.
 2. Định lượng đóng góp của từng thành phần thông qua ma trận **Ablation Study** công bằng (cùng tập truy vấn, cùng ground truth, tuyệt đối không rò rỉ dữ liệu) kết hợp **kiểm định ý nghĩa thống kê** (`Paired t-test`, `Wilcoxon`).
 3. Khai thác cấu trúc đặc thù của `allenai/scifact` để phân rã hiệu năng theo nhóm nhãn (`SUPPORT` vs `CONTRADICT` vs `NEI`) và xây dựng **bảng phân loại lỗi định lượng (Error Taxonomy)** kèm các case study cụ thể.
 4. Đánh giá khả năng **tổng quát hóa Zero-Shot và mở rộng quy mô thực** của cùng một pipeline trên các bộ dữ liệu khoa học chuẩn nguyên bản có qrels chính thức (`SciFact-Full 1,109 claims`, `5-Fold CV`, `BEIR NFCorpus` nhãn đa mức `0/1/2`, `BEIR SCIDOCS` 25,657 docs / 1,000 queries).
@@ -226,7 +226,7 @@ Một nguyên tắc nghiêm ngặt của đề tài là **chỉ sử dụng các
 
 ## 4.1. Bộ Dữ liệu Chính thức `allenai/scifact` và Đối chiếu với BEIR
 
-Đề tài sử dụng trực tiếp bộ dữ liệu chính chủ **[allenai/scifact](https://huggingface.co/datasets/allenai/scifact)** (Wadden et al., EMNLP 2020), tải từ gói phát hành chính thức `data.tar.gz`. Mỗi bản ghi tài liệu trong `corpus.jsonl` giữ nguyên cấu trúc gốc `{"doc_id": int, "title": str, "abstract": List[str], "structured": bool}`, và mỗi phát biểu trong `claims_{train,dev}.jsonl` chứa `{"id": int, "claim": str, "cited_doc_ids": List[int], "evidence": Dict[doc_id, List[{"sentences": List[int], "label": "SUPPORT"|"CONTRADICT"}]]}`.
+Đề tài sử dụng trực tiếp bộ dữ liệu **[allenai/scifact](https://huggingface.co/datasets/allenai/scifact)** (Wadden et al., EMNLP 2020), tải từ gói phát hành chính thức `data.tar.gz`. Mỗi bản ghi tài liệu trong `corpus.jsonl` giữ nguyên cấu trúc gốc `{"doc_id": int, "title": str, "abstract": List[str], "structured": bool}`, và mỗi phát biểu trong `claims_{train,dev}.jsonl` chứa `{"id": int, "claim": str, "cited_doc_ids": List[int], "evidence": Dict[doc_id, List[{"sentences": List[int], "label": "SUPPORT"|"CONTRADICT"}]]}`.
 
 Nhóm đã thực hiện đối chiếu tự động từng ký tự giữa `allenai/scifact` gốc và bản đóng gói `BEIR/scifact` (Thakur et al., NeurIPS 2021):
 - **Corpus (`5,183` abstracts):** Khớp chính xác **5,183 / 5,183** trên cả trường `title` và chuỗi ghép `abstract` (`100.0%`).
@@ -236,7 +236,7 @@ Việc đọc trực tiếp từ `allenai/scifact` gốc mang lại **4 siêu d�
 1. **Phân tách `cited_doc_ids` (300 claims) vs `evidence` (188 verifiable claims):** Phân biệt rõ các phát biểu thực sự có bằng chứng trong abstract với 112 phát biểu **NEI (*Not Enough Info*, `evidence = {}`)**.
 2. **Nhãn lập trường `SUPPORT` (124) vs `CONTRADICT` (64) vs `NEI` (112):** Cho phép phân rã hiệu năng giữa câu đồng thuận và câu phủ định/mâu thuẫn.
 3. **Danh sách câu tách chuẩn `abstract: List[str]` và `evidence_sentences`:** Mở ra bài toán **Tầng 3 — Truy xuất Mức Câu Bằng chứng** hoàn toàn chuẩn xác.
-4. **Bộ 5-Fold Cross-Validation chính chủ** (`cross_validation/fold_1..5`) trên toàn bộ `1,109` claims có nhãn (`809 train + 300 dev`) phục vụ kiểm định độ ổn định siêu tham số.
+4. **Bộ 5-Fold Cross-Validation gốc** (`cross_validation/fold_1..5`) trên toàn bộ `1,109` claims có nhãn (`809 train + 300 dev`) phục vụ kiểm định độ ổn định siêu tham số.
 
 ## 4.2. Tổng quan 3 Bộ Dữ liệu Khoa học Chuẩn Nguyên bản & Tập Đánh giá Tiếng Việt
 
@@ -418,7 +418,7 @@ Hai khám phá quan trọng ở tầng câu:
 
 | Bộ dữ liệu chuẩn | Quy mô (Docs / Queries) | BM25 | Dense (`Qwen3`) | Hybrid Linear | **Hybrid + `Qwen3-Reranker`** | $\Delta$ vs BM25 ($p$-value) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`SciFact-Full`** *(chính chủ)* | 5,183 / **1,109** | 0.6630 | 0.7303 | 0.7547 | **0.7735** | **+0.1105** ($p = 5.15 \times 10^{-36}$) |
+| **`SciFact-Full`** | 5,183 / **1,109** | 0.6630 | 0.7303 | 0.7547 | **0.7735** | **+0.1105** ($p = 5.15 \times 10^{-36}$) |
 | **`BEIR NFCorpus`** *(nhãn 0/1/2)* | 3,633 / **323** | 0.3053 | 0.3725 | 0.3753 | **0.3867** | **+0.0814** ($p = 1.34 \times 10^{-15}$) |
 | **`BEIR SCIDOCS`** *(citation IR)* | **25,657** / **1,000** | 0.1505 | 0.1794 | 0.1863 | **0.2046** | **+0.0541 (+36%)** ($p = 4.38 \times 10^{-32}$) |
 
@@ -517,7 +517,7 @@ Hai ví dụ trên minh chứng trực quan cách pipeline 3 tầng hoàn thành
 
 ## 7.1. Tổng kết Các Đóng góp Chính
 
-Báo cáo đã trình bày trọn vẹn phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán **truy xuất thông tin khoa học đa giai đoạn** trên bộ dữ liệu chính chủ **`allenai/scifact`**. Các kết quả chính đạt được bao gồm:
+Báo cáo đã trình bày trọn vẹn phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán **truy xuất thông tin khoa học đa giai đoạn** trên bộ dữ liệu **`allenai/scifact`**. Các kết quả chính đạt được bao gồm:
 
 1. **Xây dựng và đánh giá toàn diện một pipeline truy xuất 3 tầng thống nhất:** Kết hợp `Okapi BM25` (chuẩn hóa y sinh), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** trên `allenai/scifact` `dev` (**+0.1045 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng thật.
 2. **Khai thác trọn vẹn cấu trúc dữ liệu `allenai/scifact`:** Làm rõ định lượng khoảng cách hiệu năng giữa `SUPPORT` (`0.9198`), `CONTRADICT` (`0.8785` — nơi truy xuất ngữ nghĩa vượt BM25 gần `+15` điểm) và `NEI` (`0.5564` — chiếm `87.9%` lỗi ngoài Top-10 và `93.8%` ca bỏ sót ngoài Top-100); đồng thời đạt **`Sentence nDCG@5 = 0.6794`** (E2E Top-10) và **`0.7854`** (Oracle) ở bài toán truy xuất mức câu.
@@ -532,7 +532,7 @@ Báo cáo đã trình bày trọn vẹn phương pháp tiếp cận, lựa chọ
 
 ## 7.3. Hướng Phát triển Tương lai
 
-1. **Mở rộng đánh giá lên bộ dữ liệu mở chính chủ `SciFact-Open` (500K abstracts) kết hợp chỉ mục xấp xỉ HNSW:** Đánh giá pipeline trên bộ benchmark **`SciFact-Open`** (Wadden et al., EMNLP 2022) gồm 500,000 abstracts y sinh có nhãn đánh giá lại từ chuyên gia (tránh lỗi thiếu nhãn *unjudged positives*), đồng thời ứng dụng chỉ mục đồ thị `FAISS HNSW` để giữ độ trễ Stage 1 ở mức vài mili-giây.
+1. **Mở rộng đánh giá lên bộ dữ liệu `SciFact-Open` (500K abstracts) kết hợp chỉ mục xấp xỉ HNSW:** Đánh giá pipeline trên bộ benchmark **`SciFact-Open`** (Wadden et al., EMNLP 2022) gồm 500,000 abstracts y sinh có nhãn đánh giá lại từ chuyên gia (tránh lỗi thiếu nhãn *unjudged positives*), đồng thời ứng dụng chỉ mục đồ thị `FAISS HNSW` để giữ độ trễ Stage 1 ở mức vài mili-giây.
 2. **Chưng cất Tri thức (Cross-Encoder → Bi-Encoder Distillation) & Tối ưu Suy luận:** Dùng điểm mềm từ `Qwen3-Reranker-0.6B` chưng cất sang Bi-Encoder nhằm đạt tốc độ suy luận vài mili-giây mỗi truy vấn mà vẫn duy trì chất lượng xếp hạng sát sao tầng Cross-Encoder.
 3. **Chia đoạn Trượt (*Passage Chunking*) và Kết nối Chuỗi Kiểm chứng Khoa học Hoàn chỉnh:** Áp dụng cửa sổ trượt theo đoạn/câu có chồng lấn (`MaxP`) để loại bỏ lỗi cắt cụt ở các bài báo dài (>512 tokens), đồng thời nối đầu ra câu bằng chứng Tầng 3 vào mô hình phân loại lập trường (`SUPPORT / CONTRADICT / NEI`).
 
@@ -564,7 +564,7 @@ Toàn bộ mã nguồn thực nghiệm và notebook demo được công khai t�
 1. **Trên Google Colab:**
    - Truy cập trực tiếp notebook [`notebooks/SciFact_IR_Colab_Demo.ipynb`](../notebooks/SciFact_IR_Colab_Demo.ipynb) từ kho GitHub (hoặc tải file `.ipynb` lên Colab).
    - Chọn **Runtime → Change runtime type → T4 GPU** (15 GB VRAM miễn phí).
-   - Chạy lần lượt các cell để tự động clone kho mã nguồn, tải bộ dữ liệu chính chủ `allenai/scifact`, lập chỉ mục BM25 + FAISS và thử nghiệm truy vấn trực tiếp bằng **Tiếng Anh** hoặc **Tiếng Việt** kèm trích xuất câu bằng chứng Stage 3.
+   - Chạy lần lượt các cell để tự động clone kho mã nguồn, tải bộ dữ liệu `allenai/scifact`, lập chỉ mục BM25 + FAISS và thử nghiệm truy vấn trực tiếp bằng **Tiếng Anh** hoặc **Tiếng Việt** kèm trích xuất câu bằng chứng Stage 3.
 2. **Trên Kaggle Notebook:**
    - Tạo notebook mới trên Kaggle, chọn **Accelerator: GPU T4 x2** (hoặc **GPU P100**), bật **Internet: On** và nhập file `notebooks/SciFact_IR_Colab_Demo.ipynb` (hoặc chạy trực tiếp khối lệnh khởi tạo dưới đây trong cell đầu tiên):
 

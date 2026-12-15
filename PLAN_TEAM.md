@@ -45,7 +45,7 @@
   - **`SciFact-Full` (1,109 claims):** `BM25 = 0.6630` → **`Hybrid + Qwen3-Reranker = 0.7735`** ($p = 5.15\times 10^{-36}$).
   - **`NFCorpus` (3,633 docs, 323 queries, nhãn đa mức `0/1/2`):** `BM25 = 0.3053` → **`Hybrid + Qwen3-Reranker = 0.3867`** (`+0.0814`, $p = 1.34\times 10^{-15}$).
   - **`SCIDOCS` (25,657 docs, 1,000 queries):** `BM25 = 0.1505` → **`Hybrid + Qwen3-Reranker = 0.2046`** (`+0.0541`, $p = 4.38\times 10^{-32}$).
-- [x] Chạy **5-Fold Cross-Validation** chính chủ của `allenai/scifact` (`results/scifact_5fold_cv.csv`): $\alpha^* = 0.6$ ổn định trên 5/5 folds, `Hybrid Linear = 0.7547 ± 0.0118` (`Recall@50 = 0.9471 ± 0.0062`).
+- [x] Chạy **5-Fold Cross-Validation** của `allenai/scifact` (`results/scifact_5fold_cv.csv`): $\alpha^* = 0.6$ ổn định trên 5/5 folds, `Hybrid Linear = 0.7547 ± 0.0118` (`Recall@50 = 0.9471 ± 0.0062`).
 
 ### Thành viên 3 — Phạm Đặng Mai Hương *(Cross-lingual VI→EN Chuyên sâu & Phân tích Lỗi Định lượng)*
 - [x] Hiệu đính thủ công **60 claims y sinh tiếng Việt** (`data/processed/queries_vi_curated.jsonl`) sửa các lỗi dịch thuật ngữ của NLLB (`macrophage`, `fibrosis`, `CABG`, `autologous`, `endothelial`): giúp `Hybrid + Qwen3-Reranker` tăng **`+3.12` điểm** (`0.7605 → 0.7917`, `Recall@10: 0.8467 → 0.8883`) và `mE5-base` tăng **`+3.95` điểm** (`0.6387 → 0.6782`) (`results/vi_curated_vs_raw.csv`).
