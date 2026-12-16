@@ -52,7 +52,6 @@ Kết quả thực nghiệm trên `allenai/scifact` (`dev`, 300 claims) cho th�
 - **Chương 6. Phân tích Lỗi và Minh họa Kết quả Truy vấn**
 - **Chương 7. Kết luận và Hướng Phát triển**
 - **Tài liệu Tham khảo**
-- **Phụ lục: Hướng dẫn Chạy Demo và Tái lập Thực nghiệm trên Google Colab / Kaggle**
 
 ---
 
@@ -225,25 +224,15 @@ Do Bi-Encoder nén toàn bộ abstract ~200 từ vào một vector duy nhất, t
 
 Một nguyên tắc nhất quán của đề tài là **chỉ sử dụng các bộ dữ liệu nghiên cứu chính thức, nguyên bản với tập nhãn (`qrels`) do chuyên gia hoặc dữ liệu trích dẫn xác lập** — **không trộn ghép nhân tạo tài liệu nhiễu ngoài miền** (vốn dễ gây lệch cấu trúc dữ liệu gốc và phát sinh lỗi *unjudged relevant documents* làm sai lệch độ đo IR).
 
-## 4.1. Bộ Dữ liệu Chính thức `allenai/scifact` và Đối chiếu với BEIR
+## 4.1. Bộ Dữ liệu Chính thức `allenai/scifact`
 
-Đề tài sử dụng trực tiếp bộ dữ liệu **[allenai/scifact](https://huggingface.co/datasets/allenai/scifact)** (Wadden et al., EMNLP 2020), tải từ gói phát hành chính thức `data.tar.gz`. Mỗi bản ghi tài liệu trong `corpus.jsonl` giữ nguyên cấu trúc gốc `{"doc_id": int, "title": str, "abstract": List[str], "structured": bool}`, và mỗi phát biểu trong `claims_{train,dev}.jsonl` chứa `{"id": int, "claim": str, "cited_doc_ids": List[int], "evidence": Dict[doc_id, List[{"sentences": List[int], "label": "SUPPORT"|"CONTRADICT"}]]}`.
+Đề tài sử dụng trực tiếp bộ dữ liệu **[allenai/scifact](https://huggingface.co/datasets/allenai/scifact)** (Wadden et al., EMNLP 2020), tải từ gói phát hành chính thức. Mỗi bản ghi tài liệu trong `corpus.jsonl` giữ nguyên cấu trúc gốc `{"doc_id": int, "title": str, "abstract": List[str], "structured": bool}`, và mỗi phát biểu trong `claims_{train,dev}.jsonl` chứa `{"id": int, "claim": str, "cited_doc_ids": List[int], "evidence": Dict[doc_id, List[{"sentences": List[int], "label": "SUPPORT"|"CONTRADICT"}]]}`.
 
-Nhóm đã thực hiện đối chiếu tự động từng ký tự giữa `allenai/scifact` gốc và bản đóng gói `BEIR/scifact` (Thakur et al., NeurIPS 2021):
-- **Corpus (`5,183` abstracts):** Khớp chính xác **5,183 / 5,183** trên cả trường `title` và chuỗi ghép `abstract` (`100.0%`).
-- **Tập đánh giá (`300` claims):** Tập `claims_test.jsonl` (300 claims) của `allenai/scifact` bị ẩn nhãn trên leaderboard gốc; do đó toàn bộ cộng đồng IR và BEIR sử dụng tập **`claims_dev.jsonl` (300 claims có nhãn đầy đủ)** làm tập đánh giá chính thức, với `qrels` khớp **100%** trường `cited_doc_ids`.
+## 4.2. Tổng quan 3 Bộ Dữ liệu & Tập Đánh giá Tiếng Việt
 
-Việc đọc trực tiếp từ `allenai/scifact` gốc mang lại **4 siêu dữ liệu quan trọng** mà bản BEIR đã lược bỏ:
-1. **Phân tách `cited_doc_ids` (300 claims) vs `evidence` (188 verifiable claims):** Phân biệt rõ các phát biểu thực sự có bằng chứng trong abstract với 112 phát biểu **NEI (*Not Enough Info*, `evidence = {}`)**.
-2. **Nhãn lập trường `SUPPORT` (124) vs `CONTRADICT` (64) vs `NEI` (112):** Cho phép phân rã hiệu năng giữa câu đồng thuận và câu phủ định/mâu thuẫn.
-3. **Danh sách câu tách chuẩn `abstract: List[str]` và `evidence_sentences`:** Cho phép triển khai bài toán **Tầng 3 — Truy xuất Mức Câu Bằng chứng** theo đúng chỉ số câu gốc.
-4. **Bộ 5-Fold Cross-Validation gốc** (`cross_validation/fold_1..5`) trên toàn bộ `1,109` claims có nhãn (`809 train + 300 dev`) phục vụ kiểm định độ ổn định siêu tham số.
+Nhằm kiểm chứng cả **khả năng tổng quát hóa** lẫn **độ bền ở quy mô tài liệu lớn hơn thật** bằng ground truth chuẩn nghiên cứu, đề tài đánh giá cùng một pipeline trên **3 bộ dữ liệu** (`allenai/scifact`, `BEIR NFCorpus`, `BEIR SCIDOCS`) cùng bộ truy vấn chéo ngôn ngữ `SciFact-VI`. Bảng 4.1 đối chiếu chi tiết đặc trưng thống kê đo trực tiếp trên cả 3 bộ dữ liệu chuẩn:
 
-## 4.2. Tổng quan 3 Bộ Dữ liệu Khoa học Chuẩn Nguyên bản & Tập Đánh giá Tiếng Việt
-
-Nhằm kiểm chứng cả **khả năng tổng quát hóa Zero-Shot** lẫn **độ bền ở quy mô tài liệu lớn hơn thật** bằng ground truth chuẩn nghiên cứu, đề tài đánh giá cùng một pipeline trên **3 bộ dữ liệu khoa học nguyên bản** (`allenai/scifact`, `BEIR NFCorpus`, `BEIR SCIDOCS`) cùng bộ truy vấn chéo ngôn ngữ `SciFact-VI`. Bảng 4.1 đối chiếu chi tiết đặc trưng thống kê đo trực tiếp trên cả 3 bộ dữ liệu chuẩn:
-
-| Chỉ tiêu thống kê | `allenai/scifact` *(Chính)* | `BEIR NFCorpus` *(Mở rộng 1)* | `BEIR SCIDOCS` *(Mở rộng 2)* |
+| Chỉ tiêu thống kê | `allenai/scifact`  | `BEIR NFCorpus` | `BEIR SCIDOCS` |
 | :--- | :---: | :---: | :---: |
 | **Nguồn & Bài toán** | Kiểm chứng phát biểu y sinh (EMNLP 2020) | Truy vấn y học dinh dưỡng PubMed (BEIR) | Truy xuất bài báo khoa học theo trích dẫn (BEIR) |
 | **Định dạng tài liệu gốc** | `doc_id`, `title`, `abstract: List[str]`, `structured` | `_id`, `title`, `text` *(chuẩn BEIR)* | `_id`, `title`, `text` *(chuẩn BEIR)* |
@@ -258,11 +247,10 @@ Nhằm kiểm chứng cả **khả năng tổng quát hóa Zero-Shot** lẫn **�
 | **Độ dài TB Truy vấn (từ)** | 12.51 *(phát biểu đầy đủ)* | **3.29** *(trung vị 2 — rất ngắn)* | 9.44 *(dạng tiêu đề bài báo)* |
 | **Độ trùng từ khóa TB (Query ↔ Rel Doc)** | **48.83%** | **14.71%** *(thấp)* | **22.77%** *(thấp)* |
 
-Bảng 4.1 cho thấy 3 bộ dữ liệu chuẩn bổ sung cho nhau rõ rệt về mặt thử thách IR:
-- **`allenai/scifact`** giàu siêu dữ liệu (lập trường phủ định + vị trí câu bằng chứng), đại diện cho truy vấn dạng phát biểu khoa học hoàn chỉnh.
+- **`allenai/scifact`** đại diện cho truy vấn dạng phát biểu khoa học hoàn chỉnh.
 - **`BEIR NFCorpus`** có truy vấn y học ngắn (trung vị **2 từ**), nhãn liên quan **đa mức `0/1/2`**, nhiều tài liệu liên quan trên mỗi truy vấn (`38.19` docs/q) và độ trùng từ khóa thấp (**`14.71%`**).
 - **`BEIR SCIDOCS`** mở rộng quy mô lên **`25,657` tài liệu và `1,000` truy vấn** với tập `qrels` trích dẫn chính thức và độ trùng từ khóa chỉ **`22.77%`**.
-- **`SciFact-VI` (Đánh giá chéo ngôn ngữ VI → EN):** Chuyển ngữ 300 claims `dev` sang tiếng Việt bằng mô hình cục bộ `NLLB-200`, đồng thời **hiệu đính thủ công 60 claims y sinh** (chuẩn hóa thuật ngữ chuyên ngành như *đại thực bào*, *xơ hóa*, *tế bào nội mô*…) và giữ nguyên `corpus` tiếng Anh cùng `qrels` gốc của `allenai/scifact`.
+- **`SciFact-VI` (Đánh giá chéo ngôn ngữ VI → EN):** Chuyển ngữ 300 claims `dev` sang tiếng Việt bằng mô hình cục bộ `NLLB-200`, đồng thời **hiệu đính thủ công 60 claims** (chuẩn hóa thuật ngữ chuyên ngành như *đại thực bào*, *xơ hóa*, *tế bào nội mô*…) và giữ nguyên `corpus` tiếng Anh cùng `qrels` gốc của `allenai/scifact`.
 
 ## 4.3. Khám phá Dữ liệu (EDA) Chuyên sâu trên `allenai/scifact`
 
@@ -282,7 +270,7 @@ Bảng 4.2 tổng hợp các đặc trưng định lượng chi tiết đo đư�
 
 ## 4.4. Quy trình Tiền xử lý Dữ liệu Chi tiết (Bảo toàn Cấu trúc Gốc & Phân hóa Sparse vs Neural)
 
-Mọi bước xử lý dữ liệu đều tuân thủ nguyên tắc **bảo toàn nguyên vẹn cấu trúc, số lượng tài liệu và nhãn gốc của từng bộ dữ liệu**, đồng thời **phân hóa tiền xử lý giữa tầng Sparse (BM25) và tầng Neural (Transformer)**:
+Mọi bước xử lý dữ liệu đều tuân thủ nguyên tắc **bảo toàn cấu trúc, số lượng tài liệu và nhãn gốc của từng bộ dữ liệu**, đồng thời **phân hóa tiền xử lý giữa tầng Sparse (BM25) và tầng Neural (Transformer)**:
 
 ### Bước 1 — Chuẩn hóa nhẹ chung không mất mát thông tin (*Lossless Text Normalization*)
 Áp dụng thống nhất khi nạp `allenai/scifact`, `NFCorpus` và `SCIDOCS`:
@@ -390,7 +378,7 @@ Hai nhận xét khoa học nổi bật rút ra từ Bảng 5.3:
 1. **Lợi thế rõ rệt của truy xuất ngữ nghĩa trên nhóm `CONTRADICT`:** BM25 giảm từ `0.8570` (`SUPPORT`) xuống **`0.7324` (`CONTRADICT`, giảm `-0.1246`)**, bởi các phát biểu phản bác thường thay đổi cấu trúc phủ định hoặc diễn đạt ngược lại so với văn bản gốc. Trong khi đó, `Dense (Qwen3)` nâng nhóm `CONTRADICT` lên **`0.8361` (+10.37 điểm)** và `Hybrid Linear` / `Hybrid + Qwen3-Reranker` đạt **`0.8791` / `0.8785` (+14.6 điểm so với BM25)**.
 2. **Hiệu năng thực chất trên nhóm có bằng chứng (`Verifiable = 188 claims`):** Điểm `nDCG@10` đạt tới **`0.9057`** (tỷ lệ lọt Top-10 đạt **184/188 = 97.9%**). Trái lại, nhóm **`NEI` (112 claims)** — nơi bản thân abstract trích dẫn không chứa bằng chứng xác nhận hay bác bỏ — kéo điểm trung bình toàn cục giảm sâu xuống `0.7735` và chiếm tới **15/16 (93.8%)** số trường hợp bị bỏ sót ngoài Top-100.
 
-## 5.4. Truy xuất Mức Câu Bằng chứng (Sentence-Level Evidence Retrieval)
+## 5.4. Truy xuất Mức Câu (Sentence-Level Evidence Retrieval)
 
 Trên 188 claims có nhãn câu bằng chứng thật (`366` câu đích trong `allenai/scifact`), nhóm đánh giá cả hai thiết lập **Oracle Gold Abstract** (biết trước bài báo đúng) và **End-to-End 2 tầng** (lấy Top-$K$ bài báo từ `Hybrid + Qwen3-Reranker` rồi xếp hạng toàn bộ ứng viên câu).
 
@@ -413,7 +401,7 @@ Hai khám phá quan trọng ở tầng câu:
 1. **Hiệu quả của ngữ cảnh tiêu đề (`"{title}: {sentence}"`):** Ghép tiêu đề vào trước mỗi câu đơn lẻ giúp `Dense Qwen3` tăng **`+0.0190` `Sent nDCG@5`** (`0.6352 → 0.6542`), khắc phục hiện tượng nhiều câu trong abstract dùng đại từ như *"This treatment..."*, *"These cells..."* không lặp lại tên bệnh hay thuốc.
 2. **Độ ổn định trước nhiễu khi tăng $K$:** Khi mở rộng nguồn câu từ `Top-1 → Top-10` abstracts (~9 → ~90 câu ứng viên), `BM25` giảm đáng kể (`0.5573 → 0.4289`) do chịu ảnh hưởng từ các câu nhiễu ở tài liệu Top 2–10. Ngược lại, **`Qwen3-Reranker` cải thiện đơn điệu (`0.6651 → 0.6736 → 0.6757 → 0.6794`)**, cho thấy khả năng tận dụng Recall tăng thêm mà ít bị nhiễu.
 
-## 5.5. Tổng quát hóa Zero-Shot trên 3 Bộ Dữ liệu Khoa học Chuẩn và 5-Fold Cross-Validation
+## 5.5. Tổng quát hóa trên 3 Bộ Dữ liệu và 5-Fold Cross-Validation
 
 Để kiểm tra khả năng tổng quát hóa của pipeline ngoài tập `allenai/scifact` `dev` (300 claims) và đánh giá hành vi ở quy mô tài liệu lớn hơn bằng ground truth chính thức, nhóm đánh giá Zero-Shot nguyên cấu hình pipeline trên 3 tập chuẩn (`SciFact-Full`, `BEIR NFCorpus`, `BEIR SCIDOCS`, Bảng 5.4):
 
@@ -428,9 +416,9 @@ Hai khám phá quan trọng ở tầng câu:
 - **Độ ổn định trên 5-Fold Cross-Validation (`allenai/scifact` 1,109 claims):** Tham số tối ưu **$\alpha^* = 0.6$** lặp lại nhất quán trên **5/5 folds**. Độ lệch chuẩn giữa các fold rất thấp: `BM25 = 0.6630 ± 0.0250`, `Dense Qwen3 = 0.7303 ± 0.0195`, `Hybrid RRF = 0.7218 ± 0.0238`, và **`Hybrid Linear = 0.7547 ± 0.0118`** (`Recall@50 = 0.9471 ± 0.0062`).
 - **Tính nhất quán đa miền và ở quy mô 25.6K tài liệu:** Ở cả 3 bộ dữ liệu chuẩn nguyên bản — từ kiểm chứng khoa học (`SciFact-Full`), y học dinh dưỡng có truy vấn ngắn với độ trùng từ khóa `14.71%` (`NFCorpus`), đến tìm kiếm bài báo theo trích dẫn quy mô gấp 5 lần tài liệu / 3.3 lần truy vấn (`SCIDOCS`) — trật tự hiệu năng **`BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker`** đều được giữ nguyên nhất quán và có ý nghĩa thống kê ($p < 10^{-14}$).
 
-## 5.6. Thực nghiệm Truy vấn Chéo Ngôn ngữ Tiếng Việt → Corpus Tiếng Anh
+## 5.6. Thực nghiệm Truy vấn Tiếng Việt → Corpus Tiếng Anh
 
-Bảng 5.5 đánh giá hiệu năng của chính pipeline thống nhất khi nhận trực tiếp truy vấn Tiếng Việt (**Direct VI → EN**) so với mốc chuẩn Tiếng Anh (**EN → EN**) và mốc tham chiếu có tầng dịch máy trung gian (*Translate-Test*, dịch ngược sang EN bằng `NLLB-200`, cộng thêm `+48.6 ms/q`):
+Bảng 5.5 đánh giá hiệu năng của chính pipeline khi nhận trực tiếp truy vấn Tiếng Việt (**Direct VI → EN**) so với mốc chuẩn Tiếng Anh (**EN → EN**) và mốc tham chiếu có tầng dịch máy trung gian (*Translate-Test*, dịch ngược sang EN bằng `NLLB-200`, cộng thêm `+48.6 ms/q`):
 
 | Tầng của Pipeline | EN → EN (Chuẩn tham chiếu) | Direct VI → EN (Không dịch) | Translate-Test *(tham chiếu)* | Tỷ lệ giữ hiệu năng (Direct / EN) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -439,28 +427,28 @@ Bảng 5.5 đánh giá hiệu năng của chính pipeline thống nhất khi nh�
 | `Hybrid (BM25 + Qwen3)` | 0.7124 | 0.6403* | 0.6756 | 89.9% |
 | **`Hybrid + Qwen3-Reranker-0.6B`** | **0.7735** | **0.7258** | **0.7303** *(+0.0045)* | **93.8%** |
 
-*\*Ở chế độ Direct VI→EN, BM25 thuần tiếng Việt chỉ khớp được các từ viết tắt/tên gene quốc tế như `IFN-γ`, `BRCA1`, `CD4+` (`0.1146`), nên ứng viên Stage 1 chủ yếu đến từ `Qwen3-Embedding-0.6B`.*
+*\*Ở Direct VI→EN, BM25 thuần tiếng Việt chỉ khớp được các từ viết tắt/tên gene quốc tế như `IFN-γ`, `BRCA1`, `CD4+` (`0.1146`), nên ứng viên Stage 1 chủ yếu đến từ `Qwen3-Embedding-0.6B`.*
 
 ![So sánh hiệu năng truy vấn chéo ngôn ngữ Tiếng Việt sang Corpus Tiếng Anh](../results/figures/fig6_crosslingual_vi_en.png)
 
 ### Ảnh hưởng của Chất lượng Dịch Thuật ngữ (60 Claims Hiệu đính Thủ công vs Dịch Máy Thô)
 
-Nhóm thực hiện hiệu đính thủ công **60 claims y sinh tiếng Việt** để sửa các lỗi dịch máy thường gặp (như sai danh pháp protein, nhầm nghĩa cơ chế ức chế/hoạt hóa, dịch cứng cụm từ lâm sàng). So sánh đối chứng trên đúng 60 claims đó:
+Nhóm thực hiện đối chiếu và chỉnh sửa lại **60 claims tiếng Việt** để sửa các lỗi dịch máy thường gặp như sai danh pháp protein, nhầm nghĩa cơ chế ức chế/hoạt hóa, dịch cứng cụm từ lâm sàng. So sánh trên 60 claims đó:
 
-| Tầng của Pipeline (Direct VI → EN, 60 claims) | Dịch máy thô (nDCG@10) | Hiệu đính y sinh (nDCG@10) | Cải thiện ($\Delta$) | Recall@10 (Thô → Hiệu đính) |
+| Tầng của Pipeline (Direct VI → EN, 60 claims) | Dịch máy thô (nDCG@10) | Edited (nDCG@10) | Cải thiện ($\Delta$) | Recall@10 (Thô → edited) |
 | :--- | :---: | :---: | :---: | :---: |
 | `Dense (Qwen3-Embedding-0.6B)` | 0.7002 | **0.7263** | **+0.0261** | 0.8217 → 0.8467 |
 | **`Hybrid + Qwen3-Reranker-0.6B`** | 0.7605 | **0.7917** | **+0.0312** | 0.8467 → **0.8883** |
 
 Kết luận quan trọng cho bài toán Cross-Lingual IR:
-1. Nhờ năng lực đa ngôn ngữ của cặp `Qwen3-Embedding + Qwen3-Reranker`, **chạy trực tiếp pipeline thống nhất trên câu hỏi Tiếng Việt (`0.7258`) chỉ thấp hơn phương án dùng thêm mô hình dịch máy (`0.7303`) `0.0045` điểm**, cho thấy tính khả thi của việc dùng chung một pipeline cho cả Tiếng Anh và Tiếng Việt.
-2. Phần lớn khoảng cách `~4.8` điểm giữa `Direct VI→EN` (`0.7258`) và `EN→EN` (`0.7735`) thực chất đến từ **nhiễu dịch máy tự động** (`+3.12` điểm được khôi phục ngay khi thuật ngữ y sinh tiếng Việt được viết chuẩn xác như người dùng chuyên ngành thực thụ).
+1. Nhờ năng lực đa ngôn ngữ của cặp `Qwen3-Embedding + Qwen3-Reranker`, **chạy pipeline trên câu hỏi Tiếng Việt (`0.7258`) chỉ thấp hơn phương án dùng thêm mô hình dịch máy (`0.7303`) `0.0045` điểm**, cho thấy tính khả thi của việc dùng chung một pipeline cho cả Tiếng Anh và Tiếng Việt.
+2. Phần lớn khoảng cách `~4.8` điểm giữa `Direct VI→EN` (`0.7258`) và `EN→EN` (`0.7735`) thực chất đến từ nhiễu dịch máy tự động (`+3.12` điểm được khôi phục ngay khi thuật ngữ tiếng Việt được viết như chuyên ngành).
 
 ---
 
 # CHƯƠNG 6. PHÂN TÍCH LỖI VÀ MINH HỌA KẾT QUẢ TRUY VẤN
 
-## 6.1. Bảng Phân loại Lỗi Định lượng (Quantitative Error Taxonomy)
+## 6.1. Bảng Phân loại lỗi Định lượng
 
 Trên toàn bộ 300 truy vấn tập `dev`, cấu hình `Hybrid RRF + Qwen3-Reranker (N=50)` đạt **Hit@1 = 204/300 (68.0%)** và **Hit@10 = 267/300 (89.0%)**. Trong **33 truy vấn ngoài Top-10** (gồm 17 ca ở Rank 11–100 và 16 ca ngoài Top-100), phân tích định lượng kết hợp siêu dữ liệu `allenai/scifact` chỉ ra phân bố nguyên nhân lỗi như Bảng 6.1:
 
@@ -489,18 +477,18 @@ Trên toàn bộ 300 truy vấn tập `dev`, cấu hình `Hybrid RRF + Qwen3-Rer
 | **`Q475`** *(SUPPORT)* | *"Glycolysis is one of the primary glycometabolic pathways in cells."* → Gold `18678095`: *Vesicular Glycolysis Provides On-Board Energy for Fast Axonal Transport* (overlap `0.17`) | `10 / 27 / 10 / 16` | **Hồi quy Cross-Encoder:** Hybrid đã giữ tài liệu ở #10, nhưng Cross-Encoder đẩy bài `8724666` (*Cell-State-Specific Metabolic Dependency...*) lên #1 và đẩy bài đích xuống #16 do tiêu đề bài đích thiên về vận chuyển sợi trục thần kinh (*axonal transport*). |
 | **`Q1110`** *(CONTRADICT)* | *"Suboptimal nutrition is not predictive of chronic disease"* → Gold `13770184`: *Global Burden of Disease Study 2015* (`638` từ, overlap `0.17`) | `999 / 999 / 999 / 999` | **Giới hạn độ dài (Truncation):** Abstract dài `638` từ (~850 tokens) bị cắt bỏ phần kết quả phía sau khi đưa vào giới hạn `512`–`640` tokens, cần chiến lược chia đoạn (*sliding-window passage chunking*) trong phiên bản kế tiếp. |
 
-## 6.3. Minh họa Kết quả Truy vấn Thực tế (Demo trên Google Colab / Kaggle)
+## 6.3. Minh họa kết quả truy vấn thực tế
 
 Thông qua notebook demo tương tác chạy trên **Google Colab / Kaggle**, người dùng có thể nhập trực tiếp bất kỳ phát biểu khoa học nào bằng **Tiếng Anh** hoặc **Tiếng Việt** để đối chiếu xếp hạng giữa các tầng (`BM25` vs `Dense` vs `Hybrid` vs `Hybrid + Qwen3-Reranker`) và trích xuất tự động **Top câu bằng chứng** (Stage 3).
 
-### Ví dụ 1 — Truy vấn Tiếng Anh thực tế
+### Ví dụ 1 — Truy vấn tiếng Anh thực tế
 - **Truy vấn:** *"High-dose folic acid and vitamin B12 supplementation does not affect progression of chronic kidney disease."*
 - **Kết quả Top-1 (`Hybrid + Qwen3-Reranker`):** `Doc 33409100` — *Effect of B-vitamin therapy on progression of diabetic nephropathy: a randomized controlled trial.* (`Rerank Score = 0.9994`)
 - **Câu bằng chứng trích xuất tự động (Stage 3):**
   1. `[0.998]` *"OBJECTIVE: To determine whether B-vitamin therapy can slow progression of diabetic nephropathy and prevent vascular complications."*
   2. `[0.995]` *"CONCLUSION: Among patients with diabetic nephropathy, high doses of B vitamins compared with placebo resulted in a greater decrease in GFR and an increase in vascular events."* → Trực tiếp cung cấp bằng chứng lâm sàng phản bác phát biểu.
 
-### Ví dụ 2 — Truy vấn Tiếng Việt trực tiếp trên Corpus Tiếng Anh
+### Ví dụ 2 — Truy vấn Tiếng Việt trực tiếp trên corpus Tiếng Anh
 - **Truy vấn Tiếng Việt:** *"Điều trị bằng tamoxifen trong 10 năm giúp giảm tỷ lệ tái phát ung thư vú hiệu quả hơn so với chỉ dùng trong 5 năm."*
 - **So sánh xếp hạng tài liệu đích `Doc 24341590` (*Long-term effects of continuing adjuvant tamoxifen to 10 years versus stopping at 5 years...*, thử nghiệm ATLAS đăng trên *The Lancet*):**
   - `BM25`: **Rank #21** (chỉ khớp đúng từ khóa `tamoxifen`, xếp sau 20 bài báo khác có tần suất xuất hiện từ `tamoxifen` cao hơn).
@@ -510,20 +498,20 @@ Thông qua notebook demo tương tác chạy trên **Google Colab / Kaggle**, ng
   1. `[0.999]` *"Allocation to continue tamoxifen to 10 years reduced the risk of breast cancer recurrence (617 recurrences in 3428 women allocated to continue vs 711 in 3418 controls, p=0.002)..."*
   2. `[0.996]` *"INTERPRETATION: For women with ER-positive disease, continuing tamoxifen to 10 years rather than stopping at 5 years produces a further reduction in recurrence and mortality, particularly after year 10."*
 
-Hai ví dụ trên minh họa trực quan cách pipeline 3 tầng thực hiện chu trình truy xuất từ câu hỏi tự nhiên (kể cả bằng tiếng Việt) tới bài báo đích và câu kết quả lâm sàng trong abstract tiếng Anh.
+Hai ví dụ trên minh họa trực quan cách pipeline thực hiện truy xuất từ câu hỏi tự nhiên (kể cả bằng tiếng Việt) tới bài báo đích và câu kết quả lâm sàng trong abstract tiếng Anh.
 
 ---
 
 # CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-## 7.1. Tổng kết Các Đóng góp Chính
+## 7.1. Tổng kết
 
 Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán **truy xuất thông tin khoa học đa giai đoạn** trên bộ dữ liệu **`allenai/scifact`**. Các kết quả chính đạt được bao gồm:
 
-1. **Xây dựng và đánh giá pipeline truy xuất 3 tầng thống nhất:** Kết hợp `Okapi BM25` (tiền xử lý cho văn bản khoa học), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** trên `allenai/scifact` `dev` (**+0.1045 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng.
+1. **Xây dựng và đánh giá pipeline truy xuất:** Kết hợp `Okapi BM25` (tiền xử lý cho văn bản khoa học), `Qwen3-Embedding-0.6B` qua `Hybrid Fusion (RRF / Linear Z-Score)` và `Qwen3-Reranker-0.6B` cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt **`nDCG@10 = 0.7753`**, **`Recall@10 = 0.8952`** trên `allenai/scifact` `dev` (**+0.1045 điểm** so với BM25 cơ sở, $p < 10^{-7}$), và đạt **`nDCG@10 = 0.9057`** (`Hit@10 = 97.9%`) trên 188 claims có bằng chứng.
 2. **Phân tích theo cấu trúc nhãn của `allenai/scifact`:** Làm rõ định lượng khoảng cách hiệu năng giữa `SUPPORT` (`0.9198`), `CONTRADICT` (`0.8785` — nơi truy xuất ngữ nghĩa cao hơn BM25 gần `+15` điểm) và `NEI` (`0.5564` — chiếm `87.9%` lỗi ngoài Top-10 và `93.8%` ca bỏ sót ngoài Top-100); đồng thời đạt **`Sentence nDCG@5 = 0.6794`** (E2E Top-10) và **`0.7854`** (Oracle) ở bài toán truy xuất mức câu.
-3. **Đánh giá tính tổng quát Zero-Shot trên 3 bộ dữ liệu khoa học chuẩn nguyên bản:** Giữ nguyên nhất quán thứ tự hiệu năng `BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker` trên `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV` với $\alpha^* = 0.6$ trên 5/5 fold), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`0.3867`, $+8.14$ điểm) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36\%$ vs BM25).
-4. **Hỗ trợ liền mạch Truy vấn Chéo Ngôn ngữ VI → EN trên cùng pipeline:** `Direct VI → EN` đạt **`0.7258`** (giữ **93.8%** hiệu năng tiếng Anh, gần ngang phương pháp dịch máy `0.7303` mà không cần tầng dịch) và tăng thêm **`+3.12` điểm** (`0.7917`) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác.
+3. **Đánh giá tính tổng quát trên 3 bộ dữ liệu:** Giữ nguyên nhất quán thứ tự hiệu năng `BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker` trên `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV` với $\alpha^* = 0.6$ trên 5/5 fold), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`0.3867`, $+8.14$ điểm) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36\%$ vs BM25).
+4. **Hỗ trợ liền mạch truy vấn VI → EN trên cùng pipeline:** `Direct VI → EN` đạt **`0.7258`** (giữ **93.8%** hiệu năng tiếng Anh, gần ngang phương pháp dịch máy `0.7303` mà không cần tầng dịch) và tăng thêm **`+3.12` điểm** (`0.7917`) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác.
 
 ## 7.2. Hạn chế Hiện tại
 
@@ -553,50 +541,3 @@ Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, 
 10. Malkov, Y. A., & Yashunin, D. A. (2018). *Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs (HNSW)*. IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 42(4), 824–836.
 11. Lavrenko, V., & Croft, W. B. (2001). *Relevance-Based Language Models (RM3)*. Proceedings of the 24th Annual International ACM SIGIR Conference, pp. 120–127.
 12. NLLB Team, Costa-jussà, M. R., Cross, J., Çelebi, O., et al. (2022). *No Language Left Behind: Scaling Human-Centered Machine Translation*. arXiv preprint arXiv:2207.04672.
-
----
-
-# PHỤ LỤC: HƯỚNG DẪN CHẠY DEMO VÀ TÁI LẬP THỰC NGHIỆM TRÊN GOOGLE COLAB / KAGGLE
-
-Toàn bộ mã nguồn thực nghiệm và notebook demo được công khai tại: **https://github.com/minhducht239/IR_Scifact**
-
-## A.1. Chạy Demo Trực tiếp trên Google Colab hoặc Kaggle Notebook
-
-1. **Trên Google Colab:**
-   - Truy cập trực tiếp notebook [`notebooks/SciFact_IR_Colab_Demo.ipynb`](../notebooks/SciFact_IR_Colab_Demo.ipynb) từ kho GitHub (hoặc tải file `.ipynb` lên Colab).
-   - Chọn **Runtime → Change runtime type → T4 GPU** (15 GB VRAM miễn phí).
-   - Chạy lần lượt các cell để tự động clone kho mã nguồn, tải bộ dữ liệu `allenai/scifact`, lập chỉ mục BM25 + FAISS và thử nghiệm truy vấn trực tiếp bằng **Tiếng Anh** hoặc **Tiếng Việt** kèm trích xuất câu bằng chứng Stage 3.
-2. **Trên Kaggle Notebook:**
-   - Tạo notebook mới trên Kaggle, chọn **Accelerator: GPU T4 x2** (hoặc **GPU P100**), bật **Internet: On** và nhập file `notebooks/SciFact_IR_Colab_Demo.ipynb` (hoặc chạy trực tiếp khối lệnh khởi tạo dưới đây trong cell đầu tiên):
-
-```bash
-!git clone https://github.com/minhducht239/IR_Scifact.git
-%cd IR_Scifact
-!pip install -q -r requirements.txt
-```
-
-## A.2. Chạy Tái lập Các Thực nghiệm IR trên Colab / Kaggle
-
-Trong notebook Colab/Kaggle (sau khi `%cd IR_Scifact`), có thể chạy lại từng thí nghiệm tương ứng với Chương 4–6 bằng các lệnh chuẩn hóa:
-
-| Thí nghiệm IR | Lệnh chạy trong Cell Colab / Kaggle | Kết quả & Biểu đồ tương ứng |
-| :--- | :--- | :--- |
-| Tải `allenai/scifact` & EDA | `!python scripts/01_download_data.py` | Bảng 4.2 (`eda_summary.json`) |
-| Lập chỉ mục BM25 + FAISS | `!python scripts/02_build_indexes.py` | Chỉ mục `Qwen3-Embedding-0.6B` |
-| Benchmark chính & Ablation | `!python scripts/03_run_experiments.py` | Mục 5.1–5.2 (Bảng 5.1–5.2) |
-| Phân tích lỗi & Biểu đồ 1–5 | `!python scripts/04_error_analysis.py` | `fig1`–`fig5`, Mục 6.2 |
-| Truy vấn Tiếng Việt → Tiếng Anh | `!python scripts/05_eval_vietnamese.py` | Mục 5.6 (`fig6`) |
-| Phân rã `SUPPORT / CONTRADICT / NEI` | `!python scripts/07_eval_allenai_breakdown.py` | Mục 5.3 (`fig9`) |
-| Truy xuất mức câu 2 tầng | `!python scripts/08_sentence_retrieval.py` | Mục 5.4 (`fig10`) |
-| Đa-Dataset BEIR (`NFCorpus`, `SCIDOCS`) & 5-Fold CV | `!python scripts/09_eval_multidataset.py` | Mục 5.5 (`fig11`) |
-| Đối chứng VI & Error Taxonomy | `!python scripts/10_translate_test_vi.py` | Mục 5.6 & 6.1 (`fig12`) |
-
-## A.3. Chạy Demo So sánh Truy vấn EN / VI trong Cell Notebook
-
-```bash
-# Demo so sánh 4 tầng (BM25 / Dense / Hybrid / Hybrid+Rerank) + câu bằng chứng (Tiếng Anh)
-!python scripts/query_cli.py --compare -q "High-dose folic acid and vitamin B12 supplementation does not affect progression of chronic kidney disease."
-
-# Demo truy vấn trực tiếp bằng Tiếng Việt trên kho tài liệu Tiếng Anh
-!python scripts/query_cli.py --lang vi --compare -q "Điều trị bằng tamoxifen trong 10 năm giúp giảm tỷ lệ tái phát ung thư vú hiệu quả hơn so với chỉ dùng trong 5 năm."
-```
