@@ -6,17 +6,18 @@
 \usepackage[table]{xcolor}
 \usepackage{array,tabularx}
 \usepackage{graphicx}
+\usepackage{indentfirst}
 \usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[unicode,hidelinks]{hyperref}
 \hypersetup{
-  pdftitle={Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học đa giai đoạn trên bộ dữ liệu allenai/scifact},
-  pdfsubject={IT5411 -- Hệ thống Truy xuất Thông tin},
+  pdftitle={Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học},
+  pdfsubject={IT5411: Truy vấn thông tin},
   pdfauthor={Nhóm 13 -- Hoàng Trần Minh Đức, Phạm Đức Mạnh, Phạm Đặng Mai Hương, Nguyễn Đức Quang}
 }
 
-\setlength{\parindent}{0pt}
+\setlength{\parindent}{0.9cm}
 \setlength{\parskip}{4pt}
 \setlength{\emergencystretch}{2em}
 \setlength{\tabcolsep}{4pt}
@@ -33,14 +34,14 @@
 \setlength{\headheight}{16pt}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small HỆ THỐNG TRUY XUẤT THÔNG TIN (IT5411)}
-\fancyhead[R]{\small Truy vấn tài liệu khoa học trên \texttt{allenai/scifact}}
+\fancyhead[L]{\small IT5411}
+\fancyhead[R]{\small Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \fancypagestyle{plain}{
   \fancyhf{}
-  \fancyhead[L]{\small HỆ THỐNG TRUY XUẤT THÔNG TIN (IT5411)}
-  \fancyhead[R]{\small Truy vấn tài liệu khoa học trên \texttt{allenai/scifact}}
+  \fancyhead[L]{\small IT5411}
+  \fancyhead[R]{\small Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học}
   \fancyfoot[C]{\thepage}
 }
 \renewcommand{\contentsname}{MỤC LỤC}
@@ -64,12 +65,10 @@
 \vspace{1.2cm}
 {\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
 \vspace{0.35cm}
-{\large HỌC PHẦN: HỆ THỐNG TRUY XUẤT THÔNG TIN (IT5411)\par}
-\vspace{1.3cm}
-{\LARGE\bfseries XÂY DỰNG VÀ ĐÁNH GIÁ HỆ THỐNG TRUY VẤN\\ TÀI LIỆU KHOA HỌC ĐA GIAI ĐOẠN\par}
-\vspace{0.3cm}
-{\Large\bfseries Trên bộ dữ liệu \texttt{allenai/scifact} và mở rộng đa bộ dữ liệu BEIR\par}
+{\large HỌC PHẦN: IT5411: TRUY VẤN THÔNG TIN\par}
 \vspace{1.4cm}
+{\LARGE\bfseries XÂY DỰNG VÀ ĐÁNH GIÁ HỆ THỐNG\\ TRUY VẤN TÀI LIỆU KHOA HỌC\par}
+\vspace{1.6cm}
 {\large
 \begin{tabular}{@{}l@{\hspace{0.7cm}}l@{}}
 \textbf{Giảng viên hướng dẫn:} & PGS. TS. Lê Thanh Hương \\[4pt]
@@ -77,8 +76,7 @@
 \textbf{Thành viên:} & 1. Hoàng Trần Minh Đức \\[2pt]
  & 2. Phạm Đức Mạnh \\[2pt]
  & 3. Phạm Đặng Mai Hương \\[2pt]
- & 4. Nguyễn Đức Quang \\[6pt]
-\textbf{Mã nguồn dự án:} & \url{https://github.com/minhducht239/IR_Scifact} \\
+ & 4. Nguyễn Đức Quang \\
 \end{tabular}\par}
 \vfill
 {\large Hà Nội, năm 2026\par}
@@ -100,7 +98,7 @@
 \end{center}
 \vspace{-0.15cm}
 
-{\small
+\noindent{\small
 \begin{tabularx}{\linewidth}{|C{2.0cm}|>{\raggedright\arraybackslash}p{6.2cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Viết tắt} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Ý nghĩa tiếng Việt} \\ \hline
@@ -298,7 +296,7 @@ Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR [5]:
 
 \begin{center}\small\textbf{Bảng 3.1.} Tóm tắt 3 thành phần chạy tuần tự trong pipeline thống nhất\end{center}
 \vspace{-0.2cm}
-{\footnotesize
+\noindent{\footnotesize
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.05cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{2.55cm}|C{2.35cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Tầng} & \textbf{Mô hình / Thuật toán} & \textbf{Kiến trúc \& Quy mô} & \textbf{Biểu diễn / Ngữ cảnh} & \textbf{Vai trò trong Pipeline} \\ \hline
@@ -355,7 +353,7 @@ Nhằm kiểm chứng cả khả năng tổng quát hóa lẫn độ bền ở q
 
 \begin{center}\small\textbf{Bảng 4.1.} Đối chiếu đặc trưng thống kê trên 3 bộ dữ liệu khoa học chuẩn nguyên bản\end{center}
 \vspace{-0.2cm}
-{\small
+\noindent{\small
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\centering\arraybackslash}Y|>{\centering\arraybackslash}Y|>{\centering\arraybackslash}Y|}
 \hline
 \rowcolor{black!8} \textbf{Chỉ tiêu thống kê} & \texttt{allenai/scifact} & \texttt{BEIR NFCorpus} & \texttt{BEIR SCIDOCS} \\ \hline
@@ -386,7 +384,7 @@ Bảng 4.2 tổng hợp các đặc trưng định lượng chi tiết đo đư�
 
 \begin{center}\small\textbf{Bảng 4.2.} Đặc trưng định lượng khám phá dữ liệu trên \texttt{allenai/scifact}\end{center}
 \vspace{-0.2cm}
-{\small
+\noindent{\small
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\centering\arraybackslash}p{4.8cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Chỉ tiêu thống kê} & \textbf{Giá trị thực tế} & \textbf{Ý nghĩa đối với mô hình hóa IR} \\ \hline
@@ -443,7 +441,7 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 
 \begin{center}\small\textbf{Bảng 5.1.} Đánh giá tổng thể và ablation từng thành phần pipeline trên \texttt{allenai/scifact} \texttt{dev} ($300$ claims)\end{center}
 \vspace{-0.2cm}
-{\footnotesize\setlength{\tabcolsep}{3.2pt}
+\noindent{\footnotesize\setlength{\tabcolsep}{3.2pt}
 \begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|c|c|}
 \hline
 \rowcolor{black!8} \textbf{Bước / Thành phần trong Pipeline} & \textbf{nDCG@10} & \textbf{P@1} & \textbf{R@10} & \textbf{R@50} & \textbf{MRR@10} & \textbf{MAP} & \textbf{Trễ (ms)} \\ \hline
@@ -489,7 +487,7 @@ Bảng 5.2 trình bày kết quả kiểm định ý nghĩa thống kê trên ph
 
 \begin{center}\small\textbf{Bảng 5.2.} Kiểm định ý nghĩa thống kê từng cặp cấu hình trên $300$ truy vấn \texttt{allenai/scifact} \texttt{dev}\end{center}
 \vspace{-0.2cm}
-{\footnotesize\setlength{\tabcolsep}{3pt}
+\noindent{\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.45cm}|C{1.15cm}|C{0.9cm}|C{1.6cm}|C{1.65cm}|C{1.7cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Cặp so sánh (B vs A)} & \textbf{$\Delta$ nDCG} & \textbf{t-stat} & \textbf{$p$ (t-test)} & \textbf{$p$ (Wilcoxon)} & \textbf{W / L / T} & \textbf{Kết luận ($\alpha = 0.05$)} \\ \hline
@@ -534,7 +532,7 @@ Khai thác trực tiếp cấu trúc nhãn gốc của \texttt{allenai/scifact} 
 
 \begin{center}\small\textbf{Bảng 5.3.} Phân rã \texttt{nDCG@10} theo nhóm nhãn \texttt{SUPPORT}, \texttt{CONTRADICT} và \texttt{NEI}\end{center}
 \vspace{-0.2cm}
-{\footnotesize\setlength{\tabcolsep}{4pt}
+\noindent{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|}
 \hline
 \rowcolor{black!8} \textbf{Cấu hình hệ thống} & \textbf{All Dev (300)} & \textbf{Verifiable (188)} & \textbf{SUPPORT (124)} & \textbf{CONTRADICT (64)} & \textbf{NEI (112)} \\ \hline
@@ -563,7 +561,7 @@ Trên $188$ claims có nhãn câu bằng chứng thật ($366$ câu đích trong
 
 \begin{center}\small\textbf{Bảng 5.4.} Đánh giá Truy xuất Mức Câu Bằng chứng (Oracle vs End-to-End trên $188$ verifiable claims)\end{center}
 \vspace{-0.2cm}
-{\footnotesize\setlength{\tabcolsep}{2.5pt}
+\noindent{\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|C{1.5cm}|C{1.15cm}|C{1.15cm}|C{1.15cm}|C{1.7cm}|}
 \hline
 \rowcolor{black!8} \textbf{Chế độ đánh giá} & \textbf{Bộ xếp hạng mức câu} & \textbf{Sent nDCG@5} & \textbf{Sent P@1} & \textbf{Sent R@3} & \textbf{Sent R@5} & \textbf{Sent MRR@10} \\ \hline
@@ -597,7 +595,7 @@ Hai khám phá quan trọng ở tầng câu:
 
 \begin{center}\small\textbf{Bảng 5.5.} Đánh giá tổng quát hóa Zero-Shot (\texttt{nDCG@10}) trên 3 bộ dữ liệu khoa học chuẩn\end{center}
 \vspace{-0.2cm}
-{\footnotesize
+\noindent{\footnotesize
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.2cm}|C{2.4cm}|C{1.15cm}|C{1.45cm}|C{1.55cm}|C{2.05cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Bộ dữ liệu chuẩn} & \textbf{Docs / Queries} & \textbf{BM25} & \textbf{Dense (Qwen3)} & \textbf{Hybrid Linear} & \textbf{Hybrid + Qwen3-rr} & \textbf{$\Delta$ vs BM25 ($p$-value)} \\ \hline
@@ -623,7 +621,7 @@ Bảng 5.6 đánh giá hiệu năng của chính pipeline khi nhận trực ti�
 
 \begin{center}\small\textbf{Bảng 5.6.} Đối chiếu \texttt{nDCG@10} giữa \texttt{EN $\to$ EN}, \texttt{Direct VI $\to$ EN} và \texttt{Translate-Test} ($300$ claims)\end{center}
 \vspace{-0.2cm}
-{\small
+\noindent{\small
 \begin{tabularx}{\linewidth}{|Y|C{2.2cm}|C{2.4cm}|C{2.6cm}|C{2.3cm}|}
 \hline
 \rowcolor{black!8} \textbf{Tầng của Pipeline} & \textbf{EN $\to$ EN (Chuẩn)} & \textbf{Direct VI $\to$ EN (Không dịch)} & \textbf{Translate-Test (Tham chiếu)} & \textbf{Giữ hiệu năng (Direct / EN)} \\ \hline
@@ -633,7 +631,7 @@ Bảng 5.6 đánh giá hiệu năng của chính pipeline khi nhận trực ti�
 \textbf{\texttt{Hybrid + Qwen3-Reranker-0.6B}} & \textbf{0.7735} & \textbf{0.7258} & \textbf{0.7303} (+0.0045) & \textbf{93.8\%} \\ \hline
 \end{tabularx}
 }\par
-{\footnotesize\itshape *Ở Direct VI$\to$EN, BM25 thuần tiếng Việt chỉ khớp được các từ viết tắt/tên gene quốc tế như \texttt{IFN-$\gamma$}, \texttt{BRCA1}, \texttt{CD4+} ($0.1146$), nên ứng viên Stage 1 chủ yếu đến từ \texttt{Qwen3-Embedding-0.6B}.}\par\smallskip
+\noindent{\footnotesize\itshape *Ở Direct VI$\to$EN, BM25 thuần tiếng Việt chỉ khớp được các từ viết tắt/tên gene quốc tế như \texttt{IFN-$\gamma$}, \texttt{BRCA1}, \texttt{CD4+} ($0.1146$), nên ứng viên Stage 1 chủ yếu đến từ \texttt{Qwen3-Embedding-0.6B}.}\par\smallskip
 
 \begin{center}
 \includegraphics[width=0.80\linewidth,height=5.5cm,keepaspectratio]{figures/fig6_crosslingual_vi_en.png}
@@ -646,7 +644,7 @@ Nhóm thực hiện đối chiếu và chỉnh sửa lại $60$ claims tiếng V
 
 \begin{center}\small\textbf{Bảng 5.7.} Ảnh hưởng của hiệu đính thuật ngữ y sinh tiếng Việt trên $60$ claims (\texttt{Direct VI $\to$ EN})\end{center}
 \vspace{-0.2cm}
-{\small
+\noindent{\small
 \begin{tabularx}{\linewidth}{|Y|C{2.4cm}|C{2.3cm}|C{1.9cm}|C{2.9cm}|}
 \hline
 \rowcolor{black!8} \textbf{Tầng của Pipeline (60 claims)} & \textbf{Dịch máy thô (nDCG@10)} & \textbf{Hiệu đính (nDCG@10)} & \textbf{Cải thiện ($\Delta$)} & \textbf{Recall@10 (Thô $\to$ Hiệu đính)} \\ \hline
@@ -667,7 +665,7 @@ Trên toàn bộ $300$ truy vấn tập \texttt{dev}, cấu hình \texttt{Hybrid
 
 \begin{center}\small\textbf{Bảng 6.1.} Phân loại nguyên nhân lỗi trên $33$ truy vấn ngoài Top-10 (\texttt{allenai/scifact} \texttt{dev})\end{center}
 \vspace{-0.2cm}
-{\footnotesize
+\noindent{\footnotesize
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.3cm}|C{1.15cm}|C{1.55cm}|C{1.55cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Nhóm nguyên nhân lỗi} & \textbf{Số ca} & \textbf{\% / 33 lỗi} & \textbf{\% / 300} & \textbf{Bản chất kỹ thuật} \\ \hline
@@ -696,7 +694,7 @@ Trên toàn bộ $300$ truy vấn tập \texttt{dev}, cấu hình \texttt{Hybrid
 
 \begin{center}\small\textbf{Bảng 6.2.} Phân tích 6 case study tiêu biểu trên tập \texttt{allenai/scifact} \texttt{dev}\end{center}
 \vspace{-0.2cm}
-{\footnotesize
+\noindent{\footnotesize
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{5.5cm}|C{2.1cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{ID \& Nhãn} & \textbf{Nội dung Claim \& Gold Abstract} & \textbf{Rank (BM25 / Dense / Hyb / RR)} & \textbf{Phân tích cơ chế \& Bài học} \\ \hline
@@ -774,6 +772,7 @@ Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, 
 % ============================================================
 \section*{Tài liệu tham khảo}
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
+\setlength{\parindent}{0pt}
 
 [1] Wadden, D., Lin, S., Lo, K., Wang, L. L., van Zuylen, M., Cohan, A., \& Hajishirzi, H. (2020). \textit{Fact or Fiction: Verifying Scientific Claims}. Proceedings of EMNLP 2020, pp. 7534--7550. Dataset: \url{https://huggingface.co/datasets/allenai/scifact}.
 
