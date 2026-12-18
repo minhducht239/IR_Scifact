@@ -77,3 +77,10 @@ evaluation:
 qa:
   sentence_top_k: 3
   min_sentence_chars: 25
+
+verifier:
+  model_name: "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
+  max_length: 512
+  batch_size: 32
+  fp16: true
+  relevance_threshold: 0.95  # tau* tuned strictly on 809 train claims (zero leakage)

@@ -27,8 +27,17 @@ def print_result(res: dict, show_abstract_snippet: bool = False) -> None:
         f"Latency: Stage1={res['latency_stage1_ms']:.1f}ms | "
         f"Rerank={res['latency_rerank_ms']:.1f}ms | "
         f"Sentence={res['latency_sentence_ms']:.1f}ms | "
+        f"Verify={res.get('latency_verify_ms', 0.0):.1f}ms | "
         f"Total={res['latency_total_ms']:.1f}ms"
     )
+    verdict = res.get("verdict")
+    if verdict:
+        pr = verdict["probs"]
+        print(
+            f"  Verdict (Stage 4): [{verdict['label']}] conf={verdict['confidence']:.2%} "
+            f"(SUP={pr['SUPPORT']:.3f}, CON={pr['CONTRADICT']:.3f}, NEI={pr['NEI']:.3f}) "
+            f"based on [Doc {verdict['doc_id']}]"
+        )
     print("-" * 88)
     for h in res["hits"]:
         delta_str = ""
@@ -38,9 +47,11 @@ def print_result(res: dict, show_abstract_snippet: bool = False) -> None:
             delta_str = f", Stage1=#{h['stage1_rank']} ({arrow})"
         bm_str = f"BM25=#{h['bm25_rank']}" if h["bm25_rank"] else "BM25=-"
         dn_str = f"Dense=#{h['dense_rank']}" if h["dense_rank"] else "Dense=-"
+        st = h.get("stance")
+        st_str = f" | [{st['label']} {st['confidence']:.2f}]" if st else ""
         print(
             f"  #{h['rank']} [Doc {h['doc_id']}] score={h['final_score']:.4f} "
-            f"({bm_str}, {dn_str}{delta_str})"
+            f"({bm_str}, {dn_str}{delta_str}){st_str}"
         )
         print(f"      Title: {h['title']}")
         if show_abstract_snippet:
@@ -85,6 +96,7 @@ def run_query(pipeline: SciFactSearchPipeline, query: str, args: argparse.Namesp
             with_evidence_sentences=not args.no_sentences,
             evidence_top_k_abstracts=3,
             evidence_top_k_sentences=args.top_sentences,
+            with_label_prediction=not args.no_verify,
         )
         print_result(res_f, show_abstract_snippet=args.snippet)
     else:
@@ -100,6 +112,7 @@ def run_query(pipeline: SciFactSearchPipeline, query: str, args: argparse.Namesp
             with_evidence_sentences=not args.no_sentences,
             evidence_top_k_abstracts=3,
             evidence_top_k_sentences=args.top_sentences,
+            with_label_prediction=not args.no_verify,
         )
         print_result(res, show_abstract_snippet=args.snippet)
 
@@ -120,6 +133,7 @@ def main() -> None:
     parser.add_argument("--top-k", type=int, default=5, help="Number of abstracts to display (default: 5)")
     parser.add_argument("--top-sentences", type=int, default=3, help="Number of evidence sentences (default: 3)")
     parser.add_argument("--no-sentences", action="store_true", help="Skip Stage-3 sentence evidence ranking")
+    parser.add_argument("--no-verify", action="store_true", help="Skip Stage-4 NLI stance verification")
     parser.add_argument("--compare", action="store_true", help="Compare BM25 baseline vs selected full pipeline")
     parser.add_argument("--snippet", action="store_true", help="Also print abstract snippet under each title")
     args = parser.parse_args()

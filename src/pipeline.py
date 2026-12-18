@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from src.config import load_config, resolve_path
-from src.data.loader import load_corpus
+from src.data.loader import format_document, load_corpus
 from src.reranking.cross_encoder import CrossEncoderReranker
 from src.retrieval.bm25 import FastBM25Retriever
 from src.retrieval.dense import DenseRetriever
 from src.retrieval.hybrid import linear_fuse_single, rrf_fuse_single
 from src.retrieval.sentence_retriever import collect_candidate_sentences
+from src.verification.stance import NLIStanceClassifier
 
 
 class SciFactSearchPipeline:
@@ -29,6 +30,7 @@ class SciFactSearchPipeline:
         self.bm25: Optional[FastBM25Retriever] = None
         self.dense_retrievers: Dict[str, DenseRetriever] = {}
         self.rerankers: Dict[str, CrossEncoderReranker] = {}
+        self.verifier: Optional[NLIStanceClassifier] = None
 
     def get_bm25(self) -> FastBM25Retriever:
         if self.bm25 is None:
@@ -78,6 +80,20 @@ class SciFactSearchPipeline:
             )
         return self.rerankers[reranker_key]
 
+    def get_verifier(self) -> NLIStanceClassifier:
+        if self.verifier is None:
+            vcfg = self.cfg.get("verifier", {})
+            self.verifier = NLIStanceClassifier(
+                model_name=vcfg.get(
+                    "model_name",
+                    "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+                ),
+                max_length=vcfg.get("max_length", 512),
+                batch_size=vcfg.get("batch_size", 32),
+                fp16=vcfg.get("fp16", True),
+            )
+        return self.verifier
+
     def search(
         self,
         query: str,
@@ -93,6 +109,8 @@ class SciFactSearchPipeline:
         with_evidence_sentences: bool = False,
         evidence_top_k_abstracts: int = 3,
         evidence_top_k_sentences: int = 3,
+        with_label_prediction: bool = False,
+        relevance_threshold: Optional[float] = None,
     ) -> Dict:
         """Run end-to-end retrieval and optionally Stage-3 sentence evidence ranking."""
         t0 = time.perf_counter()
@@ -192,6 +210,49 @@ class SciFactSearchPipeline:
             )
             t_sent = (time.perf_counter() - ts0) * 1000.0
 
+        t_verify = 0.0
+        verdict: Optional[Dict] = None
+        if with_label_prediction and hits:
+            tv0 = time.perf_counter()
+            verifier = self.get_verifier()
+            tau_rel = (
+                float(relevance_threshold)
+                if relevance_threshold is not None
+                else float(self.cfg.get("verifier", {}).get("relevance_threshold", 0.50))
+            )
+            use_gate = "rerank" in mode
+            for h in hits:
+                doc_text = format_document(self.corpus[h["doc_id"]], use_title=True)
+                h["stance"] = verifier.verify_from_evidence(
+                    claim=query,
+                    evidence_text=doc_text,
+                    relevance_score=h["final_score"] if use_gate else None,
+                    relevance_threshold=tau_rel if use_gate else 0.0,
+                )
+
+            top1 = hits[0]
+            # Prefer Top-1 abstract's Stage-3 evidence sentences if available, else full Top-1 abstract
+            top1_sents = [
+                ev for ev in evidence_sentences if ev["doc_id"] == top1["doc_id"]
+            ]
+            if top1_sents:
+                ordered_sents = sorted(top1_sents, key=lambda x: x["sent_idx"])
+                ev_text = f"{top1['title']}. " + " ".join(
+                    e["sentence"] for e in ordered_sents
+                )
+            else:
+                ev_text = format_document(self.corpus[top1["doc_id"]], use_title=True)
+
+            verdict = verifier.verify_from_evidence(
+                claim=query,
+                evidence_text=ev_text,
+                relevance_score=top1["final_score"] if use_gate else None,
+                relevance_threshold=tau_rel if use_gate else 0.0,
+            )
+            verdict["doc_id"] = top1["doc_id"]
+            verdict["title"] = top1["title"]
+            t_verify = (time.perf_counter() - tv0) * 1000.0
+
         return {
             "query": query,
             "mode": mode,
@@ -200,7 +261,9 @@ class SciFactSearchPipeline:
             "latency_stage1_ms": round(t_stage1, 2),
             "latency_rerank_ms": round(t_rerank, 2),
             "latency_sentence_ms": round(t_sent, 2),
-            "latency_total_ms": round(t_stage1 + t_rerank + t_sent, 2),
+            "latency_verify_ms": round(t_verify, 2),
+            "latency_total_ms": round(t_stage1 + t_rerank + t_sent + t_verify, 2),
+            "verdict": verdict,
             "hits": hits,
             "evidence_sentences": evidence_sentences,
         }

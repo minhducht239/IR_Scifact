@@ -1,0 +1,212 @@
+{
+  "model_name": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "tau_star_train": 0.95,
+  "train_macro_f1_at_tau_star": 0.6286,
+  "best_e2e_en_setting": "E2E Top-3 Sent + Gate (EN)",
+  "tau_sweep_train": [
+    {
+      "tau": 0.0,
+      "train_acc": 0.5637,
+      "train_macro_f1": 0.5544
+    },
+    {
+      "tau": 0.05,
+      "train_acc": 0.576,
+      "train_macro_f1": 0.5671
+    },
+    {
+      "tau": 0.1,
+      "train_acc": 0.581,
+      "train_macro_f1": 0.5719
+    },
+    {
+      "tau": 0.15,
+      "train_acc": 0.5834,
+      "train_macro_f1": 0.5741
+    },
+    {
+      "tau": 0.2,
+      "train_acc": 0.5822,
+      "train_macro_f1": 0.5732
+    },
+    {
+      "tau": 0.25,
+      "train_acc": 0.5859,
+      "train_macro_f1": 0.577
+    },
+    {
+      "tau": 0.3,
+      "train_acc": 0.5909,
+      "train_macro_f1": 0.5813
+    },
+    {
+      "tau": 0.35,
+      "train_acc": 0.5946,
+      "train_macro_f1": 0.5845
+    },
+    {
+      "tau": 0.4,
+      "train_acc": 0.5958,
+      "train_macro_f1": 0.5858
+    },
+    {
+      "tau": 0.45,
+      "train_acc": 0.597,
+      "train_macro_f1": 0.5868
+    },
+    {
+      "tau": 0.5,
+      "train_acc": 0.5995,
+      "train_macro_f1": 0.5889
+    },
+    {
+      "tau": 0.55,
+      "train_acc": 0.602,
+      "train_macro_f1": 0.5908
+    },
+    {
+      "tau": 0.6,
+      "train_acc": 0.6032,
+      "train_macro_f1": 0.5918
+    },
+    {
+      "tau": 0.65,
+      "train_acc": 0.6094,
+      "train_macro_f1": 0.5976
+    },
+    {
+      "tau": 0.7,
+      "train_acc": 0.6119,
+      "train_macro_f1": 0.5999
+    },
+    {
+      "tau": 0.75,
+      "train_acc": 0.6156,
+      "train_macro_f1": 0.6023
+    },
+    {
+      "tau": 0.8,
+      "train_acc": 0.6267,
+      "train_macro_f1": 0.612
+    },
+    {
+      "tau": 0.85,
+      "train_acc": 0.6354,
+      "train_macro_f1": 0.6192
+    },
+    {
+      "tau": 0.9,
+      "train_acc": 0.6378,
+      "train_macro_f1": 0.6216
+    },
+    {
+      "tau": 0.95,
+      "train_acc": 0.6465,
+      "train_macro_f1": 0.6286
+    }
+  ],
+  "confusion_matrices": {
+    "Oracle Abstract (300, 3-way)": {
+      "SUPPORT": {
+        "SUPPORT": 69,
+        "CONTRADICT": 23,
+        "NEI": 32
+      },
+      "CONTRADICT": {
+        "SUPPORT": 12,
+        "CONTRADICT": 33,
+        "NEI": 19
+      },
+      "NEI": {
+        "SUPPORT": 29,
+        "CONTRADICT": 16,
+        "NEI": 67
+      }
+    },
+    "E2E Top-1 Abs (EN, Zero-Shot)": {
+      "SUPPORT": {
+        "SUPPORT": 69,
+        "CONTRADICT": 24,
+        "NEI": 31
+      },
+      "CONTRADICT": {
+        "SUPPORT": 15,
+        "CONTRADICT": 30,
+        "NEI": 19
+      },
+      "NEI": {
+        "SUPPORT": 30,
+        "CONTRADICT": 18,
+        "NEI": 64
+      }
+    },
+    "E2E Top-1 Abs + Gate (EN)": {
+      "SUPPORT": {
+        "SUPPORT": 67,
+        "CONTRADICT": 24,
+        "NEI": 33
+      },
+      "CONTRADICT": {
+        "SUPPORT": 13,
+        "CONTRADICT": 26,
+        "NEI": 25
+      },
+      "NEI": {
+        "SUPPORT": 14,
+        "CONTRADICT": 8,
+        "NEI": 90
+      }
+    },
+    "E2E Top-3 Sent (EN, Zero-Shot)": {
+      "SUPPORT": {
+        "SUPPORT": 75,
+        "CONTRADICT": 14,
+        "NEI": 35
+      },
+      "CONTRADICT": {
+        "SUPPORT": 9,
+        "CONTRADICT": 32,
+        "NEI": 23
+      },
+      "NEI": {
+        "SUPPORT": 23,
+        "CONTRADICT": 21,
+        "NEI": 68
+      }
+    },
+    "E2E Top-3 Sent + Gate (EN)": {
+      "SUPPORT": {
+        "SUPPORT": 72,
+        "CONTRADICT": 14,
+        "NEI": 38
+      },
+      "CONTRADICT": {
+        "SUPPORT": 9,
+        "CONTRADICT": 28,
+        "NEI": 27
+      },
+      "NEI": {
+        "SUPPORT": 11,
+        "CONTRADICT": 8,
+        "NEI": 93
+      }
+    },
+    "E2E Direct VI -> EN (+Gate)": {
+      "SUPPORT": {
+        "SUPPORT": 69,
+        "CONTRADICT": 21,
+        "NEI": 34
+      },
+      "CONTRADICT": {
+        "SUPPORT": 17,
+        "CONTRADICT": 23,
+        "NEI": 24
+      },
+      "NEI": {
+        "SUPPORT": 14,
+        "CONTRADICT": 14,
+        "NEI": 84
+      }
+    }
+  }
+}

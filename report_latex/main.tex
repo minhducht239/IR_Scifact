@@ -13,7 +13,7 @@
 \usepackage[unicode,hidelinks]{hyperref}
 \hypersetup{
   pdftitle={Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học},
-  pdfsubject={IT5411: Truy vấn thông tin},
+  pdfsubject={IT5411 - Truy vấn thông tin},
   pdfauthor={Nhóm 13 -- Hoàng Trần Minh Đức, Phạm Đức Mạnh, Phạm Đặng Mai Hương, Nguyễn Đức Quang}
 }
 
@@ -35,13 +35,11 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small IT5411}
-\fancyhead[R]{\small Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \fancypagestyle{plain}{
   \fancyhf{}
   \fancyhead[L]{\small IT5411}
-  \fancyhead[R]{\small Xây dựng và đánh giá hệ thống truy vấn tài liệu khoa học}
   \fancyfoot[C]{\thepage}
 }
 \renewcommand{\contentsname}{MỤC LỤC}
@@ -65,7 +63,7 @@
 \vspace{1.2cm}
 {\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
 \vspace{0.35cm}
-{\large HỌC PHẦN: IT5411: TRUY VẤN THÔNG TIN\par}
+{\large HỌC PHẦN: IT5411 - TRUY VẤN THÔNG TIN\par}
 \vspace{1.4cm}
 {\LARGE\bfseries XÂY DỰNG VÀ ĐÁNH GIÁ HỆ THỐNG\\ TRUY VẤN TÀI LIỆU KHOA HỌC\par}
 \vspace{1.6cm}
@@ -73,13 +71,13 @@
 \begin{tabular}{@{}l@{\hspace{0.7cm}}l@{}}
 \textbf{Giảng viên hướng dẫn:} & PGS. TS. Lê Thanh Hương \\[4pt]
 \textbf{Nhóm thực hiện:} & Nhóm 13 \\[4pt]
-\textbf{Thành viên:} & 1. Hoàng Trần Minh Đức \\[2pt]
- & 2. Phạm Đức Mạnh \\[2pt]
- & 3. Phạm Đặng Mai Hương \\[2pt]
- & 4. Nguyễn Đức Quang \\
+\textbf{Thành viên:} &Hoàng Trần Minh Đức \\[2pt]
+ &Phạm Đức Mạnh \\[2pt]
+ &Phạm Đặng Mai Hương \\[2pt]
+ &Nguyễn Đức Quang \\
 \end{tabular}\par}
 \vfill
-{\large Hà Nội, năm 2026\par}
+{\large Hà Nội, tháng 12 - 2026\par}
 \vspace*{0.7cm}
 \end{titlepage}
 
@@ -102,7 +100,7 @@
 \begin{tabularx}{\linewidth}{|C{2.0cm}|>{\raggedright\arraybackslash}p{6.2cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Viết tắt} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Ý nghĩa tiếng Việt} \\ \hline
-IR & Information Retrieval & Truy xuất thông tin \\ \hline
+IR & Information Retrieval & Truy vấn thông tin \\ \hline
 BM25 & Best Matching 25 (Okapi BM25) & Mô hình xếp hạng xác suất dựa trên từ khóa \\ \hline
 TF / IDF & Term Frequency / Inverse Document Frequency & Tần suất từ / Nghịch đảo tần suất tài liệu \\ \hline
 FAISS & Facebook AI Similarity Search & Thư viện lập chỉ mục và tìm kiếm vector tương đồng \\ \hline
@@ -111,22 +109,20 @@ nDCG@$k$ & Normalized Discounted Cumulative Gain & Độ lợi tích lũy chiế
 P@$k$ / R@$k$ & Precision@$k$ / Recall@$k$ & Độ chính xác / Độ phủ tại Top-$k$ \\ \hline
 MRR / MAP & Mean Reciprocal Rank / Mean Average Precision & Hạng nghịch đảo trung bình / Độ chính xác trung bình \\ \hline
 BEIR & Benchmarking IR & Bộ chuẩn đánh giá truy xuất thông tin Zero-Shot \\ \hline
-NEI & Not Enough Info & Không đủ thông tin bằng chứng trong tài liệu \\ \hline
-EDA & Exploratory Data Analysis & Phân tích khám phá dữ liệu \\ \hline
-E2E & End-to-End & Đánh giá đầu--cuối toàn bộ chuỗi truy xuất \\ \hline
 \end{tabularx}
 }\par
 
 \vspace{0.25cm}
-\textbf{Tóm tắt (Abstract).} Trong bối cảnh khối lượng công bố khoa học tăng trưởng theo cấp số nhân, việc tìm kiếm chính xác các bài báo và câu bằng chứng liên quan cho một phát biểu khoa học (\textit{scientific claim}) đặt ra nhiều thách thức về lệch từ vựng chuyên ngành, thuật ngữ đồng nghĩa, biểu thức phủ định và khả năng mở rộng khi kho tài liệu lớn lên. Báo cáo này trình bày quá trình thiết kế, triển khai và đánh giá hệ thống truy vấn thông tin khoa học trên bộ dữ liệu \texttt{allenai/scifact} ($5{,}183$ abstracts khoa học, $809$ train / $300$ labeled dev claims kèm nhãn \texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI} và câu bằng chứng \texttt{evidence\_sentences}).
+Trong bối cảnh khối lượng công bố khoa học tăng trưởng theo cấp số nhân, việc tìm kiếm chính xác các bài báo và câu bằng chứng liên quan cho một phát biểu khoa học đặt ra nhiều thách thức về lệch từ vựng chuyên ngành, thuật ngữ đồng nghĩa, biểu thức phủ định và khả năng mở rộng khi kho tài liệu lớn lên. Báo cáo này trình bày quá trình thiết kế, triển khai và đánh giá hệ thống truy vấn thông tin khoa học trên bộ dữ liệu \texttt{allenai/scifact} ($5{,}183$ abstracts, $809$ train / $300$ labeled dev claims kèm nhãn \texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI} và câu bằng chứng; Bảng 4.2).
 
-Hệ thống là một pipeline truy xuất thống nhất 3 tầng kết hợp truy xuất thưa (\texttt{Okapi BM25}) và truy xuất dày (\texttt{Qwen/Qwen3-Embedding-0.6B}) thông qua \textbf{Hybrid Search} (\texttt{Reciprocal Rank Fusion} và \texttt{Linear Score Fusion}), sau đó xếp hạng lại tinh bằng \textbf{Cross-Encoder} (\texttt{Qwen/Qwen3-Reranker-0.6B}) ở Stage 2 và trích xuất câu bằng chứng ở Stage 3. Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh \& Tiếng Việt) được thiết kế để chạy trên \textbf{Google Colab / Kaggle}. Kết quả thực nghiệm chính gồm:
+Hệ thống là một pipeline thống nhất 4 tầng kết hợp \texttt{Okapi BM25} và \texttt{Qwen/Qwen3-Embedding-0.6B} thông qua Hybrid Search (Reciprocal Rank Fusion và Linear Score Fusion), xếp hạng lại bằng Cross-Encoder (\texttt{Qwen/Qwen3-Reranker-0.6B}), trích xuất câu bằng chứng và phân loại lập trường kiểm chứng (\texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI}) bằng mô hình NLI đa ngôn ngữ (\texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli-2mil7}). Toàn bộ thực nghiệm và demo truy vấn trực tiếp (Tiếng Anh và Tiếng Việt) được thiết kế để chạy trên Google Colab hoặc Kaggle. Kết quả thực nghiệm chính gồm:
 \begin{enumerate}
-  \item Pipeline \texttt{BM25 + Qwen3-Embedding-0.6B (Hybrid Linear) + Qwen3-Reranker-0.6B} đạt \textbf{nDCG@10 = 0.7753}, \textbf{Recall@10 = 0.8952} --- cải thiện \textbf{+0.1045 điểm} so với BM25 cơ sở ($0.6708$, $p < 10^{-7}$). Trên riêng $188$ claims có bằng chứng, pipeline đạt \textbf{nDCG@10 = 0.9057} (\texttt{SUPPORT} = $0.9198$, \texttt{CONTRADICT} = $0.8785$) với \textbf{Hit@10 = 97.9\% (184/188)}.
-  \item Phân tích lỗi định lượng phát hiện \textbf{29/33 (87.9\%)} lỗi ngoài Top-10 và \textbf{15/16 (93.8\%)} trường hợp bỏ sót ngoài Top-100 thuộc nhóm \texttt{NEI} (không chứa bằng chứng thật trong abstract trích dẫn).
-  \item Ở Tầng 3 (Truy xuất mức câu bằng chứng), \texttt{Qwen3-Reranker-0.6B} đạt \textbf{Sent nDCG@5 = 0.7854} (Oracle) và \textbf{0.6794} (End-to-End Top-10 abstracts, $\text{Recall@5} = 0.7483$, $\text{MRR@10} = 0.7285$).
-  \item Pipeline tổng quát hóa nhất quán theo chế độ Zero-Shot trên cả 3 bộ dữ liệu khoa học chuẩn nguyên bản: \texttt{SciFact-Full} ($1{,}109$ claims, $0.7735$; ổn định qua 5-Fold CV), \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$ ($3{,}633$ docs / $323$ queries, $0.3867$, $+8.14$ điểm vs BM25) và \texttt{BEIR SCIDOCS} ($25{,}657$ docs / $1{,}000$ queries, $0.2046$, $+36.0\%$ vs BM25).
-  \item Với truy vấn Tiếng Việt $\to$ Corpus Tiếng Anh, chạy trực tiếp pipeline trên (\texttt{Direct VI} $\to$ \texttt{EN}) đạt \textbf{nDCG@10 = 0.7258} (giữ \textbf{93.8\%} hiệu năng tiếng Anh, sát mốc dịch máy $0.7303$ mà không cần mô hình dịch), và việc hiệu đính thuật ngữ y sinh tiếng Việt tăng thêm \textbf{+3.12 điểm} ($0.7605 \to 0.7917$).
+  \item Pipeline \texttt{BM25 + Qwen3-Embedding-0.6B (Hybrid Linear) + Qwen3-Reranker-0.6B} đạt $\mathrm{nDCG@10} = 0.7753$, $\mathrm{Recall@10} = 0.8952$, cải thiện $+0.1045$ điểm so với BM25 cơ sở ($0.6708$, $p < 10^{-7}$; Bảng 5.1). Trên riêng $188$ claims có bằng chứng, pipeline đạt $\mathrm{nDCG@10} = 0.9057$ (\texttt{SUPPORT}: $0.9198$, \texttt{CONTRADICT}: $0.8785$; Bảng 5.2) với $\mathrm{Hit@10} = 97.9\%$ ($184/188$).
+  \item Phân tích lỗi định lượng phát hiện $29/33$ ($87.9\%$) lỗi ngoài Top-10 và $15/16$ ($93.8\%$) trường hợp bỏ sót ngoài Top-100 thuộc nhóm \texttt{NEI} (không chứa bằng chứng thật trong abstract trích dẫn; Bảng 6.1).
+  \item Ở tầng truy xuất mức câu bằng chứng, \texttt{Qwen3-Reranker-0.6B} đạt $\mathrm{Sent\ nDCG@5} = 0.7854$ (Oracle) và $0.6794$ (End-to-End Top-10 abstracts, $\mathrm{Recall@5} = 0.7483$, $\mathrm{MRR@10} = 0.7285$; Bảng 5.3).
+  \item Pipeline tổng quát hóa nhất quán theo chế độ Zero-Shot trên cả 3 bộ dữ liệu khoa học chuẩn nguyên bản (Bảng 4.1 và Bảng 5.4): \texttt{SciFact-Full} ($1{,}109$ claims, $0.7735$; ổn định qua 5-Fold CV), \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$ ($3{,}633$ docs / $323$ queries, $0.3867$, $+8.14$ điểm so với BM25) và \texttt{BEIR SCIDOCS} ($25{,}657$ docs / $1{,}000$ queries, $0.2046$, $+36.0\%$ so với BM25).
+  \item Với truy vấn Tiếng Việt $\to$ Corpus Tiếng Anh, chạy trực tiếp pipeline trên (\texttt{Direct VI} $\to$ \texttt{EN}) đạt $\mathrm{nDCG@10} = 0.7258$ (giữ $93.8\%$ hiệu năng tiếng Anh, sát mốc dịch máy $0.7303$ mà không cần mô hình dịch; Bảng 5.5), và việc hiệu đính thuật ngữ y sinh tiếng Việt tăng thêm $+3.12$ điểm ($0.7605 \to 0.7917$; Bảng 5.6).
+  \item Ở tầng phân loại lập trường (Stage 4), mô hình NLI đa ngôn ngữ đạt $\mathrm{Accuracy} = 80.32\%$ ($\mathrm{Macro\text{-}F1} = 0.7862$) trên $188$ claims có câu bằng chứng Oracle (2 lớp \texttt{SUPPORT}/\texttt{CONTRADICT}), đạt $\mathrm{Accuracy} = 64.33\%$ ($\mathrm{Macro\text{-}F1} = 0.6156$) ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan ($\tau^* = 0.95$ chọn trên \texttt{train}), và đạt $\mathrm{Accuracy} = 58.67\%$ trực tiếp trên truy vấn Tiếng Việt với độ trễ chỉ $4.89\text{ ms/q}$ (Bảng 5.7).
 \end{enumerate}
 
 % ============================================================
@@ -135,83 +131,84 @@ Hệ thống là một pipeline truy xuất thống nhất 3 tầng kết hợp 
 \section{Mô tả đề tài}
 
 \subsection{Đặt vấn đề và bối cảnh nghiên cứu}
-Khối lượng ấn phẩm khoa học hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin cần đối chiếu một phát biểu khoa học cụ thể --- chẳng hạn \textit{``Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn''} --- họ phải nhanh chóng xác định chính xác một vài bản tóm tắt (\textit{abstract}) và câu bằng chứng (\textit{evidence sentences}) liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
+Khối lượng ấn phẩm khoa học hiện đạt hàng chục triệu bài báo và tiếp tục tăng hàng triệu bài mỗi năm. Khi các nhà nghiên cứu, bác sĩ lâm sàng hoặc hệ thống kiểm chứng thông tin cần đối chiếu một phát biểu khoa học cụ thể --- chẳng hạn \textit{``Bổ sung axit folic liều cao và vitamin B12 không ảnh hưởng đến tiến triển bệnh thận mạn''} --- họ phải nhanh chóng xác định chính xác một vài abstract và câu bằng chứng liên quan nhất trong hàng nghìn đến hàng trăm nghìn tài liệu.
 
-Các hệ thống tìm kiếm truyền thống dựa vào khớp từ khóa như \textbf{BM25} tuy nhanh và chính xác khi truy vấn chứa tên gene, mã protein hay hợp chất hóa học đặc thù (ví dụ \texttt{CYP2D6}, \texttt{PGAM1}, \texttt{CD4+}), nhưng lại gặp hai hạn chế chính trong văn bản khoa học:
+Các hệ thống tìm kiếm truyền thống dựa vào khớp từ khóa như BM25 tuy nhanh và chính xác khi truy vấn chứa tên gene, mã protein hay hợp chất hóa học đặc thù (ví dụ \texttt{CYP2D6}, \texttt{PGAM1}, \texttt{CD4+}), nhưng lại gặp hai hạn chế chính trong văn bản khoa học:
 \begin{enumerate}
-  \item \textbf{Khoảng cách từ vựng (\textit{Lexical Mismatch}):} Phát biểu khoa học thường diễn đạt lại hoặc dùng thuật ngữ đồng nghĩa so với abstract gốc. Thống kê thực nghiệm trên tập đánh giá \texttt{allenai/scifact} cho thấy tỷ lệ trùng lặp từ khóa trung bình giữa claim và abstract trích dẫn chỉ đạt \textbf{48.83\%} (hơn một nửa từ khóa truy vấn không xuất hiện trực tiếp trong tài liệu đích).
-  \item \textbf{Thiếu hiểu biết ngữ nghĩa và quan hệ phủ định:} Các câu mâu thuẫn (\texttt{CONTRADICT}) thường đảo nghĩa hoặc thay đổi cấu trúc diễn đạt, khiến mô hình thuần từ khóa bỏ sót hoặc xếp hạng thấp tài liệu chứa bằng chứng phản bác.
+  \item Khoảng cách từ vựng: Phát biểu khoa học thường diễn đạt lại hoặc dùng thuật ngữ đồng nghĩa so với abstract gốc. Thống kê thực nghiệm trên tập đánh giá \texttt{allenai/scifact} cho thấy tỷ lệ trùng lặp từ khóa trung bình giữa claim và abstract trích dẫn chỉ đạt $48.83\%$ (xem Bảng 4.2), tức hơn một nửa từ khóa truy vấn không xuất hiện trực tiếp trong tài liệu đích.
+  \item Thiếu hiểu biết ngữ nghĩa và quan hệ phủ định: Các câu mâu thuẫn (\texttt{CONTRADICT}) thường đảo nghĩa hoặc thay đổi cấu trúc diễn đạt, khiến mô hình thuần từ khóa bỏ sót hoặc xếp hạng thấp tài liệu chứa bằng chứng phản bác.
 \end{enumerate}
 
-Ngược lại, các mô hình \textbf{Dense Retrieval (Bi-Encoder)} nắm bắt tốt ngữ nghĩa tương đồng và hỗ trợ truy vấn đa ngôn ngữ (ví dụ câu hỏi tiếng Việt trên kho tài liệu tiếng Anh), nhưng biểu diễn toàn bộ abstract vào một vector cố định duy nhất dẫn đến mất mát chi tiết khi gặp tên thực thể hiếm hoặc từ viết tắt y sinh. Do đó, xu hướng chủ đạo trong truy xuất thông tin hiện đại là \textbf{kiến trúc đa giai đoạn (Multi-Stage Retrieval)}: kết hợp tìm kiếm lai (\textbf{Hybrid Search}: Sparse + Dense) ở giai đoạn thu hẹp ứng viên để tối ưu \textbf{Recall}, sau đó dùng \textbf{Cross-Encoder Reranker} tương tác sâu theo từng cặp $(\text{truy vấn}, \text{tài liệu})$ ở giai đoạn tinh chỉnh để tối ưu chất lượng xếp hạng đầu danh sách (\textbf{nDCG@10}, \textbf{P@1}, \textbf{MRR}).
+Ngược lại, các mô hình Dense Retrieval dạng Bi-Encoder nắm bắt tốt ngữ nghĩa tương đồng và hỗ trợ truy vấn đa ngôn ngữ (ví dụ câu hỏi tiếng Việt trên kho tài liệu tiếng Anh), nhưng biểu diễn toàn bộ abstract vào một vector cố định duy nhất dẫn đến mất mát chi tiết khi gặp tên thực thể hiếm hoặc từ viết tắt y sinh. Do đó, xu hướng chủ đạo trong truy xuất thông tin hiện đại là kiến trúc đa giai đoạn: kết hợp Hybrid Search (BM25 và Dense Retrieval) ở giai đoạn thu hẹp ứng viên để tối ưu Recall, sau đó dùng Cross-Encoder tương tác sâu theo từng cặp $(\text{truy vấn}, \text{tài liệu})$ ở giai đoạn tinh chỉnh để tối ưu chất lượng xếp hạng đầu danh sách (nDCG@10, P@1, MRR).
 
 \subsection{Phát biểu bài toán}
-Cho một tập tài liệu khoa học (corpus) gồm $N$ bài báo $\mathcal{D} = \{d_1, d_2, \dots, d_N\}$, trong đó mỗi tài liệu $d_i = (t_i, S_i)$ gồm tiêu đề $t_i$ và danh sách câu tóm tắt $S_i = [s_{i,0}, s_{i,1}, \dots, s_{i,m_i-1}]$. Cho một phát biểu khoa học đầu vào (query/claim) $q$ (có thể viết bằng tiếng Anh hoặc tiếng Việt). Hệ thống cần giải quyết hai bài toán truy xuất liên hoàn:
+Cho một corpus khoa học gồm $N$ bài báo $\mathcal{D} = \{d_1, d_2, \dots, d_N\}$, trong đó mỗi tài liệu $d_i = (t_i, S_i)$ gồm tiêu đề $t_i$ và danh sách câu tóm tắt $S_i = [s_{i,0}, s_{i,1}, \dots, s_{i,m_i-1}]$. Cho một claim đầu vào $q$ (có thể viết bằng tiếng Anh hoặc tiếng Việt). Hệ thống giải quyết chuỗi ba bài toán liên hoàn:
 \begin{enumerate}
-  \item \textbf{Bài toán 1 --- Truy xuất tài liệu (Abstract Retrieval):} Xây dựng hàm chấm điểm $f_{\mathrm{doc}}(q, d) \in \mathbb{R}$ nhằm sinh ra danh sách xếp hạng Top-$K$ tài liệu $[d_{\pi(1)}, \dots, d_{\pi(K)}]$ sao cho các tài liệu chứa bằng chứng liên quan nằm ở các vị trí cao nhất.
-  \item \textbf{Bài toán 2 --- Truy xuất mức câu bằng chứng (Sentence-Level Evidence Retrieval):} Từ tập Top-$K_{\mathrm{abs}}$ tài liệu ứng viên thu được ở Bài toán 1, xây dựng hàm chấm điểm mức câu $f_{\mathrm{sent}}(q, s_{i,j}; t_i) \in \mathbb{R}$ để xếp hạng và trích xuất đúng các câu bằng chứng (\texttt{evidence\_sentences}) hỗ trợ hoặc phản bác phát biểu $q$.
+  \item Bài toán 1 --- Truy xuất tài liệu: Xây dựng hàm chấm điểm $f_{\mathrm{doc}}(q, d) \in \mathbb{R}$ nhằm sinh ra danh sách xếp hạng Top-$K$ tài liệu $[d_{\pi(1)}, \dots, d_{\pi(K)}]$ sao cho các tài liệu chứa bằng chứng liên quan nằm ở các vị trí cao nhất.
+  \item Bài toán 2 --- Truy xuất mức câu bằng chứng: Từ tập Top-$K_{\mathrm{abs}}$ tài liệu ứng viên thu được ở Bài toán 1, xây dựng hàm chấm điểm mức câu $f_{\mathrm{sent}}(q, s_{i,j}; t_i) \in \mathbb{R}$ để xếp hạng và trích xuất đúng các câu bằng chứng (\texttt{evidence\_sentences}) hỗ trợ hoặc phản bác phát biểu $q$.
+  \item Bài toán 3 --- Phân loại lập trường kiểm chứng: Từ các câu bằng chứng trích xuất ở Bài toán 2 kết hợp điểm tin cậy từ Stage 2, dự đoán nhãn phán quyết $\hat{y} \in \{\texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI}\}$ kèm xác suất tin cậy cho cả truy vấn tiếng Anh và tiếng Việt.
 \end{enumerate}
 
 \subsection{Mục tiêu và phạm vi thực hiện}
 Đề tài tập trung vào chất lượng và khả năng tổng quát hóa của hệ thống truy vấn gồm 5 mục tiêu cụ thể:
 \begin{enumerate}
-  \item Xây dựng hoàn chỉnh một pipeline truy xuất thống nhất 3 tầng trên bộ dữ liệu \texttt{allenai/scifact}: \texttt{BM25} $\to$ \texttt{Dense Retrieval (Qwen3-Emb)} $\to$ \texttt{Hybrid Search (RRF \& Linear Fusion)} $\to$ \texttt{Cross-Encoder Reranking (Qwen3-Reranker)} $\to$ \texttt{Sentence-Level Evidence Retrieval}.
-  \item Định lượng đóng góp của từng thành phần thông qua ma trận \textbf{Ablation Study} (cùng tập truy vấn, cùng ground truth, không rò rỉ dữ liệu) kết hợp kiểm định ý nghĩa thống kê (\texttt{Paired t-test}, \texttt{Wilcoxon}).
-  \item Khai thác cấu trúc đặc thù của \texttt{allenai/scifact} để phân rã hiệu năng theo nhóm nhãn (\texttt{SUPPORT} vs \texttt{CONTRADICT} vs \texttt{NEI}) và xây dựng bảng phân loại lỗi định lượng kèm các case study cụ thể.
-  \item Đánh giá khả năng \textbf{tổng quát hóa Zero-Shot và mở rộng quy mô thực} của cùng một pipeline trên các bộ dữ liệu khoa học chuẩn nguyên bản có qrels chính thức (\texttt{SciFact-Full} $1{,}109$ claims, 5-Fold CV, \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$, \texttt{BEIR SCIDOCS} $25{,}657$ docs / $1{,}000$ queries).
-  \item Kiểm chứng \textbf{truy vấn chéo ngôn ngữ Tiếng Việt $\to$ Corpus Tiếng Anh} trên cùng pipeline thống nhất (kèm đánh giá ảnh hưởng của chất lượng dịch thuật) và triển khai notebook demo trực tiếp trên \textbf{Google Colab / Kaggle}.
+  \item Xây dựng hoàn chỉnh một pipeline thống nhất 4 tầng trên bộ dữ liệu \texttt{allenai/scifact}: \texttt{Okapi BM25} $\to$ \texttt{Qwen3-Embedding-0.6B} $\to$ Hybrid Search (RRF và Linear Fusion) $\to$ Cross-Encoder (\texttt{Qwen3-Reranker-0.6B}) $\to$ truy xuất câu bằng chứng $\to$ phân loại lập trường kiểm chứng (\texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI}).
+  \item Định lượng đóng góp của từng thành phần thông qua nghiên cứu ablation (cùng tập truy vấn, cùng ground truth, không rò rỉ dữ liệu).
+  \item Khai thác cấu trúc đặc thù của \texttt{allenai/scifact} để phân rã hiệu năng theo nhóm nhãn (\texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI}) và phân loại nguyên nhân lỗi định lượng.
+  \item Đánh giá khả năng tổng quát hóa Zero-Shot và mở rộng quy mô thực của cùng một pipeline trên các bộ dữ liệu khoa học chuẩn nguyên bản (\texttt{SciFact-Full} $1{,}109$ claims, 5-Fold CV, \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$, \texttt{BEIR SCIDOCS} $25{,}657$ docs / $1{,}000$ queries; Bảng 4.1).
+  \item Kiểm chứng truy vấn chéo ngôn ngữ Tiếng Việt $\to$ Corpus Tiếng Anh trên cùng pipeline thống nhất (kèm đánh giá ảnh hưởng của chất lượng dịch thuật) và triển khai notebook demo trực tiếp trên Google Colab hoặc Kaggle.
 \end{enumerate}
 
 \subsection{Phạm vi nghiên cứu và tổng quan kết quả đạt được}
-Đề tài tập trung vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline thống nhất (\texttt{BM25 + Qwen3-Embedding-0.6B} $\to$ \texttt{Hybrid Fusion} $\to$ \texttt{Qwen3-Reranker-0.6B} $\to$ \texttt{Sentence Retrieval}). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trên GPU đám mây miễn phí (\textbf{Google Colab T4} hoặc \textbf{Kaggle T4/P100}).
+Đề tài tập trung vào phương pháp luận, mô hình và đánh giá thực nghiệm trong lĩnh vực truy xuất thông tin xoay quanh một pipeline thống nhất (\texttt{BM25 + Qwen3-Embedding-0.6B} $\to$ Hybrid Fusion $\to$ \texttt{Qwen3-Reranker-0.6B} $\to$ truy xuất câu bằng chứng $\to$ phân loại lập trường NLI). Toàn bộ quy trình thực nghiệm, bảng số liệu và biểu đồ phân tích đều có thể tái lập và chạy demo trên Google Colab T4 hoặc Kaggle T4/P100.
 
 % ============================================================
 % CHƯƠNG 2. SƠ LƯỢC CÁCH TIẾP CẬN VÀ CƠ SỞ LÝ THUYẾT IR
 % ============================================================
-\section{Sơ lược cách tiếp cận và cơ sở lý thuyết truy xuất thông tin}
+\section{Sơ lược hướng tiếp cận và cơ sở lý thuyết truy xuất thông tin}
 
-\subsection{Sơ lược cách tiếp cận đa giai đoạn (Multi-Stage Retrieval)}
-Việc chạy trực tiếp một mô hình Cross-Encoder trên toàn bộ kho tài liệu có độ phức tạp $\mathcal{O}(|\mathcal{D}|)$ lượt suy luận Transformer cho mỗi truy vấn, gây chi phí tính toán quá lớn khi $|\mathcal{D}|$ đạt hàng nghìn đến hàng chục nghìn văn bản. Vì vậy, đề tài áp dụng cách tiếp cận hình phễu \textbf{3 tầng (Multi-Stage Funnel)} như minh họa ở Hình 1.
+\subsection{Hướng tiếp cận}
+Việc chạy trực tiếp một mô hình Cross-Encoder trên toàn bộ kho tài liệu có độ phức tạp $\mathcal{O}(|\mathcal{D}|)$ lượt suy luận Transformer cho mỗi truy vấn, gây chi phí tính toán quá lớn khi $|\mathcal{D}|$ đạt hàng nghìn đến hàng chục nghìn văn bản. Vì vậy, đề tài áp dụng kiến trúc hình phễu 4 tầng như minh họa ở Hình 1.
 
 \begin{center}
-\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
   >=Latex,
-  box/.style={rectangle, rounded corners=3pt, draw=black!75, fill=black!4, align=center, font=\small, inner sep=6pt, minimum height=1.15cm},
-  stage/.style={rectangle, rounded corners=3pt, draw=black!85, fill=black!10, align=center, font=\small\bfseries, inner sep=6pt, minimum height=1.15cm},
-  evalbox/.style={rectangle, rounded corners=2pt, draw=black!55, dashed, fill=white, align=center, font=\footnotesize, inner sep=5pt}
+  io/.style={rectangle, rounded corners=4pt, draw=black!75, fill=black!3, align=center, font=\small, inner sep=6pt, minimum width=3.2cm, minimum height=1.3cm},
+  box/.style={rectangle, rounded corners=4pt, draw=black!75, fill=black!5, align=center, font=\small, inner sep=6pt, minimum width=5.0cm, minimum height=1.2cm},
+  stage/.style={rectangle, rounded corners=4pt, draw=black!85, fill=black!10, align=center, font=\small, inner sep=6pt, minimum width=4.3cm, minimum height=1.35cm}
 ]
-\node[box, minimum width=2.4cm] (q) at (0,0) {\textbf{Claim / Query}\\(EN hoặc VI)};
+% --- Hàng 1 (Trái -> Phải) ---
+\node[io] (q) at (0, 0) {\textbf{Claim / Query}\\(EN hoặc VI)};
 
-\node[box, minimum width=3.2cm] (s1a) at (3.8,1.15) {\textbf{Stage 1a: Sparse}\\Okapi BM25 (Chỉ mục ngược)};
-\node[box, minimum width=3.2cm] (s1b) at (3.8,-1.15) {\textbf{Stage 1b: Dense}\\Qwen3-Emb-0.6B + FAISS};
+\node[box] (s1a) at (5.9, 1.05) {\textbf{Stage 1a: Sparse}\\Okapi BM25 (chỉ mục ngược)};
+\node[box] (s1b) at (5.9, -1.05) {\textbf{Stage 1b: Dense}\\Qwen3-Embedding-0.6B + FAISS};
 
-\node[stage, minimum width=2.9cm] (hyb) at (8.1,0) {Stage 1c: Hybrid\\RRF / Linear Z-Score};
+\node[stage] (hyb) at (12.1, 0) {\textbf{Stage 1c: Hybrid Fusion}\\RRF / Linear Z-Score};
 
-\node[stage, minimum width=3.3cm] (s2) at (12.4,0) {Stage 2: Cross-Encoder\\Qwen3-Reranker-0.6B\\(Abstract Reranking)};
+% --- Hàng 2 (Phải -> Trái, hình chữ C ngược) ---
+\node[stage] (s2) at (12.1, -3.5) {\textbf{Stage 2: Cross-Encoder}\\Qwen3-Reranker-0.6B\\(Xếp hạng lại Abstract)};
 
-\node[stage, minimum width=3.3cm] (s3) at (16.8,0) {Stage 3: Sentence IR\\Qwen3-Reranker-0.6B\\(Title + Sentence)};
+\node[stage] (s3) at (5.9, -3.5) {\textbf{Stage 3: Sentence IR}\\Qwen3-Reranker-0.6B\\(Title + Sentence)};
 
-\node[evalbox, minimum width=3.3cm] (e1) at (12.4,-2.1) {Đánh giá Abstract IR\\nDCG@10, P@1, R@$k$, MRR, MAP};
-\node[evalbox, minimum width=3.3cm] (e2) at (16.8,-2.1) {Đánh giá Sentence IR\\Sent nDCG@5, P@1, R@3/5, MRR};
+\node[stage, minimum width=4.1cm] (s4) at (-0.1, -3.5) {\textbf{Stage 4: Verification}\\mDeBERTa-v3 NLI\\(SUP / CON / NEI)};
 
-\draw[->, thick] (q.east) -- (s1a.west);
-\draw[->, thick] (q.east) -- (s1b.west);
-\draw[->, thick] (s1a.east) -- node[above, sloped, font=\scriptsize] {Top-100} (hyb.north west);
-\draw[->, thick] (s1b.east) -- node[below, sloped, font=\scriptsize] {Top-100} (hyb.south west);
-\draw[->, thick] (hyb.east) -- node[above, font=\scriptsize] {Top-$N$} (s2.west);
-\draw[->, thick] (s2.east) -- node[above, font=\scriptsize] {Top-$K$} (s3.west);
-\draw[->, dashed] (s2.south) -- (e1.north);
-\draw[->, dashed] (s3.south) -- (e2.north);
-\end{tikzpicture}%
-}
+% --- Mũi tên kết nối sạch, không đè chữ ---
+\draw[->, thick] (q.east) -- ++(0.75,0) |- (s1a.west);
+\draw[->, thick] (q.east) -- ++(0.75,0) |- (s1b.west);
+\draw[->, thick] (s1a.east) -- ++(0.75,0) |- ([yshift=7pt]hyb.west);
+\draw[->, thick] (s1b.east) -- ++(0.75,0) |- ([yshift=-7pt]hyb.west);
+\draw[->, thick] (hyb.south) -- (s2.north);
+\draw[->, thick] (s2.west) -- (s3.east);
+\draw[->, thick] (s3.west) -- (s4.east);
+\end{tikzpicture}
 \end{center}
-\begin{center}\small\itshape Hình 1  Kiến trúc pipeline truy xuất đa giai đoạn 3 tầng thống nhất\end{center}
+\begin{center}\small\itshape Hình 1  Sơ đồ luồng xử lý của pipeline truy xuất và kiểm chứng 4 tầng\end{center}
 
 \begin{itemize}
-  \item \textbf{Tầng 1 (Candidate Generation --- $< 20\text{ ms/truy vấn}$):} Kết hợp BM25 và Dense Retrieval để thu hẹp từ hàng nghìn đến hàng chục nghìn abstracts ($5{,}183$ trên SciFact tới $25{,}657$ trên SCIDOCS) xuống $N \in \{20, 50\}$ ứng viên giàu tiềm năng nhất, ưu tiên tối đa hóa \textbf{Recall@50}.
-  \item \textbf{Tầng 2 (Fine-grained Reranking --- $0.1\text{--}2.0\text{ s/truy vấn}$):} Cross-Encoder đọc đồng thời toàn bộ cặp $(\text{claim}, \text{title} + \text{abstract})$ với cơ chế \textit{full cross-attention} giữa mọi token truy vấn và tài liệu để sắp xếp chính xác nhất lên Top-10.
-  \item \textbf{Tầng 3 (Sentence-Level Evidence Extraction):} Tách các abstract Top-$K$ ($K \in \{1, 3, 5, 10\}$) thành từng câu chuẩn từ \texttt{allenai/scifact}, ghép ngữ cảnh tiêu đề (\texttt{"\{title\}: \{sentence\}"}) và chấm điểm lại để trích xuất chính xác các câu bằng chứng liên quan.
+  \item Tầng 1 (tạo tập ứng viên): Kết hợp BM25 và Dense Retrieval để thu hẹp từ hàng nghìn đến hàng chục nghìn abstracts ($5{,}183$ trên SciFact tới $25{,}657$ trên SCIDOCS; xem Bảng 4.1) xuống $N \in \{20, 50\}$ ứng viên giàu tiềm năng nhất, ưu tiên tối đa hóa Recall@50.
+  \item Tầng 2 (rerank): Cross-Encoder đọc đồng thời toàn bộ cặp $(\text{claim}, \text{title} + \text{abstract})$ với cơ chế cross-attention giữa mọi token truy vấn và tài liệu để sắp xếp chính xác nhất lên Top-10.
+  \item Tầng 3 (trích xuất câu bằng chứng): Tách các abstract Top-$K$ ($K \in \{1, 3, 5, 10\}$) thành từng câu chuẩn từ \texttt{allenai/scifact}, ghép ngữ cảnh tiêu đề (\texttt{"\{title\}: \{sentence\}"}) và chấm điểm lại để trích xuất chính xác các câu bằng chứng liên quan.
+  \item Tầng 4 (phân loại lập trường kiểm chứng): Đưa các câu bằng chứng trích xuất ở Tầng 3 (làm tiền đề) cùng câu claim (làm giả thuyết) qua mô hình NLI đa ngôn ngữ, kết hợp cổng lọc độ liên quan từ Tầng 2 để trả về nhãn phán quyết \texttt{SUPPORT}, \texttt{CONTRADICT} hoặc \texttt{NEI} kèm xác suất tin cậy.
 \end{itemize}
 
 \subsection{Sparse Retrieval: Okapi BM25 và chỉ mục ngược}
@@ -224,28 +221,28 @@ BM25 [3] chấm điểm mức độ liên quan giữa truy vấn $q$ và tài li
 trong đó $k_1$ điều chỉnh độ bão hòa tần suất từ (mặc định $k_1 = 1.5$), $b \in [0, 1]$ điều chỉnh mức phạt độ dài tài liệu (mặc định $b = 0.75$), và các từ có $\mathrm{IDF}(t) < 0$ được gán sàn $\epsilon \cdot \overline{\mathrm{IDF}}$ ($\epsilon = 0.25$).
 
 \taskpart{Biểu diễn chỉ mục ngược}
-Thay vì quét tuyến tính toàn bộ danh sách tài liệu cho mỗi truy vấn, trọng số BM25 của mỗi cặp $(\text{tài liệu}, \text{thuật ngữ})$ được tiền tính và lưu dưới dạng \textbf{chỉ mục ngược ma trận thưa} $W \in \mathbb{R}^{N \times |V|}$ (truy cập trực tiếp theo danh sách đăng tải \textit{posting list} của từng từ khóa $t \in q$). Nhờ chỉ cộng đúng các tài liệu chứa từ khóa truy vấn, độ phức tạp truy vấn giảm từ $\mathcal{O}(N \cdot |q|)$ xuống $\mathcal{O}(\sum_{t \in q} n(t))$.
+Thay vì quét tuyến tính toàn bộ danh sách tài liệu cho mỗi truy vấn, trọng số BM25 của mỗi cặp $(\text{tài liệu}, \text{thuật ngữ})$ được tiền tính và lưu dưới dạng chỉ mục ngược ma trận thưa $W \in \mathbb{R}^{N \times |V|}$ (truy cập trực tiếp theo posting list của từng từ khóa $t \in q$). Nhờ chỉ cộng đúng các tài liệu chứa từ khóa truy vấn, độ phức tạp truy vấn giảm từ $\mathcal{O}(N \cdot |q|)$ xuống $\mathcal{O}(\sum_{t \in q} n(t))$.
 
 \subsection{Dense Retrieval và chỉ mục vector FAISS}
 \taskpart{Kiến trúc Bi-Encoder và cơ chế Last-Token Pooling}
-Mô hình Bi-Encoder ánh xạ độc lập truy vấn $q$ và tài liệu $d$ sang không gian vector chuẩn hóa đơn vị $\mathbb{R}^m$ thông qua hai lượt mã hóa riêng biệt: $\mathbf{v}_q = E_Q(q)/\|E_Q(q)\|_2$ và $\mathbf{v}_d = E_D(d)/\|E_D(d)\|_2$. Độ tương đồng ngữ nghĩa được tính bằng tích vô hướng (tương đương độ tương đồng Cosine):
+Mô hình Bi-Encoder ánh xạ độc lập truy vấn $q$ và tài liệu $d$ sang không gian vector chuẩn hóa đơn vị $\mathbb{R}^m$ thông qua hai lượt mã hóa riêng biệt: $\mathbf{v}_q = E_Q(q)/\|E_Q(q)\|_2$ và $\mathbf{v}_d = E_D(d)/\|E_D(d)\|_2$. Độ tương đồng ngữ nghĩa được tính bằng tích vô hướng (độ tương đồng Cosine):
 \[
 s_{\mathrm{dense}}(q, d) = \mathbf{v}_q^\top \mathbf{v}_d \in [-1, 1].
 \]
-Với mô hình nền Decoder-only nhân quả (\texttt{Qwen3-Embedding-0.6B}), vector đại diện được trích xuất bằng \textbf{Last-Token Pooling (kèm Left-Padding)}: lấy trạng thái ẩn lớp cuối tại token cuối cùng của chuỗi vì đây là vị trí duy nhất đã tích hợp ngữ cảnh của toàn bộ phát biểu hoặc abstract qua cơ chế \textit{causal self-attention}.
+Với mô hình nền Decoder-only nhân quả (\texttt{Qwen3-Embedding-0.6B}), vector đại diện được trích xuất bằng Last-Token Pooling kèm Left-Padding: lấy trạng thái ẩn lớp cuối tại token cuối cùng của chuỗi vì đây là vị trí duy nhất đã tích hợp ngữ cảnh của toàn bộ phát biểu hoặc abstract qua cơ chế causal self-attention.
 
-\taskpart{Tìm kiếm vector chính xác bằng FAISS (\texttt{IndexFlatIP})}
-Toàn bộ vector tài liệu chuẩn hóa L2 được lập chỉ mục bằng \textbf{FAISS \texttt{IndexFlatIP}} [9] (tìm kiếm tích vô hướng chính xác trên CPU/GPU). Ở quy mô các bộ dữ liệu chuẩn của đề tài ($3{,}633\text{--}25{,}657$ tài liệu), \texttt{IndexFlatIP} vừa đảm bảo tìm kiếm vector chính xác ($\text{Recall} = 1.0$, không có sai số xấp xỉ), vừa đạt độ trễ chỉ vài mili-giây mỗi truy vấn ($4.0\text{ ms/q}$ trên SciFact).
+\taskpart{Tìm kiếm vector chính xác bằng FAISS \texttt{IndexFlatIP}}
+Toàn bộ vector tài liệu chuẩn hóa L2 được lập chỉ mục bằng FAISS \texttt{IndexFlatIP} [9] (tìm kiếm tích vô hướng chính xác trên CPU/GPU). Ở quy mô các bộ dữ liệu chuẩn của đề tài ($3{,}633\text{--}25{,}657$ tài liệu; Bảng 4.1), \texttt{IndexFlatIP} vừa đảm bảo tìm kiếm vector chính xác ($\mathrm{Recall} = 1.0$, không có sai số xấp xỉ), vừa đạt độ trễ chỉ vài mili-giây mỗi truy vấn ($4.0\text{ ms/q}$ trên SciFact; Bảng 5.1).
 
-\subsection{Tìm kiếm lai (Hybrid Search Fusion)}
-Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense bằng 2 họ phương pháp:
+\subsection{Hybrid Search}
+Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense Retrieval bằng 2 họ phương pháp:
 \begin{enumerate}
-  \item \textbf{Reciprocal Rank Fusion (RRF \& Weighted RRF)} [4]: Chỉ sử dụng thứ hạng $\mathrm{rank}(d)$, độc lập với sự khác biệt về thang đo điểm số giữa BM25 ($[0, +\infty)$) và Cosine ($[-1, 1]$):
+  \item Reciprocal Rank Fusion (RRF) [4]: Chỉ sử dụng thứ hạng $\mathrm{rank}(d)$, độc lập với sự khác biệt về thang đo điểm số giữa BM25 ($[0, +\infty)$) và Cosine ($[-1, 1]$):
   \[
   s_{\mathrm{RRF}}(q, d) = \frac{w_{\mathrm{bm25}}}{k + \mathrm{rank}_{\mathrm{bm25}}(d)} + \frac{w_{\mathrm{dense}}}{k + \mathrm{rank}_{\mathrm{dense}}(d)},
   \]
   trong đó $k$ là hằng số làm mượt (mặc định $k = 60$, khảo sát ablation với $k \in \{10, 30, 60, 100\}$).
-  \item \textbf{Chuẩn hóa điểm và tổ hợp tuyến tính (Score Normalization + Linear Fusion):} Giữ lại thông tin khoảng cách điểm số (điều mà RRF bỏ qua) bằng cách chuẩn hóa điểm của từng nguồn theo \textbf{Min-Max} ($\tilde{s}_i = (s_i - s_{\min})/(s_{\max} - s_{\min})$) hoặc \textbf{Z-Score} ($\tilde{s}_i = (s_i - \mu)/\sigma$), sau đó gộp tuyến tính:
+  \item Chuẩn hóa điểm và tổ hợp tuyến tính: Giữ lại thông tin khoảng cách điểm số (điều mà RRF bỏ qua) bằng cách chuẩn hóa điểm của từng nguồn theo Min-Max ($\tilde{s}_i = (s_i - s_{\min})/(s_{\max} - s_{\min})$) hoặc Z-Score ($\tilde{s}_i = (s_i - \mu)/\sigma$), sau đó gộp tuyến tính:
   \[
   s_{\mathrm{linear}}(q, d) = \alpha \cdot \tilde{s}_{\mathrm{dense}}(q, d) + (1 - \alpha) \cdot \tilde{s}_{\mathrm{bm25}}(q, d).
   \]
@@ -253,31 +250,45 @@ Kết hợp danh sách ứng viên Top-$M$ ($M = 100$) từ BM25 và Dense bằn
 \end{enumerate}
 
 \subsection{Re-ranking bằng Cross-Encoder}
-Khác với Bi-Encoder mã hóa độc lập, \textbf{Cross-Encoder} nối trực tiếp truy vấn và tài liệu thành một chuỗi duy nhất $[q; d]$ để mọi token truy vấn thực hiện \textit{full cross-attention} trực tiếp lên mọi token của abstract. Pipeline sử dụng cơ chế \textbf{Pointwise Causal LM Reranker có chỉ dẫn} (\texttt{Qwen/Qwen3-Reranker-0.6B}): định dạng cặp $(\mathrm{Instruct}, \mathrm{Query}, \mathrm{Document})$ và tính xác suất liên quan chuẩn hóa giữa hai token mục tiêu \texttt{"yes"} và \texttt{"no"} tại vị trí sinh tiếp theo:
+Khác với Bi-Encoder mã hóa độc lập, Cross-Encoder nối trực tiếp truy vấn và tài liệu thành một chuỗi duy nhất $[q; d]$ để mọi token truy vấn thực hiện cross-attention trực tiếp lên mọi token của abstract. Pipeline sử dụng mô hình Pointwise Causal LM Reranker có chỉ dẫn (\texttt{Qwen/Qwen3-Reranker-0.6B}): định dạng cặp $(\mathrm{Instruct}, \mathrm{Query}, \mathrm{Document})$ và tính xác suất liên quan chuẩn hóa giữa hai token mục tiêu \texttt{"yes"} và \texttt{"no"} tại vị trí sinh tiếp theo:
 \[
 s_{\mathrm{rerank}}(q, d) = \frac{\exp(z_{\mathrm{yes}})}{\exp(z_{\mathrm{yes}}) + \exp(z_{\mathrm{no}})} \in (0, 1).
 \]
-Ở \textbf{Tầng Truy xuất Mức Câu Bằng chứng}, cùng cơ chế chấm điểm này được áp dụng cho từng câu $s_{i,j}$ thuộc Top-$K$ tài liệu đã xếp hạng, kèm tiền tố tiêu đề $d'_{i,j} = \text{``}t_i\text{: }s_{i,j}\text{''}$ nhằm duy trì đầy đủ ngữ cảnh thực thể cho các câu chứa đại từ chỉ định.
+Ở tầng truy xuất mức câu bằng chứng, cùng cơ chế chấm điểm này được áp dụng cho từng câu $s_{i,j}$ thuộc Top-$K$ tài liệu đã xếp hạng, kèm tiền tố tiêu đề $d'_{i,j} = \text{``}t_i\text{: }s_{i,j}\text{''}$ nhằm duy trì đầy đủ ngữ cảnh thực thể cho các câu chứa đại từ chỉ định.
 
-\subsection{Truy vấn chéo ngôn ngữ (VI \texorpdfstring{$\to$}{->} EN)}
-Nhờ cả \texttt{Qwen3-Embedding-0.6B} và \texttt{Qwen3-Reranker-0.6B} đều là mô hình đa ngôn ngữ hỗ trợ trên 100 ngôn ngữ (bao gồm tiếng Việt và tiếng Anh), cùng một pipeline có thể tiếp nhận trực tiếp câu hỏi tiếng Việt để truy xuất và xếp hạng abstract/câu bằng chứng tiếng Anh (\textbf{Direct Cross-Lingual Retrieval}) mà không cần thêm tầng dịch máy trung gian. Trong phần thực nghiệm (Mục 5.6), hiệu năng của phương pháp trực tiếp này được đối chiếu với kịch bản tham chiếu \textit{Translate-Test} ($\text{VI} \to \text{dịch ngược EN} \to \text{EN}$) để định lượng khoảng cách thực tế.
+\subsection{Phân loại lập trường kiểm chứng bằng NLI đa ngôn ngữ}
+Sau khi Tầng 3 trích xuất được tập câu bằng chứng hàng đầu $E(q, d_1)$ từ bài báo đứng đầu $d_1$, bài toán xác định lập trường được mô hình hóa như bài toán suy luận ngôn ngữ tự nhiên (NLI) trên cặp $(\text{Premise} = t_1 + E(q, d_1),\ \text{Hypothesis} = q)$. Mô hình phân loại Cross-Encoder 3 lớp sinh ra phân bố xác suất:
+\[
+\mathbf{p}(q, d_1) = \mathrm{softmax}\big(f_{\mathrm{NLI}}(t_1 + E(q, d_1), q)\big) = \big(p_{\mathrm{SUP}},\ p_{\mathrm{CON}},\ p_{\mathrm{NEI}}\big).
+\]
+Do trong thực tế truy vấn \texttt{NEI} thường không có bài báo nào thực sự chứng minh hay phản bác trong kho, pipeline kết hợp thêm cổng lọc độ liên quan từ xác suất Tầng 2 $s_{\mathrm{rerank}}(q, d_1)$ với ngưỡng $\tau^*$ tinh chỉnh riêng trên tập \texttt{train}:
+\[
+\hat{y}(q) =
+\begin{cases}
+\texttt{NEI}, & \text{nếu } s_{\mathrm{rerank}}(q, d_1) < \tau^*, \\
+\arg\max_{y \in \{\texttt{SUP}, \texttt{CON}, \texttt{NEI}\}} p_y, & \text{ngược lại.}
+\end{cases}
+\]
+
+\subsection{Truy vấn VI \texorpdfstring{$\to$}{->} EN}
+Nhờ cả \texttt{Qwen3-Embedding-0.6B}, \texttt{Qwen3-Reranker-0.6B} và mô hình NLI \texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli-2mil7} đều hỗ trợ trên 100 ngôn ngữ (bao gồm tiếng Việt và tiếng Anh), cùng một pipeline có thể tiếp nhận trực tiếp câu hỏi tiếng Việt để truy xuất abstract, trích xuất câu bằng chứng tiếng Anh và dự đoán trực tiếp nhãn lập trường mà không cần thêm tầng dịch máy trung gian. Trong phần thực nghiệm (Mục 5.6), hiệu năng của phương pháp trực tiếp này được đối chiếu với kịch bản tham chiếu Translate-Test ($\text{VI} \to \text{dịch ngược EN} \to \text{EN}$) để định lượng khoảng cách thực tế.
 
 \subsection{Các độ đo đánh giá IR và kiểm định thống kê}
 Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR [5]:
 \begin{itemize}
-  \item \textbf{$\mathrm{nDCG}@k$} (độ đo chính, hỗ trợ cả nhãn nhị phân $r_i \in \{0, 1\}$ trên SciFact/SCIDOCS và nhãn đa mức $r_i \in \{0, 1, 2\}$ trên NFCorpus):
+  \item $\mathrm{nDCG}@k$ (độ đo chính, hỗ trợ cả nhãn nhị phân $r_i \in \{0, 1\}$ trên SciFact/SCIDOCS và nhãn đa mức $r_i \in \{0, 1, 2\}$ trên NFCorpus):
   \[
   \mathrm{DCG}@k = \sum_{i=1}^{k} \frac{2^{r_i} - 1}{\log_2(i + 1)}, \qquad \mathrm{nDCG}@k = \frac{\mathrm{DCG}@k}{\mathrm{IDCG}@k}.
   \]
-  \item \textbf{$\mathrm{Precision}@k$ và $\mathrm{Recall}@k$:}
+  \item $\mathrm{Precision}@k$ và $\mathrm{Recall}@k$:
   \[
   P@k = \frac{|\mathrm{Rel}(q) \cap \mathrm{Top}_k(q)|}{k}, \qquad R@k = \frac{|\mathrm{Rel}(q) \cap \mathrm{Top}_k(q)|}{|\mathrm{Rel}(q)|}.
   \]
-  \item \textbf{$\mathrm{MRR}@k$ và $\mathrm{MAP}$:}
+  \item $\mathrm{MRR}@k$ và $\mathrm{MAP}$:
   \[
   \mathrm{MRR}@k = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\mathrm{rank}_1(q)}, \qquad \mathrm{AP}(q) = \frac{1}{|\mathrm{Rel}(q)|} \sum_{i=1}^{K} P@i \cdot \mathbb{I}[d_i \in \mathrm{Rel}(q)].
   \]
-  \item \textbf{Kiểm định ý nghĩa thống kê:} So sánh từng cặp hệ thống trên phân bố \texttt{nDCG@10} theo từng truy vấn bằng \textbf{Paired two-sided t-test} và \textbf{Wilcoxon Signed-Rank Test} (phi tham số, không giả định phân phối chuẩn), kèm thống kê số lượng truy vấn \textit{Thắng / Thua / Hòa (W/L/T)}.
+  \item $\mathrm{Accuracy}$ và $\mathrm{Macro\text{-}F1}$ (cho Tầng 4 phân loại lập trường 3 lớp \texttt{SUPPORT}, \texttt{CONTRADICT}, \texttt{NEI}): $\mathrm{Macro\text{-}F1} = \frac{1}{|\mathcal{C}|} \sum_{c \in \mathcal{C}} F_1(c)$ nhằm đánh giá cân bằng trên cả lớp thiểu số \texttt{CONTRADICT}.
 \end{itemize}
 
 % ============================================================
@@ -285,73 +296,76 @@ Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR [5]:
 % ============================================================
 \section{Các mô hình lựa chọn}
 
-\subsection{Tiêu chí lựa chọn và 3 thành phần của pipeline}
-Đề tài xây dựng \textbf{một pipeline truy xuất thống nhất gồm đúng 3 thành phần}, được lựa chọn theo 4 tiêu chí của bài toán truy xuất tài liệu khoa học:
+\subsection{Tiêu chí lựa chọn và 4 thành phần của pipeline}
+Đề tài xây dựng một pipeline truy xuất theo các tiêu chí của bài toán truy xuất tài liệu khoa học:
 \begin{enumerate}
-  \item \textbf{Bổ trợ toàn diện giữa khớp từ khóa chính xác và hiểu ngữ nghĩa sâu:} Kết hợp mô hình xác suất từ khóa cổ điển với Bi-Encoder và Cross-Encoder.
-  \item \textbf{Năng lực tổng quát hóa Zero-Shot mạnh:} Hiểu tốt diễn đạt khoa học và cấu trúc phủ định (\texttt{CONTRADICT}) mà không cần huấn luyện lại cho từng bộ dữ liệu.
-  \item \textbf{Hỗ trợ cả Tiếng Anh lẫn Tiếng Việt:} Truy vấn trực tiếp Tiếng Việt trên kho tài liệu Tiếng Anh mà không cần tầng dịch máy tách rời.
-  \item \textbf{Gọn nhẹ và dễ tái lập trên GPU đám mây miễn phí:} Mỗi mô hình neural có quy mô khoảng $0.6\text{B}$ tham số, triển khai thuận tiện trên \textbf{Google Colab T4} và \textbf{Kaggle T4/P100}.
+  \item Bổ trợ khớp từ khóa chính xác và hiểu ngữ nghĩa sâu, kết hợp mô hình xác suất từ khóa cổ điển với Bi-Encoder và Cross-Encoder.
+  \item Năng lực tổng quát hóa mạnh, hiểu tốt diễn đạt khoa học và cấu trúc phủ định (\texttt{CONTRADICT}) mà không cần huấn luyện lại cho từng bộ dữ liệu.
+  \item Hỗ trợ cả Tiếng Anh lẫn Tiếng Việt, cho phép truy vấn trực tiếp Tiếng Việt trên kho tài liệu Tiếng Anh mà không cần tầng dịch máy tách rời.
 \end{enumerate}
 
-\begin{center}\small\textbf{Bảng 3.1.} Tóm tắt 3 thành phần chạy tuần tự trong pipeline thống nhất\end{center}
+\begin{center}\small\textbf{Bảng 3.1.} Tóm tắt 4 thành phần chạy tuần tự trong pipeline thống nhất\end{center}
 \vspace{-0.2cm}
 \noindent{\footnotesize
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.05cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{2.55cm}|C{2.35cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Tầng} & \textbf{Mô hình / Thuật toán} & \textbf{Kiến trúc \& Quy mô} & \textbf{Biểu diễn / Ngữ cảnh} & \textbf{Vai trò trong Pipeline} \\ \hline
-\textbf{Stage 1a} (Sparse) & \texttt{Okapi BM25} (chuẩn hóa y sinh) & Xác suất TF-IDF, chỉ mục ngược & Từ vựng mở & Khớp chính xác tên gene, mã protein, hoạt chất, từ viết tắt hiếm ($0.12\text{ ms/q}$) \\ \hline
+\textbf{Stage 1a} (Sparse) & \texttt{Okapi BM25} (chuẩn hóa y sinh) & Xác suất TF-IDF, chỉ mục ngược & Từ vựng mở & Khớp chính xác tên gene, mã protein, hoạt chất, từ viết tắt hiếm ($0.12\text{ ms/q}$, Bảng 5.1) \\ \hline
 \textbf{Stage 1b} (Dense) & \texttt{Qwen/}\allowbreak\texttt{Qwen3-Embedding-0.6B} & Qwen3 Decoder-only ($\sim 0.6\text{B}$) & Vector $1{,}024\text{d}$ / $512\text{ tok}$ & Biểu diễn ngữ nghĩa theo chỉ dẫn, xử lý paraphrase và đa ngôn ngữ ($100+$ ngôn ngữ) \\ \hline
 \textbf{Stage 2 \& 3} (Reranker) & \texttt{Qwen/}\allowbreak\texttt{Qwen3-Reranker-0.6B} & Qwen3 Causal LM ($\sim 0.6\text{B}$) & Yes/No / $640\text{ tok}$ & Tương tác chéo toàn chuỗi xếp hạng lại Top-$N$ abstract (Stage 2) và câu bằng chứng (Stage 3) \\ \hline
+\textbf{Stage 4} (Verifier) & \texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli} & DeBERTa-v3 Encoder ($\sim 278\text{M}$) & 3 lớp NLI / $512\text{ tok}$ & Phân loại lập trường \texttt{SUPPORT}/\texttt{CONTRADICT}/\texttt{NEI} cho cả EN và VI ($4.89\text{ ms/q}$, Bảng 5.7) \\ \hline
 \end{tabularx}
 }\par\smallskip
 
 \subsection{Tầng 1a --- Okapi BM25 với chuẩn hóa thuật ngữ}
 Trong kho tài liệu khoa học, nhiều phát biểu chứa các thực thể đặc thù có giá trị $\mathrm{IDF}$ rất cao như tên thuốc (\texttt{ivermectin}, \texttt{albendazole}), tên bệnh hiếm (\texttt{onchocerciasis}) hoặc ký hiệu gene (\texttt{PPM1D}, \texttt{p53}). \texttt{Okapi BM25} xử lý hiệu quả những trường hợp này ngay cả khi tiêu đề bài báo mang tính khái quát cao. Để tối ưu cho văn bản khoa học mà vẫn giữ tính tổng quát, tầng BM25 áp dụng:
 \begin{itemize}
-  \item Gộp cả \textbf{tiêu đề và tóm tắt (\texttt{title + abstract})} và tinh chỉnh lưới siêu tham số trên $809$ claims \texttt{train} ($k_1 \in \{0.9, 1.2, 1.5, 1.8\}$, $b \in \{0.4, 0.6, 0.75\}$, $\mathrm{title\_boost} \in \{1, 2\}$), thu được cấu hình tối ưu \textbf{$k_1 = 0.9$, $b = 0.4$, $\mathrm{title\_boost} = 2$} (so với mặc định $1.5$, $0.75$, $1$):
+  \item Gộp cả tiêu đề và tóm tắt (\texttt{title + abstract}) rồi tinh chỉnh lưới siêu tham số trên $809$ claims \texttt{train} (Bảng 4.2) với $k_1 \in \{0.9, 1.2, 1.5, 1.8\}$, $b \in \{0.4, 0.6, 0.75\}$, $\mathrm{title\_boost} \in \{1, 2\}$, thu được cấu hình $k_1 = 0.9$, $b = 0.4$, $\mathrm{title\_boost} = 2$ (so với mặc định $1.5$, $0.75$, $1$):
   \begin{itemize}
-    \item \textit{Giảm $k_1$ ($1.5 \to 0.9$):} Tăng tốc độ bão hòa tần suất từ (TF), tránh tình trạng bài báo lặp nhiều lần một thuật ngữ chung (như \texttt{cancer}, \texttt{cells}) lấn át bài báo khớp đúng nhiều thực thể y sinh hiếm nhưng chỉ xuất hiện 1--2 lần trong abstract ngắn ($\sim 200$ từ).
-    \item \textit{Giảm $b$ ($0.75 \to 0.4$):} Giảm mức phạt độ dài tài liệu vì độ dài abstract khoa học tương đối tập trung (trung vị $192$ từ) và các abstract dài hơn thường chứa nhiều kết quả chi tiết hơn chứ không phải văn bản nhiễu.
-    \item \textit{Tăng $\mathrm{title\_boost}$ ($1 \to 2$):} Tiêu đề bài báo khoa học ($\sim 12.8$ từ) cô đọng trực tiếp đối tượng và kết luận chính nên cần trọng số cao hơn phần thân abstract.
+    \item \textit{Giảm $k_1$ ($1.5 \to 0.9$):} Tăng tốc độ bão hòa tần suất từ (TF), tránh tình trạng bài báo lặp nhiều lần một thuật ngữ chung (như \texttt{cancer}, \texttt{cells}) lấn át bài báo khớp đúng nhiều thực thể y sinh hiếm nhưng chỉ xuất hiện 1--2 lần trong abstract ngắn ($\sim 200$ từ; Bảng 4.2).
+    \item \textit{Giảm $b$ ($0.75 \to 0.4$):} Giảm mức phạt độ dài tài liệu vì độ dài abstract khoa học tương đối tập trung (trung vị $192$ từ; Bảng 4.2) và các abstract dài hơn thường chứa nhiều kết quả chi tiết hơn chứ không phải văn bản nhiễu.
+    \item \textit{Tăng $\mathrm{title\_boost}$ ($1 \to 2$):} Tiêu đề bài báo khoa học ($\sim 12.8$ từ; Bảng 4.2) cô đọng trực tiếp đối tượng và kết luận chính nên cần trọng số cao hơn phần thân abstract.
   \end{itemize}
-  \item \textbf{Tách token bảo toàn gạch nối} (\texttt{il-6} $\to$ \texttt{il-6}, \texttt{il}, \texttt{6}) và \textbf{chuẩn hóa ký tự Hy Lạp} ($\alpha \to \texttt{alpha}$, $\beta \to \texttt{beta}$, $\gamma \to \texttt{gamma}$) giúp khớp đồng nhất các cách ký hiệu khoa học khác nhau (ví dụ \texttt{IFN-$\gamma$} và \texttt{IFN-gamma}).
+  \item Tách token bảo toàn gạch nối (\texttt{il-6} $\to$ \texttt{il-6}, \texttt{il}, \texttt{6}) và chuẩn hóa ký tự Hy Lạp ($\alpha \to \texttt{alpha}$, $\beta \to \texttt{beta}$, $\gamma \to \texttt{gamma}$) giúp khớp đồng nhất các cách ký hiệu khoa học khác nhau (ví dụ \texttt{IFN-$\gamma$} và \texttt{IFN-gamma}).
 \end{itemize}
 
-\subsection{Tầng 1b --- \texttt{Qwen/Qwen3-Embedding-0.6B} (Instruction-Aware Dense Bi-Encoder)}
+\subsection{Tầng 1b --- \texttt{Qwen/Qwen3-Embedding-0.6B}}
 \texttt{Qwen/Qwen3-Embedding-0.6B} [8] là Bi-Encoder thế hệ mới xây dựng trên mô hình nền tảng Qwen3 ($\sim 0.6\text{B}$ tham số, chiều vector $1{,}024$), dẫn đầu các bảng xếp hạng MTEB và BEIR ở phân khúc mô hình gọn nhẹ. Lý do chọn mô hình này cho Stage 1b:
 \begin{itemize}
-  \item \textbf{Định hướng theo chỉ dẫn tác vụ (\textit{Task-Aware Instruction}):} Khác với các Bi-Encoder truyền thống mã hóa mọi truy vấn như nhau, \texttt{Qwen3-Embedding} cho phép gắn chỉ dẫn trực tiếp vào truy vấn:
+  \item Định hướng theo chỉ dẫn tác vụ: Khác với các Bi-Encoder truyền thống mã hóa mọi truy vấn như nhau, \texttt{Qwen3-Embedding} cho phép gắn chỉ dẫn trực tiếp vào truy vấn:
   \begin{quote}\small\ttfamily
   Instruct: Given a scientific claim, retrieve relevant scientific paper abstracts that support or refute the claim\\
   Query: \{claim\}
   \end{quote}
   (trong khi tài liệu được mã hóa không kèm chỉ dẫn). Cơ chế này kéo các bài báo chứa bằng chứng đồng thuận (\texttt{SUPPORT}) hoặc phản bác (\texttt{CONTRADICT}) lại gần truy vấn hơn so với các bài báo chỉ cùng chủ đề chung.
-  \item \textbf{Đa ngôn ngữ tự nhiên:} Hỗ trợ hơn 100 ngôn ngữ (bao gồm tiếng Anh và tiếng Việt), cho phép truy vấn trực tiếp câu tiếng Việt vào cùng không gian vector với abstract tiếng Anh.
-  \item \textbf{Chi phí hợp lý:} Chỉ tốn $\sim 4.0\text{ ms/truy vấn}$ khi tìm kiếm trên FAISS, dễ dàng ghép song song với BM25 ở Stage 1 thông qua Hybrid Fusion (\texttt{RRF} hoặc \texttt{Linear Z-Score}).
+  \item Đa ngôn ngữ tự nhiên: Hỗ trợ hơn 100 ngôn ngữ (bao gồm tiếng Anh và tiếng Việt), cho phép truy vấn trực tiếp câu tiếng Việt vào cùng không gian vector với abstract tiếng Anh.
+  \item Chi phí hợp lý: Chỉ tốn $\sim 4.0\text{ ms/truy vấn}$ khi tìm kiếm trên FAISS (xem Bảng 5.1), dễ dàng ghép song song với BM25 ở Stage 1 thông qua Hybrid Fusion (\texttt{RRF} hoặc \texttt{Linear Z-Score}).
 \end{itemize}
 
-\subsection{Tầng 2 \& Tầng 3 --- \texttt{Qwen/Qwen3-Reranker-0.6B} (Cross-Encoder đa tầng)}
+\subsection{Tầng 2 và Tầng 3 --- \texttt{Qwen/Qwen3-Reranker-0.6B}}
 Do Bi-Encoder nén toàn bộ abstract $\sim 200$ từ vào một vector duy nhất, thông tin tương tác chi tiết giữa các mệnh đề nhân quả hay phủ định (ví dụ \textit{``does not affect''}, \textit{``reduces risk vs increases risk''}) có thể bị mờ nhạt. \texttt{Qwen/Qwen3-Reranker-0.6B} giảm thiểu đáng kể hạn chế này ở hai tầng liên tiếp:
 \begin{itemize}
-  \item \textbf{Tầng 2 (Abstract Reranking):} Nhận Top-$N$ ứng viên ($N \in \{20, 50\}$) từ Hybrid Fusion, đọc đồng thời toàn bộ cặp $(\mathrm{Instruct}, \mathrm{Claim}, \mathrm{Title}+\mathrm{Abstract})$ với \textit{full cross-attention} và chấm điểm bằng xác suất chuẩn hóa $P(\text{``yes''} \mid q, d) \in (0, 1)$.
-  \item \textbf{Tầng 3 (Sentence-Level Evidence Retrieval):} Tái sử dụng chính \texttt{Qwen3-Reranker-0.6B} để chấm điểm từng câu ứng viên trong Top-$K$ abstract đã chọn theo định dạng \texttt{"\{title\}: \{sentence\}"}, nhờ đó trích xuất trực tiếp các câu bằng chứng mà không cần nạp thêm mô hình khác.
+  \item Tầng 2 (xếp hạng lại abstract): Nhận Top-$N$ ứng viên ($N \in \{20, 50\}$) từ Hybrid Fusion, đọc đồng thời toàn bộ cặp $(\mathrm{Instruct}, \mathrm{Claim}, \mathrm{Title}+\mathrm{Abstract})$ bằng cross-attention và chấm điểm bằng xác suất chuẩn hóa $P(\text{``yes''} \mid q, d) \in (0, 1)$.
+  \item Tầng 3 (truy xuất câu bằng chứng): Tái sử dụng chính \texttt{Qwen3-Reranker-0.6B} để chấm điểm từng câu ứng viên trong Top-$K$ abstract đã chọn theo định dạng \texttt{"\{title\}: \{sentence\}"}, nhờ đó trích xuất trực tiếp các câu bằng chứng mà không cần nạp thêm mô hình khác.
+\end{itemize}
+
+\subsection{Tầng 4 --- \texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli-2mil7}}
+Do \texttt{Qwen3-Reranker-0.6B} chỉ được tối ưu cho tín hiệu liên quan nhị phân (\texttt{yes}/\texttt{no}), tầng phân loại lập trường sử dụng bộ phân loại NLI đa ngôn ngữ \texttt{MoritzLaurer/}\allowbreak\texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli-2mil7} [13] ($\sim 278\text{M}$ tham số, huấn luyện trên $2.7$ triệu cặp NLI đa nguồn thuộc 100 ngôn ngữ gồm tiếng Anh và tiếng Việt). Lý do lựa chọn mô hình này:
+\begin{itemize}
+  \item Phân biệt trực tiếp quan hệ kéo theo (\texttt{entailment} $\to$ \texttt{SUPPORT}), mâu thuẫn (\texttt{contradiction} $\to$ \texttt{CONTRADICT}) và trung tính (\texttt{neutral} $\to$ \texttt{NEI}) theo chế độ Zero-Shot mà không cần huấn luyện lại trên nhãn \texttt{allenai/scifact}.
+  \item Hỗ trợ liền mạch truy vấn chéo ngôn ngữ: có thể nhận trực tiếp câu bằng chứng tiếng Anh làm tiền đề và câu claim tiếng Việt làm giả thuyết.
+  \item Rất gọn nhẹ về chi phí tính toán: chỉ bổ sung $4.89\text{ ms/truy vấn}$ khi chạy trên Top-3 câu bằng chứng Stage 3 (xem Bảng 5.7), phù hợp triển khai cùng lúc với cặp Qwen3 trên GPU T4 của Google Colab hoặc Kaggle.
 \end{itemize}
 
 % ============================================================
 % CHƯƠNG 4. BỘ DỮ LIỆU THỬ NGHIỆM VÀ TIỀN XỬ LÝ
 % ============================================================
-\section{Bộ dữ liệu thử nghiệm và tiền xử lý}
+\section{Bộ dữ liệu thử nghiệm}
 
-Một nguyên tắc nhất quán của đề tài là \textbf{chỉ sử dụng các bộ dữ liệu nghiên cứu chính thức, nguyên bản với tập nhãn (\texttt{qrels}) do chuyên gia hoặc dữ liệu trích dẫn xác lập} --- không trộn ghép nhân tạo tài liệu nhiễu ngoài miền (vốn dễ gây lệch cấu trúc dữ liệu gốc và phát sinh lỗi \textit{unjudged relevant documents} làm sai lệch độ đo IR).
+\subsection{Tổng quan 3 bộ dữ liệu và tập đánh giá tiếng Việt}
+Nhằm kiểm chứng cả khả năng tổng quát hóa lẫn độ bền ở quy mô tài liệu lớn hơn bằng ground truth chuẩn nghiên cứu, đề tài đánh giá cùng một pipeline trên 3 bộ dữ liệu chuẩn (\texttt{allenai/scifact}, \texttt{BEIR NFCorpus}, \texttt{BEIR SCIDOCS}) cùng bộ truy vấn chéo ngôn ngữ \texttt{SciFact-VI}. Bảng 4.1 đối chiếu chi tiết đặc trưng thống kê đo trực tiếp trên cả 3 bộ dữ liệu.
 
-\subsection{Bộ dữ liệu chính thức \texttt{allenai/scifact}}
-Đề tài sử dụng trực tiếp bộ dữ liệu \texttt{allenai/scifact} [1], tải từ gói phát hành chính thức. Mỗi bản ghi tài liệu trong \texttt{corpus.jsonl} giữ nguyên cấu trúc gốc gồm \texttt{doc\_id}, \texttt{title}, danh sách câu tách sẵn \texttt{abstract: List[str]} và cờ \texttt{structured}; mỗi phát biểu trong \texttt{claims\_\{train,dev\}.jsonl} chứa \texttt{id}, \texttt{claim}, danh sách bài báo trích dẫn \texttt{cited\_doc\_ids} và ánh xạ \texttt{evidence} ghi rõ chỉ số câu bằng chứng (\texttt{sentences}) kèm nhãn lập trường (\texttt{SUPPORT} hoặc \texttt{CONTRADICT}).
-
-\subsection{Tổng quan 3 bộ dữ liệu chuẩn và tập đánh giá tiếng Việt}
-Nhằm kiểm chứng cả khả năng tổng quát hóa lẫn độ bền ở quy mô tài liệu lớn hơn bằng ground truth chuẩn nghiên cứu, đề tài đánh giá cùng một pipeline trên \textbf{3 bộ dữ liệu chuẩn} (\texttt{allenai/scifact}, \texttt{BEIR NFCorpus}, \texttt{BEIR SCIDOCS}) cùng bộ truy vấn chéo ngôn ngữ \texttt{SciFact-VI}. Bảng 4.1 đối chiếu chi tiết đặc trưng thống kê đo trực tiếp trên cả 3 bộ dữ liệu.
-
-\begin{center}\small\textbf{Bảng 4.1.} Đối chiếu đặc trưng thống kê trên 3 bộ dữ liệu khoa học chuẩn nguyên bản\end{center}
+\begin{center}\small\textbf{Bảng 4.1.} Đối chiếu đặc trưng thống kê trên 3 bộ dữ liệu\end{center}
 \vspace{-0.2cm}
 \noindent{\small
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\centering\arraybackslash}Y|>{\centering\arraybackslash}Y|>{\centering\arraybackslash}Y|}
@@ -375,14 +389,14 @@ Nhằm kiểm chứng cả khả năng tổng quát hóa lẫn độ bền ở q
 \begin{itemize}
   \item \texttt{allenai/scifact} đại diện cho truy vấn dạng phát biểu khoa học hoàn chỉnh, kèm siêu dữ liệu nhãn lập trường và vị trí câu bằng chứng.
   \item \texttt{BEIR NFCorpus} có truy vấn y học ngắn (trung vị $2$ từ), nhãn liên quan đa mức $0/1/2$, mật độ tài liệu liên quan cao ($38.19$ docs/q) và độ trùng từ khóa thấp ($14.71\%$).
-  \item \texttt{BEIR SCIDOCS} mở rộng quy mô lên $25{,}657$ tài liệu và $1{,}000$ truy vấn với tập \texttt{qrels} trích dẫn chính thức và độ trùng từ khóa chỉ $22.77\%$.
+  \item \texttt{BEIR SCIDOCS} mở rộng quy mô lên $25{,}657$ tài liệu và $1{,}000$ truy vấn với tập \texttt{qrels} trích dẫn có sẵn và độ trùng từ khóa chỉ $22.77\%$.
   \item \texttt{SciFact-VI} (Đánh giá chéo ngôn ngữ $\text{VI} \to \text{EN}$): Chuyển ngữ $300$ claims \texttt{dev} sang tiếng Việt bằng mô hình cục bộ \texttt{NLLB-200} [12], đồng thời hiệu đính thủ công $60$ claims (chuẩn hóa thuật ngữ chuyên ngành như \textit{đại thực bào}, \textit{xơ hóa}, \textit{tế bào nội mô}\dots) và giữ nguyên \texttt{corpus} tiếng Anh cùng \texttt{qrels} gốc của \texttt{allenai/scifact}.
 \end{itemize}
 
-\subsection{Khám phá dữ liệu (EDA) chuyên sâu trên \texttt{allenai/scifact}}
-Bảng 4.2 tổng hợp các đặc trưng định lượng chi tiết đo được trên bộ dữ liệu chính \texttt{allenai/scifact}:
+\subsection{Bộ dữ liệu chính \texttt{allenai/scifact} và phân tích chi tiết}
+Đề tài lấy \texttt{allenai/scifact} [1] làm bộ dữ liệu trung tâm. Mỗi bản ghi tài liệu có cấu trúc gốc gồm \texttt{doc\_id}, \texttt{title}, danh sách câu tách sẵn \texttt{abstract: List[str]} và cờ \texttt{structured}; mỗi phát biểu trong \texttt{claims\_\{train,dev\}.jsonl} chứa \texttt{id}, \texttt{claim}, danh sách bài báo trích dẫn \texttt{cited\_doc\_ids} và ánh xạ \texttt{evidence} ghi rõ chỉ số câu bằng chứng (\texttt{sentences}) kèm nhãn lập trường (\texttt{SUPPORT} hoặc \texttt{CONTRADICT}). Bảng 4.2 tổng hợp các đặc trưng định lượng chi tiết đo được trên bộ dữ liệu này:
 
-\begin{center}\small\textbf{Bảng 4.2.} Đặc trưng định lượng khám phá dữ liệu trên \texttt{allenai/scifact}\end{center}
+\begin{center}\small\textbf{Bảng 4.2.} Đặc trưng định lượng trên bộ dữ liệu \texttt{allenai/scifact}\end{center}
 \vspace{-0.2cm}
 \noindent{\small
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\centering\arraybackslash}p{4.8cm}|Y|}
@@ -400,43 +414,14 @@ Thuật ngữ đặc thù y sinh & \textbf{93.6\%} có dấu gạch nối (\text
 \end{tabularx}
 }\par\smallskip
 
-\subsection{Quy trình tiền xử lý dữ liệu chi tiết}
-Mọi bước xử lý dữ liệu tuân thủ nguyên tắc \textbf{bảo toàn cấu trúc, số lượng tài liệu và nhãn gốc của từng bộ dữ liệu}, đồng thời \textbf{phân hóa tiền xử lý giữa tầng Sparse (BM25) và tầng Neural (Transformer)}:
-
-\taskpart{Bước 1 --- Chuẩn hóa nhẹ chung không mất mát thông tin (Lossless Text Normalization)}
-Áp dụng thống nhất khi nạp \texttt{allenai/scifact}, \texttt{NFCorpus} và \texttt{SCIDOCS}:
-\begin{itemize}
-  \item \textbf{Giải mã thực thể HTML (\texttt{html.unescape}):} Khôi phục các ký tự khoa học bị mã hóa trong văn bản gốc (ví dụ \texttt{C/EBP\&egr;} $\to$ \texttt{C/EBP$\varepsilon$}).
-  \item \textbf{Thu gọn khoảng trắng và ký tự xuống dòng thừa ($\texttt{\textbackslash s+} \to \text{`` ''}$):} Loại bỏ $964$ trường hợp ngắt dòng giữa câu trong \texttt{allenai/scifact} mà không làm thay đổi nội dung từ vựng.
-  \item \textbf{Bảo toàn ranh giới dữ liệu gốc:}
-  \begin{itemize}
-    \item Trên \texttt{allenai/scifact}: Làm sạch bên trong \textit{từng câu} của danh sách \texttt{abstract: List[str]} rồi ghép bằng khoảng trắng để tạo trường \texttt{text} mức Abstract; không tách lại câu bằng biểu thức chính quy để giữ khớp $100\%$ chỉ số \texttt{evidence\_sentences}.
-    \item Trên \texttt{BEIR NFCorpus}: Giữ nguyên đủ $3{,}633$ docs, $323$ test queries và toàn bộ $12{,}334$ cặp \texttt{qrels} đa mức ($\text{score} \in \{1, 2\}$), không nhị phân hóa nhãn để \texttt{nDCG@10} phản ánh đúng mức độ liên quan bậc 2.
-    \item Trên \texttt{BEIR SCIDOCS}: Giữ nguyên đủ $25{,}657$ docs và $1{,}000$ test queries; không loại bỏ $344$ bản ghi có \texttt{text} rỗng vì trường \texttt{title} vẫn đầy đủ ($0$ title rỗng) và nhằm đảm bảo so sánh công bằng theo chuẩn BEIR.
-  \end{itemize}
-\end{itemize}
-
-\taskpart{Bước 2 --- Tiền xử lý riêng cho tầng Sparse (\texttt{Okapi BM25})}
-\begin{itemize}
-  \item Chuyển chữ thường, loại bỏ stopwords chức năng tiếng Anh nhưng \textbf{giữ lại các từ phủ định} (\texttt{no}, \texttt{not}, \texttt{without}) và \textbf{không dùng stemming mạnh} (như Porter/Snowball) để tránh làm biến dạng mã gene, protein và hoạt chất.
-  \item \textbf{Tách token bảo toàn gạch nối y sinh:} Giữ nguyên token chứa gạch nối đồng thời sinh thêm các thành phần (\texttt{il-6} $\to$ \texttt{il-6}, \texttt{il}, \texttt{6}; \texttt{t-cell} $\to$ \texttt{t-cell}, \texttt{t}, \texttt{cell}) để khớp cả hai quy ước viết tắt.
-  \item \textbf{Chuẩn hóa ký tự Hy Lạp (\texttt{normalize\_greek=True}):} Ánh xạ thống nhất $\alpha\to\texttt{alpha}$, $\beta\to\texttt{beta}$, $\gamma\to\texttt{gamma}$, $\mu\to\texttt{mu}$\dots{} giúp khắc phục lỗi lệch ký hiệu như \texttt{IFN-$\gamma$} (claim) so với \texttt{IFN-gamma} (abstract).
-\end{itemize}
-
-\taskpart{Bước 3 --- Tiền xử lý riêng cho tầng Neural (\texttt{Qwen3-Embedding-0.6B} \& \texttt{Qwen3-Reranker-0.6B})}
-\begin{itemize}
-  \item \textbf{Giữ nguyên văn bản tự nhiên sau Bước 1} (bảo toàn chữ hoa/thường, dấu câu, ký tự Hy Lạp, nhãn mục \texttt{RESULTS/CONCLUSIONS}) để Transformer nhận diện chính xác thực thể (\texttt{CD4+}, \texttt{p53}, \texttt{HIV-1}) và sắc thái phủ định.
-  \item \textbf{Định dạng đầu vào giữ ngữ cảnh tiêu đề:} Ghép \texttt{title + "\textbackslash n" + text} ở tầng Abstract (Stage 1b \& Stage 2) và \texttt{"\{title\}: \{sentence\}"} ở tầng Câu bằng chứng (Stage 3) nhằm giữ đầy đủ tên thực thể cho các câu dùng đại từ chỉ định.
-\end{itemize}
-
 % ============================================================
 % CHƯƠNG 5. KẾT QUẢ THỰC NGHIỆM VÀ NGHIÊN CỨU ABLATION
 % ============================================================
-\section{Kết quả thực nghiệm và nghiên cứu ablation}
+\section{Kết quả thực nghiệm}
 
-Tất cả thực nghiệm dưới đây được thực hiện theo giao thức tách dữ liệu chuẩn nhằm tránh \textbf{rò rỉ dữ liệu (\textit{zero data leakage})}: các siêu tham số của pipeline ($\alpha$ của Linear Fusion, $k_1/b/\mathrm{title\_boost}$ của BM25) đều được tinh chỉnh riêng trên tập \texttt{train} ($809$ claims) hoặc qua 5-Fold Cross-Validation trước khi đánh giá cố định trên tập \texttt{allenai/scifact} \texttt{dev} ($300$ claims). Độ trễ truy vấn trong các bảng được đo trực tiếp trên GPU đơn (tương đương môi trường GPU T4/RTX trên Google Colab / Kaggle).
+Tất cả thực nghiệm dưới đây được thực hiện theo giao thức tách dữ liệu chuẩn nhằm tránh rò rỉ dữ liệu: các siêu tham số của pipeline ($\alpha$ của Linear Fusion, $k_1/b/\mathrm{title\_boost}$ của BM25) đều được tinh chỉnh riêng trên tập \texttt{train} ($809$ claims) hoặc qua 5-Fold Cross-Validation trước khi đánh giá cố định trên tập \texttt{allenai/scifact} \texttt{dev} ($300$ claims). Độ trễ truy vấn trong các bảng được đo trực tiếp trên GPU đơn (tương đương môi trường GPU T4/RTX trên Google Colab hoặc Kaggle).
 
-\subsection{Đánh giá tổng thể và ablation từng thành phần của pipeline (EN \texorpdfstring{$\to$}{->} EN)}
+\subsection{Đánh giá tổng thể và từng thành phần của pipeline (EN \texorpdfstring{$\to$}{->} EN)}
 Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nhất (\texttt{BM25} $\to$ \texttt{Dense Qwen3} $\to$ \texttt{Hybrid Fusion} $\to$ \texttt{Qwen3-Reranker-0.6B}) trên \texttt{allenai/scifact} \texttt{dev} ($300$ claims, ground truth \texttt{cited\_doc\_ids}, chuẩn BEIR).
 
 \begin{center}\small\textbf{Bảng 5.1.} Đánh giá tổng thể và ablation từng thành phần pipeline trên \texttt{allenai/scifact} \texttt{dev} ($300$ claims)\end{center}
@@ -477,36 +462,17 @@ Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nh
 
 \taskpart{Phân tích từ Bảng 5.1}
 \begin{enumerate}
-  \item \textbf{Tác động của tiêu đề (\texttt{Title}), chuẩn hóa Hy Lạp và tinh chỉnh BM25:} Bổ sung tiêu đề bài báo giúp BM25 tăng ngay \textbf{+0.0217 \texttt{nDCG@10}} ($0.6491 \to 0.6708$), và chuẩn hóa ký tự Hy Lạp ($\alpha/\beta/\gamma$) tiếp tục cải thiện nhẹ lên $0.6722$ mà không tăng độ trễ. Khi kết hợp thêm bộ tham số BM25 tinh chỉnh trên tập \texttt{train} ($k_1 = 0.9$, $b = 0.4$, $\mathrm{title\_boost} = 2$), tầng \texttt{Hybrid Linear Z-Score} tăng từ $0.7458 \to 0.7481$ ($\mathrm{Recall@10}: 0.8736 \to 0.8802$, $\mathrm{Recall@50} = 0.9367$), tạo đầu vào cho cấu hình đỉnh \textbf{0.7753} ở Stage 2.
-  \item \textbf{Giá trị bổ trợ hai chiều của Hybrid Search:} Mặc dù \texttt{Dense (Qwen3)} ($0.7079$) cao hơn \texttt{BM25} ($0.6708$), $\mathrm{Recall@50}$ của hai nguồn đơn lẻ chỉ lần lượt là $87.26\%$ và $91.33\%$. Khi kết hợp Hybrid, \textbf{$\mathrm{Recall@50}$ tăng lên $93.27\%\text{--}93.67\%$}, tạo mức phủ ứng viên tốt hơn cho tầng Reranker phía sau. Nhờ vậy, \texttt{Hybrid + Qwen3-Reranker} ($0.7735\text{--}0.7753$) đạt điểm cao hơn cả \texttt{BM25 + Qwen3-Reranker} ($0.7510$, $+2.25$ điểm) lẫn \texttt{Dense + Qwen3-Reranker} ($0.7670$, $+0.65$ điểm).
-  \item \textbf{Hiệu quả của \texttt{Qwen3-Reranker-0.6B} ở Stage 2:} So với \texttt{Hybrid RRF} ($0.7124$), tầng Cross-Encoder \texttt{Qwen3-Reranker-0.6B} nâng \texttt{nDCG@10} lên \textbf{0.7735--0.7753} (cao hơn mốc đối chứng nhẹ \texttt{bge-reranker-base} ở mức $0.7246$), đưa độ chính xác tại vị trí đầu tiên ($\mathrm{P@1}$) từ $54.67\%$ (BM25) lên \textbf{68.00\%} ($+13.33$ điểm phần trăm).
+  \item Tác động của tiêu đề, chuẩn hóa Hy Lạp và tinh chỉnh BM25: Bổ sung tiêu đề bài báo giúp BM25 tăng ngay $+0.0217$ nDCG@10 ($0.6491 \to 0.6708$), và chuẩn hóa ký tự Hy Lạp ($\alpha/\beta/\gamma$) tiếp tục cải thiện nhẹ lên $0.6722$ mà không tăng độ trễ. Khi kết hợp thêm bộ tham số BM25 tinh chỉnh trên tập \texttt{train} ($k_1 = 0.9$, $b = 0.4$, $\mathrm{title\_boost} = 2$), tầng \texttt{Hybrid Linear Z-Score} tăng từ $0.7458 \to 0.7481$ ($\mathrm{Recall@10}: 0.8736 \to 0.8802$, $\mathrm{Recall@50} = 0.9367$), tạo đầu vào cho cấu hình đỉnh $0.7753$ ở Stage 2.
+  \item Giá trị bổ trợ hai chiều của Hybrid Search: Mặc dù \texttt{Dense (Qwen3)} ($0.7079$) cao hơn \texttt{BM25} ($0.6708$), $\mathrm{Recall@50}$ của hai nguồn đơn lẻ chỉ lần lượt là $87.26\%$ và $91.33\%$. Khi kết hợp Hybrid, $\mathrm{Recall@50}$ tăng lên $93.27\%\text{--}93.67\%$, tạo mức phủ ứng viên tốt hơn cho tầng Reranker phía sau. Nhờ vậy, \texttt{Hybrid + Qwen3-Reranker} ($0.7735\text{--}0.7753$) đạt điểm cao hơn cả \texttt{BM25 + Qwen3-Reranker} ($0.7510$, $+2.25$ điểm) lẫn \texttt{Dense + Qwen3-Reranker} ($0.7670$, $+0.65$ điểm).
+  \item Hiệu quả của \texttt{Qwen3-Reranker-0.6B} ở Stage 2: So với \texttt{Hybrid RRF} ($0.7124$), tầng Cross-Encoder \texttt{Qwen3-Reranker-0.6B} nâng \texttt{nDCG@10} lên $0.7735\text{--}0.7753$ (cao hơn mốc đối chứng nhẹ \texttt{bge-reranker-base} ở mức $0.7246$), đưa độ chính xác tại vị trí đầu tiên ($\mathrm{P@1}$) từ $54.67\%$ (BM25) lên $68.00\%$ ($+13.33$ điểm phần trăm).
 \end{enumerate}
 
-\taskpart{Kiểm định ý nghĩa thống kê (Paired t-test \& Wilcoxon Signed-Rank Test)}
-Bảng 5.2 trình bày kết quả kiểm định ý nghĩa thống kê trên phân bố \texttt{nDCG@10} của $300$ truy vấn:
-
-\begin{center}\small\textbf{Bảng 5.2.} Kiểm định ý nghĩa thống kê từng cặp cấu hình trên $300$ truy vấn \texttt{allenai/scifact} \texttt{dev}\end{center}
-\vspace{-0.2cm}
-\noindent{\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.45cm}|C{1.15cm}|C{0.9cm}|C{1.6cm}|C{1.65cm}|C{1.7cm}|Y|}
-\hline
-\rowcolor{black!8} \textbf{Cặp so sánh (B vs A)} & \textbf{$\Delta$ nDCG} & \textbf{t-stat} & \textbf{$p$ (t-test)} & \textbf{$p$ (Wilcoxon)} & \textbf{W / L / T} & \textbf{Kết luận ($\alpha = 0.05$)} \\ \hline
-\texttt{Dense (Qwen3)} vs \texttt{BM25} & +0.0371 & 1.830 & 0.0683 & 0.0687 & 82 / 57 / 161 & Sát ngưỡng ý nghĩa (2 nguồn bổ trợ nhau) \\ \hline
-\texttt{Hybrid RRF} vs \texttt{BM25} & +0.0416 & 3.668 & \textbf{0.00029} & \textbf{0.000085} & 64 / 19 / 217 & \textbf{Có ý nghĩa thống kê ($p < 10^{-3}$)} \\ \hline
-\texttt{Hybrid RRF} vs \texttt{Dense} & +0.0045 & 0.293 & 0.7695 & 0.4666 & 63 / 54 / 183 & Tương đương Top-10; Hybrid vượt ở R@50 \\ \hline
-\texttt{Hybrid + Qwen3-rr} vs \texttt{Hybrid} & \textbf{+0.0611} & 4.208 & \textbf{$3.41\times 10^{-5}$} & \textbf{$2.90\times 10^{-5}$} & 71 / 32 / 197 & \textbf{Có ý nghĩa thống kê ($p < 10^{-4}$)} \\ \hline
-\texttt{Qwen3-rr} vs \texttt{bge-base} & \textbf{+0.0556} & 4.261 & \textbf{$2.73\times 10^{-5}$} & \textbf{$1.27\times 10^{-5}$} & 71 / 31 / 198 & \textbf{Có ý nghĩa thống kê ($p < 10^{-4}$)} \\ \hline
-\end{tabularx}
-}\par\smallskip
-
-Đáng chú ý: \texttt{Dense (Qwen3)} đơn lẻ tuy cao hơn \texttt{BM25} $+3.71$ điểm nhưng chưa đạt $p < 0.05$ ($p = 0.0683$) do phương sai lớn (BM25 vẫn thắng Dense trên $57$ truy vấn giàu thực thể y sinh hiếm). Ngay khi kết hợp hai nguồn thành \textbf{Hybrid}, số ca thua giảm mạnh từ $57$ xuống chỉ còn $19$ ($64$ thắng / $19$ thua), đạt ý nghĩa thống kê rất cao ($p = 0.00029$).
-
-\subsection{Nghiên cứu ablation: Phương pháp Fusion và Top-\texorpdfstring{$N$}{N} Reranking}
-\taskpart{Ablation chiến lược gộp điểm (RRF vs Linear Normalization)}
-Khảo sát trên tập \texttt{train} ($809$ claims) và kiểm định độc lập trên \texttt{dev} ($300$ claims) cho thấy:
+\subsection{Phương pháp Fusion và Top-\texorpdfstring{$N$}{N} Reranking}
+\taskpart{RRF và Linear Normalization}
+Khảo sát trên tập \texttt{train} ($809$ claims) và kiểm định độc lập trên \texttt{dev} ($300$ claims; Bảng 5.1 và Hình 4) cho thấy:
 \begin{itemize}
-  \item \textbf{Hằng số $k$ của RRF:} Khi giảm $k$ từ $100 \to 60 \to 30 \to 10$, \texttt{nDCG@10} trên \texttt{dev} tăng đơn điệu từ $0.7102 \to 0.7124 \to 0.7178 \to 0.7306$ ($+0.0204$), vì trên tập corpus $\sim 5\text{K}$ tài liệu có mật độ 1--2 tài liệu đúng/truy vấn, hằng số $k$ nhỏ tôn trọng mạnh hơn các ứng viên đứng Top-1 đến Top-5 của mỗi bộ tìm kiếm.
-  \item \textbf{Trọng số $\alpha$ của Linear Fusion:} Quét $\alpha \in [0.1, 0.9]$ trên \texttt{train} chọn ra giá trị tối ưu $\alpha^* = 0.6$ (\texttt{train nDCG@10} $= 0.7598$, đồng nhất trên cả $5/5$ fold của 5-Fold CV). Khi áp sang \texttt{dev}, \textbf{Linear Min-Max ($0.7424$)} và \textbf{Linear Z-Score ($0.7458$)} vượt \texttt{RRF $k=60$} tới \textbf{+0.0300 đến +0.0334 điểm} vì giữ lại độ chênh lệch biên độ điểm thực tế giữa tài liệu Top-1 và các tài liệu nhiễu phía dưới.
+  \item Hằng số $k$ của RRF: Khi giảm $k$ từ $100 \to 60 \to 30 \to 10$, \texttt{nDCG@10} trên \texttt{dev} tăng đơn điệu từ $0.7102 \to 0.7124 \to 0.7178 \to 0.7306$ ($+0.0204$), vì trên tập corpus $\sim 5\text{K}$ tài liệu có mật độ 1--2 tài liệu đúng/truy vấn, hằng số $k$ nhỏ tôn trọng mạnh hơn các ứng viên đứng Top-1 đến Top-5 của mỗi bộ tìm kiếm.
+  \item Trọng số $\alpha$ của Linear Fusion: Quét $\alpha \in [0.1, 0.9]$ trên \texttt{train} chọn ra giá trị tối ưu $\alpha^* = 0.6$ (\texttt{train nDCG@10} $= 0.7598$, đồng nhất trên cả $5/5$ fold của 5-Fold CV). Khi áp sang \texttt{dev}, Linear Min-Max ($0.7424$) và Linear Z-Score ($0.7458$) vượt \texttt{RRF $k=60$} tới $+0.0300$ đến $+0.0334$ điểm vì giữ lại độ chênh lệch biên độ điểm thực tế giữa tài liệu Top-1 và các tài liệu nhiễu phía dưới.
 \end{itemize}
 
 \begin{center}
@@ -523,14 +489,14 @@ Khảo sát trên tập \texttt{train} ($809$ claims) và kiểm định độc 
 \begin{center}\small\itshape Hình 5  Đánh đổi chất lượng (\texttt{nDCG@10}) và độ trễ (ms/truy vấn) theo Top-$N$ Reranking\end{center}
 
 \begin{itemize}
-  \item Với \texttt{Qwen3-Reranker-0.6B}: $N=10$ đạt $0.7467$ ($432\text{ ms/q}$), $N=20$ tăng lên \textbf{0.7690} ($847\text{ ms/q}$, $+0.0223$), và $N=50$ đạt \textbf{0.7735} ($2{,}091\text{ ms/q}$, tăng thêm $+0.0045$ với thời gian xử lý gấp khoảng $2.5\times$). Như vậy, \textbf{$N=20$} là điểm cân bằng phù hợp cho triển khai trực tuyến, còn \textbf{$N=50$} phù hợp khi ưu tiên độ chính xác cao hơn.
-  \item Ngược lại, mốc đối chứng \texttt{bge-reranker-base} đạt đỉnh tại $N=20$ ($0.7246$, $111\text{ ms/q}$) và giảm nhẹ ở $N=50$ ($0.7179$, $252\text{ ms/q}$), phản ánh sức phân biệt hạn chế hơn khi danh sách ứng viên mở rộng chứa nhiều \textit{hard negatives}.
+  \item Với \texttt{Qwen3-Reranker-0.6B} (xem Bảng 5.1 và Hình 5): $N=10$ đạt $0.7467$ ($432\text{ ms/q}$), $N=20$ tăng lên $0.7690$ ($847\text{ ms/q}$, $+0.0223$), và $N=50$ đạt $0.7735$ ($2{,}091\text{ ms/q}$, tăng thêm $+0.0045$ với thời gian xử lý gấp khoảng $2.5\times$). Như vậy, $N=20$ là điểm cân bằng phù hợp cho triển khai trực tuyến, còn $N=50$ phù hợp khi ưu tiên độ chính xác cao hơn.
+  \item Ngược lại, mốc đối chứng \texttt{bge-reranker-base} (Bảng 5.1 và Hình 5) đạt đỉnh tại $N=20$ ($0.7246$, $111\text{ ms/q}$) và giảm nhẹ ở $N=50$ ($0.7179$, $252\text{ ms/q}$), phản ánh sức phân biệt hạn chế hơn khi danh sách ứng viên mở rộng chứa nhiều mẫu âm khó.
 \end{itemize}
 
-\subsection{Phân rã hiệu năng theo nhãn \texttt{allenai/scifact} (\texttt{SUPPORT} vs \texttt{CONTRADICT} vs \texttt{NEI})}
-Khai thác trực tiếp cấu trúc nhãn gốc của \texttt{allenai/scifact} cho thấy sự khác biệt đáng kể giữa 3 nhóm truy vấn (Bảng 5.3 và Hình 6):
+\subsection{Phân rã hiệu năng truy xuất theo nhóm nhãn (\texttt{SUPPORT} vs \texttt{CONTRADICT} vs \texttt{NEI})}
+Mục này dùng nhãn gốc có sẵn của \texttt{allenai/scifact} như tiêu chí phân tầng độ khó truy vấn để chẩn đoán chất lượng truy xuất tài liệu trên 3 tình huống tìm kiếm khác nhau (truy vấn thuận chiều \texttt{SUPPORT}, truy vấn phủ định/ngược chiều \texttt{CONTRADICT}, và truy vấn thiếu bằng chứng trực tiếp \texttt{NEI}); phần đánh giá dự đoán nhãn tự động của Stage 4 được trình bày riêng ở Mục 5.7. Kết quả phân rã cho thấy sự khác biệt rõ rệt giữa 3 nhóm truy vấn (Bảng 5.2 và Hình 6):
 
-\begin{center}\small\textbf{Bảng 5.3.} Phân rã \texttt{nDCG@10} theo nhóm nhãn \texttt{SUPPORT}, \texttt{CONTRADICT} và \texttt{NEI}\end{center}
+\begin{center}\small\textbf{Bảng 5.2.} Phân rã \texttt{nDCG@10} theo nhóm nhãn \texttt{SUPPORT}, \texttt{CONTRADICT} và \texttt{NEI}\end{center}
 \vspace{-0.2cm}
 \noindent{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|}
@@ -550,16 +516,16 @@ Khai thác trực tiếp cấu trúc nhãn gốc của \texttt{allenai/scifact} 
 \vspace{-0.3cm}
 \begin{center}\small\itshape Hình 6  Phân rã \texttt{nDCG@10} theo nhóm nhãn \texttt{SUPPORT}, \texttt{CONTRADICT} và \texttt{NEI} trên \texttt{allenai/scifact}\end{center}
 
-Hai nhận xét nổi bật rút ra từ Bảng 5.3:
+Hai nhận xét nổi bật rút ra từ Bảng 5.2:
 \begin{enumerate}
-  \item \textbf{Lợi thế rõ rệt của truy xuất ngữ nghĩa trên nhóm \texttt{CONTRADICT}:} BM25 giảm từ $0.8570$ (\texttt{SUPPORT}) xuống \textbf{0.7324} (\texttt{CONTRADICT}, giảm $-0.1246$), bởi các phát biểu phản bác thường thay đổi cấu trúc phủ định hoặc diễn đạt ngược lại so với văn bản gốc. Trong khi đó, \texttt{Dense (Qwen3)} nâng nhóm \texttt{CONTRADICT} lên \textbf{0.8361} ($+10.37$ điểm) và \texttt{Hybrid Linear} / \texttt{Hybrid + Qwen3-Reranker} đạt \textbf{0.8791 / 0.8785} ($+14.6$ điểm so với BM25).
-  \item \textbf{Hiệu năng thực chất trên nhóm có bằng chứng (\texttt{Verifiable = 188 claims}):} Điểm \texttt{nDCG@10} đạt tới \textbf{0.9057} (tỷ lệ lọt Top-10 đạt \textbf{184/188 = 97.9\%}). Trái lại, nhóm \texttt{NEI} ($112$ claims) --- nơi abstract trích dẫn không chứa bằng chứng xác nhận hay bác bỏ --- kéo điểm trung bình toàn cục xuống $0.7735$ và chiếm tới \textbf{15/16 (93.8\%)} số trường hợp bị bỏ sót ngoài Top-100.
+  \item Lợi thế rõ rệt của truy xuất ngữ nghĩa trên nhóm \texttt{CONTRADICT}: BM25 giảm từ $0.8570$ (\texttt{SUPPORT}) xuống $0.7324$ (\texttt{CONTRADICT}, giảm $-0.1246$), bởi các phát biểu phản bác thường thay đổi cấu trúc phủ định hoặc diễn đạt ngược lại so với văn bản gốc. Trong khi đó, \texttt{Dense (Qwen3)} nâng nhóm \texttt{CONTRADICT} lên $0.8361$ ($+10.37$ điểm) và \texttt{Hybrid Linear} / \texttt{Hybrid + Qwen3-Reranker} đạt $0.8791$ / $0.8785$ ($+14.6$ điểm so với BM25).
+  \item Hiệu năng thực chất trên nhóm có bằng chứng ($188$ verifiable claims): Điểm \texttt{nDCG@10} đạt tới $0.9057$ (tỷ lệ lọt Top-10 đạt $184/188 = 97.9\%$). Trái lại, nhóm \texttt{NEI} ($112$ claims) --- nơi abstract trích dẫn không chứa bằng chứng xác nhận hay bác bỏ --- kéo điểm trung bình toàn cục xuống $0.7735$ và chiếm tới $15/16$ ($93.8\%$) số trường hợp bị bỏ sót ngoài Top-100 (chi tiết ở Bảng 6.1).
 \end{enumerate}
 
-\subsection{Truy xuất mức câu (Sentence-Level Evidence Retrieval)}
-Trên $188$ claims có nhãn câu bằng chứng thật ($366$ câu đích trong \texttt{allenai/scifact}), nhóm đánh giá cả hai thiết lập \textbf{Oracle Gold Abstract} (biết trước bài báo đúng) và \textbf{End-to-End 2 tầng} (lấy Top-$K$ bài báo từ \texttt{Hybrid + Qwen3-Reranker} rồi xếp hạng toàn bộ ứng viên câu).
+\subsection{Truy xuất mức câu bằng chứng}
+Trên $188$ claims có nhãn câu bằng chứng thật ($366$ câu đích trong \texttt{allenai/scifact}; Bảng 4.2), nhóm đánh giá cả hai thiết lập Oracle Gold Abstract (biết trước bài báo đúng) và End-to-End 2 tầng (lấy Top-$K$ bài báo từ \texttt{Hybrid + Qwen3-Reranker} rồi xếp hạng toàn bộ ứng viên câu; kết quả chi tiết ở Bảng 5.3 và Hình 7).
 
-\begin{center}\small\textbf{Bảng 5.4.} Đánh giá Truy xuất Mức Câu Bằng chứng (Oracle vs End-to-End trên $188$ verifiable claims)\end{center}
+\begin{center}\small\textbf{Bảng 5.3.} Đánh giá Truy xuất Mức Câu Bằng chứng (Oracle vs End-to-End trên $188$ verifiable claims)\end{center}
 \vspace{-0.2cm}
 \noindent{\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|C{1.5cm}|C{1.15cm}|C{1.15cm}|C{1.15cm}|C{1.7cm}|}
@@ -586,14 +552,14 @@ Trên $188$ claims có nhãn câu bằng chứng thật ($366$ câu đích trong
 
 Hai khám phá quan trọng ở tầng câu:
 \begin{enumerate}
-  \item \textbf{Hiệu quả của ngữ cảnh tiêu đề (\texttt{"\{title\}: \{sentence\}"}):} Ghép tiêu đề vào trước mỗi câu đơn lẻ giúp \texttt{Dense Qwen3} tăng \textbf{+0.0190 \texttt{Sent nDCG@5}} ($0.6352 \to 0.6542$), khắc phục hiện tượng nhiều câu trong abstract dùng đại từ như \textit{``This treatment\dots''}, \textit{``These cells\dots''} không lặp lại tên bệnh hay thuốc.
-  \item \textbf{Độ ổn định trước nhiễu khi tăng $K$:} Khi mở rộng nguồn câu từ \texttt{Top-1} $\to$ \texttt{Top-10} abstracts ($\sim 9 \to \sim 90$ câu ứng viên), \texttt{BM25} giảm đáng kể ($0.5573 \to 0.4289$) do chịu ảnh hưởng từ các câu nhiễu ở tài liệu Top 2--10. Ngược lại, \texttt{Qwen3-Reranker} cải thiện đơn điệu ($0.6651 \to 0.6736 \to 0.6757 \to 0.6794$), cho thấy khả năng tận dụng Recall tăng thêm mà ít bị nhiễu.
+  \item Hiệu quả của ngữ cảnh tiêu đề (\texttt{"\{title\}: \{sentence\}"}): Ghép tiêu đề vào trước mỗi câu đơn lẻ giúp \texttt{Dense Qwen3} tăng $+0.0190$ \texttt{Sent nDCG@5} ($0.6352 \to 0.6542$), khắc phục hiện tượng nhiều câu trong abstract dùng đại từ như \textit{``This treatment\dots''}, \textit{``These cells\dots''} không lặp lại tên bệnh hay thuốc.
+  \item Độ ổn định trước nhiễu khi tăng $K$: Khi mở rộng nguồn câu từ \texttt{Top-1} $\to$ \texttt{Top-10} abstracts ($\sim 9 \to \sim 90$ câu ứng viên), \texttt{BM25} giảm đáng kể ($0.5573 \to 0.4289$) do chịu ảnh hưởng từ các câu nhiễu ở tài liệu Top 2--10. Ngược lại, \texttt{Qwen3-Reranker} cải thiện đơn điệu ($0.6651 \to 0.6736 \to 0.6757 \to 0.6794$), cho thấy khả năng tận dụng Recall tăng thêm mà ít bị nhiễu.
 \end{enumerate}
 
-\subsection{Tổng quát hóa trên 3 bộ dữ liệu chuẩn và 5-Fold Cross-Validation}
-Để kiểm tra khả năng tổng quát hóa của pipeline ngoài tập \texttt{allenai/scifact} \texttt{dev} ($300$ claims) và đánh giá hành vi ở quy mô tài liệu lớn hơn bằng ground truth chính thức, nhóm đánh giá Zero-Shot nguyên cấu hình pipeline trên 3 tập chuẩn (\texttt{SciFact-Full}, \texttt{BEIR NFCorpus}, \texttt{BEIR SCIDOCS}, Bảng 5.5 và Hình 8):
+\subsection{Tổng quát hóa trên 3 bộ dữ liệu và 5-Fold Cross-Validation}
+Để kiểm tra khả năng tổng quát hóa của pipeline ngoài tập \texttt{allenai/scifact} \texttt{dev} ($300$ claims) và đánh giá hành vi ở quy mô tài liệu lớn hơn trên ground truth có sẵn, nhóm đánh giá Zero-Shot nguyên cấu hình pipeline trên 3 tập chuẩn (\texttt{SciFact-Full}, \texttt{BEIR NFCorpus}, \texttt{BEIR SCIDOCS}; Bảng 5.4 và Hình 8):
 
-\begin{center}\small\textbf{Bảng 5.5.} Đánh giá tổng quát hóa Zero-Shot (\texttt{nDCG@10}) trên 3 bộ dữ liệu khoa học chuẩn\end{center}
+\begin{center}\small\textbf{Bảng 5.4.} Đánh giá tổng quát hóa Zero-Shot (\texttt{nDCG@10}) trên 3 bộ dữ liệu khoa học chuẩn\end{center}
 \vspace{-0.2cm}
 \noindent{\footnotesize
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.2cm}|C{2.4cm}|C{1.15cm}|C{1.45cm}|C{1.55cm}|C{2.05cm}|Y|}
@@ -612,14 +578,14 @@ Hai khám phá quan trọng ở tầng câu:
 \begin{center}\small\itshape Hình 8  Tổng quát hóa Zero-Shot trên \texttt{SciFact-Full}, \texttt{NFCorpus}, \texttt{SCIDOCS} và 5-Fold Cross-Validation\end{center}
 
 \begin{itemize}
-  \item \textbf{Độ ổn định trên 5-Fold Cross-Validation (\texttt{allenai/scifact} $1{,}109$ claims):} Tham số tối ưu $\alpha^* = 0.6$ lặp lại nhất quán trên $5/5$ folds. Độ lệch chuẩn giữa các fold rất thấp: $\text{BM25} = 0.6630 \pm 0.0250$, $\text{Dense Qwen3} = 0.7303 \pm 0.0195$, $\text{Hybrid RRF} = 0.7218 \pm 0.0238$, và \textbf{$\text{Hybrid Linear} = 0.7547 \pm 0.0118$} ($\mathrm{Recall@50} = 0.9471 \pm 0.0062$).
-  \item \textbf{Tính nhất quán đa miền và ở quy mô 25.6K tài liệu:} Ở cả 3 bộ dữ liệu chuẩn nguyên bản --- từ kiểm chứng khoa học (\texttt{SciFact-Full}), y học dinh dưỡng có truy vấn ngắn với độ trùng từ khóa $14.71\%$ (\texttt{NFCorpus}), đến tìm kiếm bài báo theo trích dẫn quy mô gấp $5\times$ tài liệu / $3.3\times$ truy vấn (\texttt{SCIDOCS}) --- trật tự hiệu năng \textbf{$\text{BM25} < \text{Dense} < \text{Hybrid Linear} < \text{Hybrid + Qwen3-Reranker}$} đều được giữ nguyên nhất quán và có ý nghĩa thống kê ($p < 10^{-14}$).
+  \item Độ ổn định trên 5-Fold Cross-Validation (\texttt{allenai/scifact}, $1{,}109$ claims): Tham số tối ưu $\alpha^* = 0.6$ lặp lại nhất quán trên $5/5$ folds. Độ lệch chuẩn giữa các fold rất thấp: $\text{BM25} = 0.6630 \pm 0.0250$, $\text{Dense Qwen3} = 0.7303 \pm 0.0195$, $\text{Hybrid RRF} = 0.7218 \pm 0.0238$, và $\text{Hybrid Linear} = 0.7547 \pm 0.0118$ ($\mathrm{Recall@50} = 0.9471 \pm 0.0062$).
+  \item Tính nhất quán đa miền và ở quy mô 25.6K tài liệu: Ở cả 3 bộ dữ liệu chuẩn nguyên bản --- từ kiểm chứng khoa học (\texttt{SciFact-Full}), y học dinh dưỡng có truy vấn ngắn với độ trùng từ khóa $14.71\%$ (\texttt{NFCorpus}), đến tìm kiếm bài báo theo trích dẫn quy mô gấp $5\times$ tài liệu và $3.3\times$ truy vấn (\texttt{SCIDOCS}) --- trật tự hiệu năng $\text{BM25} < \text{Dense} < \text{Hybrid Linear} < \text{Hybrid + Qwen3-Reranker}$ đều được giữ nguyên nhất quán và có ý nghĩa thống kê ($p < 10^{-14}$).
 \end{itemize}
 
 \subsection{Thực nghiệm truy vấn Tiếng Việt \texorpdfstring{$\to$}{->} Corpus Tiếng Anh}
-Bảng 5.6 đánh giá hiệu năng của chính pipeline khi nhận trực tiếp truy vấn Tiếng Việt (\textbf{Direct VI $\to$ EN}) so với mốc chuẩn Tiếng Anh (\textbf{EN $\to$ EN}) và mốc tham chiếu có tầng dịch máy trung gian (\textit{Translate-Test}, dịch ngược sang EN bằng \texttt{NLLB-200}, cộng thêm $+48.6\text{ ms/q}$):
+Bảng 5.5 đánh giá hiệu năng của chính pipeline khi nhận trực tiếp truy vấn Tiếng Việt (Direct VI $\to$ EN) so với mốc chuẩn Tiếng Anh (EN $\to$ EN) và mốc tham chiếu có tầng dịch máy trung gian (Translate-Test, dịch ngược sang EN bằng \texttt{NLLB-200}, cộng thêm $+48.6\text{ ms/q}$):
 
-\begin{center}\small\textbf{Bảng 5.6.} Đối chiếu \texttt{nDCG@10} giữa \texttt{EN $\to$ EN}, \texttt{Direct VI $\to$ EN} và \texttt{Translate-Test} ($300$ claims)\end{center}
+\begin{center}\small\textbf{Bảng 5.5.} Đối chiếu \texttt{nDCG@10} giữa \texttt{EN $\to$ EN}, \texttt{Direct VI $\to$ EN} và \texttt{Translate-Test} ($300$ claims)\end{center}
 \vspace{-0.2cm}
 \noindent{\small
 \begin{tabularx}{\linewidth}{|Y|C{2.2cm}|C{2.4cm}|C{2.6cm}|C{2.3cm}|}
@@ -640,9 +606,9 @@ Bảng 5.6 đánh giá hiệu năng của chính pipeline khi nhận trực ti�
 \begin{center}\small\itshape Hình 9  So sánh hiệu năng truy vấn chéo ngôn ngữ Tiếng Việt sang Corpus Tiếng Anh\end{center}
 
 \taskpart{Ảnh hưởng của chất lượng dịch thuật ngữ (60 Claims hiệu đính thủ công vs Dịch máy thô)}
-Nhóm thực hiện đối chiếu và chỉnh sửa lại $60$ claims tiếng Việt để sửa các lỗi dịch máy thường gặp như sai danh pháp protein, nhầm nghĩa cơ chế ức chế/hoạt hóa, dịch cứng cụm từ lâm sàng. Bảng 5.7 so sánh kết quả trên cùng $60$ claims đó:
+Nhóm thực hiện đối chiếu và chỉnh sửa lại $60$ claims tiếng Việt để sửa các lỗi dịch máy thường gặp như sai danh pháp protein, nhầm nghĩa cơ chế ức chế/hoạt hóa, dịch cứng cụm từ lâm sàng. Bảng 5.6 so sánh kết quả trên cùng $60$ claims đó:
 
-\begin{center}\small\textbf{Bảng 5.7.} Ảnh hưởng của hiệu đính thuật ngữ y sinh tiếng Việt trên $60$ claims (\texttt{Direct VI $\to$ EN})\end{center}
+\begin{center}\small\textbf{Bảng 5.6.} Ảnh hưởng của hiệu đính thuật ngữ y sinh tiếng Việt trên $60$ claims (\texttt{Direct VI $\to$ EN})\end{center}
 \vspace{-0.2cm}
 \noindent{\small
 \begin{tabularx}{\linewidth}{|Y|C{2.4cm}|C{2.3cm}|C{1.9cm}|C{2.9cm}|}
@@ -653,15 +619,48 @@ Nhóm thực hiện đối chiếu và chỉnh sửa lại $60$ claims tiếng V
 \end{tabularx}
 }\par\smallskip
 
-Hai kết luận quan trọng cho bài toán Cross-Lingual IR: (1) Chạy trực tiếp pipeline trên câu hỏi Tiếng Việt ($0.7258$) chỉ thấp hơn phương án dùng thêm mô hình dịch máy ($0.7303$) đúng $0.0045$ điểm, khẳng định tính khả thi của việc dùng chung một pipeline cho cả Tiếng Anh và Tiếng Việt; (2) Phần lớn khoảng cách $\sim 4.8$ điểm giữa \texttt{Direct VI$\to$EN} ($0.7258$) và \texttt{EN$\to$EN} ($0.7735$) thực chất đến từ nhiễu dịch máy tự động ($+3.12$ điểm được khôi phục ngay khi thuật ngữ tiếng Việt được viết chuẩn chuyên ngành).
+Hai kết luận quan trọng cho bài toán Cross-Lingual IR: (1) Chạy trực tiếp pipeline trên câu hỏi Tiếng Việt ($0.7258$) chỉ thấp hơn phương án dùng thêm mô hình dịch máy ($0.7303$) đúng $0.0045$ điểm (Bảng 5.5), khẳng định tính khả thi của việc dùng chung một pipeline cho cả Tiếng Anh và Tiếng Việt; (2) Phần lớn khoảng cách $\sim 4.8$ điểm giữa \texttt{Direct VI$\to$EN} ($0.7258$) và \texttt{EN$\to$EN} ($0.7735$) thực chất đến từ nhiễu dịch máy tự động ($+3.12$ điểm được khôi phục ngay khi thuật ngữ tiếng Việt được viết chuẩn chuyên ngành; Bảng 5.6).
+
+\subsection{Đánh giá tầng phân loại lập trường (\texttt{SUPPORT} / \texttt{CONTRADICT} / \texttt{NEI})}
+Trên toàn bộ $300$ truy vấn tập \texttt{allenai/scifact} \texttt{dev} ($124$ \texttt{SUPPORT}, $64$ \texttt{CONTRADICT}, $112$ \texttt{NEI}), nhóm đánh giá mô hình NLI đa ngôn ngữ \texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli-2mil7} theo hai kịch bản: Oracle (dùng câu bằng chứng hoặc abstract đích có sẵn) và End-to-End (dùng trực tiếp Top-1 abstract hoặc Top-3 câu bằng chứng trích xuất từ Stage 2--3 của pipeline). Để tránh rò rỉ dữ liệu, ngưỡng lọc độ liên quan $\tau^*$ được quét trên $809$ claims tập \texttt{train} ($\tau \in [0.0, 0.95]$), thu được $\tau^* = 0.95$ ($\mathrm{Macro\text{-}F1} = 0.6286$ trên \texttt{train}) và giữ cố định khi đánh giá trên \texttt{dev} cho cả Tiếng Anh và Tiếng Việt (Bảng 5.7 và Hình 10).
+
+\begin{center}\small\textbf{Bảng 5.7.} Kết quả phân loại lập trường Stage 4 (\texttt{mDeBERTa-v3} đa ngôn ngữ) trên \texttt{allenai/scifact} \texttt{dev}\end{center}
+\vspace{-0.2cm}
+\noindent{\footnotesize\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|c|c|}
+\hline
+\rowcolor{black!8} \textbf{Chế độ đánh giá (Stage 4)} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{F1-SUP} & \textbf{F1-CON} & \textbf{F1-NEI} & \textbf{$\tau$} & \textbf{Trễ (ms)} \\ \hline
+\texttt{Oracle Evidence (188, 2 lớp SUP/CON)} & \textbf{0.8032} & \textbf{0.7862} & 0.8465 & 0.7259 & --- & 0.00 & 3.95 \\ \hline
+\texttt{Oracle Gold Abstract (300, 3 lớp)} & 0.5633 & 0.5525 & 0.5897 & 0.4853 & 0.5826 & 0.00 & 3.95 \\ \hline
+\texttt{E2E Top-1 Abstract (EN, Zero-Shot)} & 0.5433 & 0.5291 & 0.5798 & 0.4412 & 0.5664 & 0.00 & 12.13 \\ \hline
+\texttt{E2E Top-3 Sent (EN, Zero-Shot)} & 0.5833 & 0.5698 & 0.6494 & 0.4885 & 0.5714 & 0.00 & 4.89 \\ \hline
+\texttt{E2E Top-1 Abstract + Gate (EN)} & 0.6100 & 0.5777 & 0.6147 & 0.4262 & \textbf{0.6923} & 0.95 & 12.13 \\ \hline
+\textbf{\texttt{E2E Top-3 Sent + Gate (EN)}} & \textbf{0.6433} & \textbf{0.6156} & \textbf{0.6667} & \textbf{0.4912} & 0.6889 & \textbf{0.95} & \textbf{4.89} \\ \hline
+\texttt{E2E Direct VI $\to$ EN (No Gate)} & 0.4933 & 0.4755 & 0.5747 & 0.3972 & 0.4545 & 0.00 & 12.13 \\ \hline
+\textbf{\texttt{E2E Direct VI $\to$ EN (+Gate)}} & \textbf{0.5867} & \textbf{0.5515} & \textbf{0.6161} & 0.3770 & \textbf{0.6614} & \textbf{0.95} & 12.13 \\ \hline
+\end{tabularx}
+}\par\smallskip
+
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=5.7cm,keepaspectratio]{figures/fig14_label_verification.png}
+\end{center}
+\vspace{-0.3cm}
+\begin{center}\small\itshape Hình 10  Hiệu năng phân loại lập trường Stage 4 và ma trận nhầm lẫn End-to-End trên 300 claims \texttt{dev}\end{center}
+
+Ba phát hiện nổi bật từ Bảng 5.7 và Hình 10:
+\begin{enumerate}
+  \item Vai trò quyết định của tầng truy xuất câu bằng chứng Stage 3 đối với Stage 4: Khi dùng Top-3 câu bằng chứng Stage 3 làm đầu vào thay vì cả abstract dài $\sim 200$ từ, hiệu năng End-to-End Zero-Shot tăng ngay $+4.00$ điểm Accuracy ($0.5433 \to 0.5833$) và $+4.07$ điểm Macro-F1 ($0.5291 \to 0.5698$), đồng thời giảm độ trễ NLI xuống $2.5\times$ ($12.13 \to 4.89\text{ ms/q}$). Việc loại bỏ các câu nền và phương pháp không liên quan giúp mô hình NLI tập trung trực tiếp vào mệnh đề kết luận của bài báo.
+  \item Hiệu quả của cổng lọc độ liên quan từ Stage 2 ($\tau^* = 0.95$): Kết hợp xác suất liên quan chuẩn hóa từ \texttt{Qwen3-Reranker-0.6B} nâng cấu hình \texttt{E2E Top-3 Sent} từ $0.5833 \to 0.6433$ Accuracy ($+6.00$ điểm) và $0.5698 \to 0.6156$ Macro-F1 ($+4.58$ điểm), kéo \texttt{F1-NEI} từ $0.5714 \to 0.6889$ ($93/112$ trường hợp \texttt{NEI} được nhận diện đúng). Kết quả này thậm chí vượt kịch bản \texttt{Oracle Gold Abstract} thuần Zero-Shot ($0.5633$ Acc) vì điểm reranker lọc hiệu quả các abstract trích dẫn không chứa bằng chứng.
+  \item Khả năng kiểm chứng trực tiếp Tiếng Việt $\to$ Tiếng Anh: Khi áp dụng cùng mô hình đa ngôn ngữ và cùng ngưỡng $\tau^* = 0.95$ lên truy vấn Tiếng Việt không qua dịch máy, \texttt{Direct VI $\to$ EN (+Gate)} đạt $0.5867$ Accuracy ($91.2\%$ so với Tiếng Anh) và $0.5515$ Macro-F1 ($+9.34$ điểm so với khi không có cổng lọc).
+\end{enumerate}
 
 % ============================================================
 % CHƯƠNG 6. PHÂN TÍCH LỖI VÀ MINH HỌA KẾT QUẢ TRUY VẤN
 % ============================================================
 \section{Phân tích lỗi và minh họa kết quả truy vấn}
 
-\subsection{Bảng phân loại lỗi định lượng (Quantitative Error Taxonomy)}
-Trên toàn bộ $300$ truy vấn tập \texttt{dev}, cấu hình \texttt{Hybrid RRF + Qwen3-Reranker ($N=50$)} đạt \textbf{Hit@1 = 204/300 (68.0\%)} và \textbf{Hit@10 = 267/300 (89.0\%)}. Trong \textbf{33 truy vấn ngoài Top-10} (gồm $17$ ca ở Rank 11--100 và $16$ ca ngoài Top-100), phân tích định lượng kết hợp siêu dữ liệu \texttt{allenai/scifact} chỉ ra phân bố nguyên nhân lỗi như Bảng 6.1:
+\subsection{Phân loại lỗi định lượng}
+Trên toàn bộ $300$ truy vấn tập \texttt{dev}, cấu hình \texttt{Hybrid RRF + Qwen3-Reranker ($N=50$)} đạt $\mathrm{Hit@1} = 204/300$ ($68.0\%$) và $\mathrm{Hit@10} = 267/300$ ($89.0\%$). Trong $33$ truy vấn ngoài Top-10 (gồm $17$ ca ở Rank 11--100 và $16$ ca ngoài Top-100), phân tích định lượng kết hợp siêu dữ liệu \texttt{allenai/scifact} chỉ ra phân bố nguyên nhân lỗi như Bảng 6.1:
 
 \begin{center}\small\textbf{Bảng 6.1.} Phân loại nguyên nhân lỗi trên $33$ truy vấn ngoài Top-10 (\texttt{allenai/scifact} \texttt{dev})\end{center}
 \vspace{-0.2cm}
@@ -669,11 +668,11 @@ Trên toàn bộ $300$ truy vấn tập \texttt{dev}, cấu hình \texttt{Hybrid
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.3cm}|C{1.15cm}|C{1.55cm}|C{1.55cm}|Y|}
 \hline
 \rowcolor{black!8} \textbf{Nhóm nguyên nhân lỗi} & \textbf{Số ca} & \textbf{\% / 33 lỗi} & \textbf{\% / 300} & \textbf{Bản chất kỹ thuật} \\ \hline
-\textbf{1. \texttt{NEI}} (Không có bằng chứng thật trong abstract) & \textbf{29} & \textbf{87.9\%} & 9.7\% & Abstract trích dẫn chỉ nhắc chung lĩnh vực, không chứng minh hay phủ nhận claim (độ trùng từ khóa TB chỉ $13.7\%$ ở nhóm missed) \\ \hline
-\textbf{2. Khoảng cách từ vựng nặng} ($\text{Overlap} < 25\%$) & \textbf{2} & \textbf{6.1\%} & 0.7\% & Claim viết trừu tượng so với thuật ngữ đo lường cụ thể trong abstract đích \\ \hline
-\textbf{3. Hồi quy Cross-Encoder} (\textit{Regression}) & \textbf{1} & \textbf{3.0\%} & 0.3\% & Tài liệu đúng đã nằm Top-10 ở Stage 1 nhưng bị đẩy xuống Rank 11--20 bởi bài cùng chủ đề \\ \hline
-\textbf{4. Cắt cụt Abstract dài} ($>350$ từ) & \textbf{1} & \textbf{3.0\%} & 0.3\% & Bằng chứng nằm ở phần cuối bài báo dài (VD $638$ từ), vượt giới hạn $512$ tokens \\ \hline
-\textbf{Tổng cộng ngoài Top-10} & \textbf{33} & \textbf{100.0\%} & \textbf{11.0\%} & \textbf{Trên 188 verifiable claims: chỉ lỗi 4 ca $\to$ Hit@10 = 97.9\%} \\ \hline
+1. \texttt{NEI} (không có bằng chứng trong abstract) & \textbf{29} & \textbf{87.9\%} & 9.7\% & Abstract trích dẫn chỉ nhắc chung lĩnh vực, không chứng minh hay phủ nhận claim (độ trùng từ khóa TB chỉ $13.7\%$ ở nhóm missed) \\ \hline
+2. Khoảng cách từ vựng nặng ($\text{Overlap} < 25\%$) & 2 & 6.1\% & 0.7\% & Claim viết trừu tượng so với thuật ngữ đo lường cụ thể trong abstract đích \\ \hline
+3. Hồi quy Cross-Encoder & 1 & 3.0\% & 0.3\% & Tài liệu đúng đã nằm Top-10 ở Stage 1 nhưng bị đẩy xuống Rank 11--20 bởi bài cùng chủ đề \\ \hline
+4. Cắt cụt Abstract dài ($>350$ từ) & 1 & 3.0\% & 0.3\% & Bằng chứng nằm ở phần cuối bài báo dài (VD $638$ từ), vượt giới hạn $512$ tokens \\ \hline
+\textbf{Tổng cộng ngoài Top-10} & \textbf{33} & \textbf{100.0\%} & \textbf{11.0\%} & Trên 188 verifiable claims: chỉ lỗi 4 ca ($\mathrm{Hit@10} = 97.9\%$) \\ \hline
 \end{tabularx}
 }\par\smallskip
 
@@ -681,63 +680,49 @@ Trên toàn bộ $300$ truy vấn tập \texttt{dev}, cấu hình \texttt{Hybrid
 \includegraphics[width=0.80\linewidth,height=5.5cm,keepaspectratio]{figures/fig5_error_breakdown.png}
 \end{center}
 \vspace{-0.3cm}
-\begin{center}\small\itshape Hình 10  Phân bố lỗi theo độ trùng lặp từ khóa và so sánh Thắng/Thua giữa các tầng\end{center}
+\begin{center}\small\itshape Hình 11  Phân bố lỗi theo độ trùng lặp từ khóa và so sánh Thắng/Thua giữa các tầng\end{center}
 
 \begin{center}
 \includegraphics[width=0.84\linewidth,height=5.6cm,keepaspectratio]{figures/fig12_translate_test_and_errors.png}
 \end{center}
 \vspace{-0.3cm}
-\begin{center}\small\itshape Hình 11  Tổng hợp Translate-Test $\text{VI}\to\text{EN}$, hiệu đính y sinh và phân loại lỗi định lượng\end{center}
+\begin{center}\small\itshape Hình 12  Tổng hợp Translate-Test $\text{VI}\to\text{EN}$, hiệu đính y sinh và phân loại lỗi định lượng\end{center}
 
-\subsection{Phân tích các case study tiêu biểu}
-Để làm rõ cơ chế hoạt động và giới hạn của từng thành phần, Bảng 6.2 tổng hợp 6 trường hợp điển hình trích xuất trực tiếp từ tập \texttt{allenai/scifact} \texttt{dev}:
+\subsection{Minh họa kết quả truy vấn và kiểm chứng thực tế}
+Thông qua notebook demo tương tác chạy trên Google Colab hoặc Kaggle, người dùng có thể nhập trực tiếp bất kỳ phát biểu khoa học nào bằng Tiếng Anh hoặc Tiếng Việt để đối chiếu xếp hạng giữa các tầng (\texttt{BM25}, \texttt{Dense}, \texttt{Hybrid}, \texttt{Hybrid + Qwen3-Reranker}), trích xuất tự động Top câu bằng chứng (Stage 3) và nhận phán quyết lập trường \texttt{SUPPORT}, \texttt{CONTRADICT} hoặc \texttt{NEI} kèm phân bố xác suất (Stage 4).
 
-\begin{center}\small\textbf{Bảng 6.2.} Phân tích 6 case study tiêu biểu trên tập \texttt{allenai/scifact} \texttt{dev}\end{center}
-\vspace{-0.2cm}
-\noindent{\footnotesize
-\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{5.5cm}|C{2.1cm}|Y|}
-\hline
-\rowcolor{black!8} \textbf{ID \& Nhãn} & \textbf{Nội dung Claim \& Gold Abstract} & \textbf{Rank (BM25 / Dense / Hyb / RR)} & \textbf{Phân tích cơ chế \& Bài học} \\ \hline
-\textbf{\texttt{Q1}} (\texttt{NEI}) & \textit{``0-dimensional biomaterials show inductive properties.''} $\to$ Gold \texttt{31715818}: \textit{New opportunities: the use of nanotechnologies to manipulate and track stem cells} (overlap $0.00$) & 999 / 999 / 999 / 999 & \textbf{Lỗi đặc trưng nhóm NEI:} Abstract không chứa \textit{``0-dimensional''} hay \textit{``inductive''} và không có câu bằng chứng. Top-1 trả về có điểm tin cậy rất thấp ($0.0575$). \\ \hline
-\textbf{\texttt{Q1200}} (\texttt{SUP}) & \textit{``The binding orientation of the ML-SA1 activator at hTRPML2 is different from\dots{} hTRPML1.''} $\to$ Gold \texttt{3441524}: \textit{Human TRPML1 channel structures\dots} (overlap $0.22$) & 999 / 1 / 14 / 1 & \textbf{Dense + Reranker bù đắp cho BM25:} BM25 bỏ sót do lệch ký hiệu \texttt{hTRPML1} vs \texttt{Human TRPML1}. Dense đưa lên \textbf{\#1}, Hybrid bị kéo xuống \#14, sau đó \textbf{Qwen3-Reranker đưa về \#1} ($0.8706$). \\ \hline
-\textbf{\texttt{Q660}} (\texttt{SUP}) & \textit{``Ivermectin is used to treat onchocerciasis.''} $\to$ Gold \texttt{1215116}: \textit{``Rapid-Impact Interventions'': Integrated Control for Africa's Neglected Tropical Diseases} (overlap $0.25$) & 1 / 36 / 1 / 1 & \textbf{BM25 cứu Dense nhờ thực thể hiếm:} Tiêu đề mang tính khái quát nên Dense xếp \#36, nhưng \textbf{BM25} bắt chính xác 2 thực thể hiếm \texttt{ivermectin} + \texttt{onchocerciasis} đưa lên \textbf{\#1}, giúp Hybrid và Reranker giữ vững \textbf{\#1}. \\ \hline
-\textbf{\texttt{Q239}} (\texttt{SUP}) & \textit{``Cellular aging closely links to an older appearance.''} $\to$ Gold \texttt{14079881}: \textit{Perceived age as clinically useful biomarker of ageing: cohort study} (overlap $0.17$) & 999 / 7 / 50 / 13 & \textbf{Khoảng cách từ vựng nặng:} \textit{``older appearance''} được viết là \textit{``perceived age''} trong abstract đích. Reranker ưu tiên bài \texttt{19343151} vì khớp sát cụm \textit{``cellular aging''}. \\ \hline
-\textbf{\texttt{Q475}} (\texttt{SUP}) & \textit{``Glycolysis is one of the primary glycometabolic pathways in cells.''} $\to$ Gold \texttt{18678095}: \textit{Vesicular Glycolysis Provides On-Board Energy for Fast Axonal Transport} (overlap $0.17$) & 10 / 27 / 10 / 16 & \textbf{Hồi quy Cross-Encoder:} Hybrid giữ tài liệu ở \#10, nhưng Cross-Encoder đẩy bài \texttt{8724666} lên \#1 và đẩy bài đích xuống \#16 do tiêu đề bài đích thiên về vận chuyển sợi trục thần kinh. \\ \hline
-\textbf{\texttt{Q1110}} (\texttt{CON}) & \textit{``Suboptimal nutrition is not predictive of chronic disease''} $\to$ Gold \texttt{13770184}: \textit{Global Burden of Disease Study 2015} ($638$ từ, overlap $0.17$) & 999 / 999 / 999 / 999 & \textbf{Giới hạn độ dài (Truncation):} Abstract dài $638$ từ ($\sim 850$ tokens) bị cắt bỏ phần kết quả phía sau ở ngưỡng $512\text{--}640$ tokens, cần chia đoạn (\textit{passage chunking}) ở phiên bản tới. \\ \hline
-\end{tabularx}
-}\par\smallskip
-
-\subsection{Minh họa kết quả truy vấn thực tế}
-Thông qua notebook demo tương tác chạy trên \textbf{Google Colab / Kaggle}, người dùng có thể nhập trực tiếp bất kỳ phát biểu khoa học nào bằng Tiếng Anh hoặc Tiếng Việt để đối chiếu xếp hạng giữa các tầng (\texttt{BM25} vs \texttt{Dense} vs \texttt{Hybrid} vs \texttt{Hybrid + Qwen3-Reranker}) và trích xuất tự động Top câu bằng chứng (Stage 3).
-
-\taskpart{Ví dụ 1 --- Truy vấn Tiếng Anh thực tế}
+\taskpart{Ví dụ 1 --- Truy vấn Tiếng Anh thực tế (phán quyết \texttt{CONTRADICT})}
 \begin{itemize}
-  \item \textbf{Truy vấn:} \textit{``High-dose folic acid and vitamin B12 supplementation does not affect progression of chronic kidney disease.''}
-  \item \textbf{Kết quả Top-1 (\texttt{Hybrid + Qwen3-Reranker}):} \texttt{Doc 33409100} --- \textit{Effect of B-vitamin therapy on progression of diabetic nephropathy: a randomized controlled trial.} (\texttt{Rerank Score = 0.9994}).
-  \item \textbf{Câu bằng chứng trích xuất tự động (Stage 3):}
+  \item Truy vấn: \textit{``ALDH1 expression is associated with better breast cancer outcomes.''}
+  \item Kết quả Top-1 (\texttt{Hybrid + Qwen3-Reranker}): \texttt{Doc 45638119} --- \textit{ALDH1 is a marker of normal and malignant human mammary stem cells and a predictor of poor clinical outcome.} (\texttt{Rerank Score = 0.9979}).
+  \item Câu bằng chứng trích xuất tự động (Stage 3):
   \begin{enumerate}
-    \item \texttt{[0.998]} \textit{``OBJECTIVE: To determine whether B-vitamin therapy can slow progression of diabetic nephropathy and prevent vascular complications.''}
-    \item \texttt{[0.995]} \textit{``CONCLUSION: Among patients with diabetic nephropathy, high doses of B vitamins compared with placebo resulted in a greater decrease in GFR and an increase in vascular events.''} $\to$ Trực tiếp cung cấp bằng chứng lâm sàng phản bác phát biểu.
+    \item \texttt{[0.999]} \textit{``In a series of 577 breast carcinomas, expression of ALDH1 detected by immunostaining correlated with poor prognosis.''}
+    \item \texttt{[0.998]} \textit{``In breast carcinomas, high ALDH activity identifies the tumorigenic cell fraction, capable of self-renewal and of generating tumors that recapitulate the heterogeneity of the parental tumor.''}
   \end{enumerate}
+  \item Phán quyết lập trường (Stage 4 --- \texttt{mDeBERTa-v3} NLI): \texttt{CONTRADICT} (độ tin cậy $99.83\%$; $P(\texttt{SUP}) = 0.0001$, $P(\texttt{CON}) = 0.9983$, $P(\texttt{NEI}) = 0.0016$).
 \end{itemize}
 
-\taskpart{Ví dụ 2 --- Truy vấn Tiếng Việt trực tiếp trên Corpus Tiếng Anh}
+\taskpart{Ví dụ 2 --- Truy vấn Tiếng Việt trực tiếp trên Corpus Tiếng Anh (phán quyết \texttt{SUPPORT})}
 \begin{itemize}
-  \item \textbf{Truy vấn Tiếng Việt:} \textit{``Điều trị bằng tamoxifen trong 10 năm giúp giảm tỷ lệ tái phát ung thư vú hiệu quả hơn so với chỉ dùng trong 5 năm.''}
-  \item \textbf{So sánh xếp hạng tài liệu đích \texttt{Doc 24341590}} (\textit{Long-term effects of continuing adjuvant tamoxifen to 10 years versus stopping at 5 years\dots}, thử nghiệm ATLAS trên \textit{The Lancet}):
-  \begin{itemize}
-    \item \texttt{BM25}: \textbf{Rank \#21} (chỉ khớp đúng từ khóa \texttt{tamoxifen}, xếp sau $20$ bài báo khác có tần suất xuất hiện từ \texttt{tamoxifen} cao hơn).
-    \item \texttt{Dense (Qwen3-Embedding)}: \textbf{Rank \#1} ($\text{cosine} = 0.742$).
-    \item \texttt{Hybrid + Qwen3-Reranker}: \textbf{Rank \#1} ($\text{score} = 0.9997$), thời gian phản hồi thực tế $\sim 0.9\text{ s}$.
-  \end{itemize}
-  \item \textbf{Câu bằng chứng trích xuất tự động (Stage 3):}
+  \item Truy vấn Tiếng Việt: \textit{``Điều trị bằng tamoxifen trong 10 năm giúp giảm tỷ lệ tái phát ung thư vú hiệu quả hơn so với chỉ dùng trong 5 năm.''}
+  \item Kết quả Top-1 (\texttt{Hybrid + Qwen3-Reranker}): \texttt{Doc 12438901} --- \textit{Long-term effects of continuing adjuvant tamoxifen to 10 years versus stopping at 5 years after diagnosis of oestrogen receptor-positive breast cancer: ATLAS, a randomised trial} (\texttt{Rerank Score = 0.9984}, phản hồi $\sim 0.9\text{ s}$; trong khi \texttt{BM25} chỉ khớp riêng từ khóa \texttt{tamoxifen}).
+  \item Câu bằng chứng trích xuất tự động (Stage 3):
   \begin{enumerate}
     \item \texttt{[0.999]} \textit{``Allocation to continue tamoxifen to 10 years reduced the risk of breast cancer recurrence (617 recurrences in 3428 women allocated to continue vs 711 in 3418 controls, p=0.002)\dots''}
     \item \texttt{[0.996]} \textit{``INTERPRETATION: For women with ER-positive disease, continuing tamoxifen to 10 years rather than stopping at 5 years produces a further reduction in recurrence and mortality, particularly after year 10.''}
   \end{enumerate}
+  \item Phán quyết lập trường trực tiếp $\text{VI} \to \text{EN}$ (Stage 4): \texttt{SUPPORT} (độ tin cậy $77.83\%$; $P(\texttt{SUP}) = 0.7783$, $P(\texttt{CON}) = 0.0011$, $P(\texttt{NEI}) = 0.2206$ --- tăng so với $63.23\%$ khi dùng cả abstract).
 \end{itemize}
 
-Hai ví dụ trên minh họa trực quan cách pipeline thực hiện truy xuất từ câu hỏi tự nhiên (kể cả bằng tiếng Việt) tới đúng bài báo đích và câu kết quả lâm sàng nằm sâu trong abstract tiếng Anh.
+\taskpart{Ví dụ 3 --- Truy vấn thiếu bằng chứng trong kho (phán quyết \texttt{NEI})}
+\begin{itemize}
+  \item Truy vấn: \textit{``0-dimensional biomaterials show inductive properties.''}
+  \item Kết quả Top-1 (\texttt{Hybrid + Qwen3-Reranker}): \texttt{Doc 4346436} --- \textit{Nonlinear Elasticity in Biological Gels} (\texttt{Rerank Score = 0.0583} $< \tau^* = 0.95$).
+  \item Phán quyết lập trường (Stage 4): \texttt{NEI} (độ tin cậy $94.17\%$; đồng thuận cả ở cổng lọc độ liên quan Stage 2 lẫn xác suất NLI $P(\texttt{NEI}) = 0.8440$).
+\end{itemize}
+
+Ba ví dụ trên minh họa trọn vẹn khả năng của pipeline từ truy vấn tự nhiên (cả tiếng Anh và tiếng Việt) đến trích xuất đúng câu bằng chứng và đưa ra phán quyết lập trường tương ứng cho đủ 3 lớp \texttt{CONTRADICT}, \texttt{SUPPORT} và \texttt{NEI}.
 
 % ============================================================
 % CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
@@ -745,26 +730,20 @@ Hai ví dụ trên minh họa trực quan cách pipeline thực hiện truy xu�
 \section{Kết luận và hướng phát triển}
 
 \subsection{Tổng kết}
-Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán \textbf{truy xuất thông tin khoa học đa giai đoạn} trên bộ dữ liệu \texttt{allenai/scifact}. Các kết quả chính đạt được bao gồm:
+Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, thí nghiệm ablation và phân tích lỗi cho bài toán truy xuất thông tin khoa học đa giai đoạn trên bộ dữ liệu \texttt{allenai/scifact}. Các kết quả chính đạt được bao gồm:
 \begin{enumerate}
-  \item \textbf{Xây dựng và đánh giá pipeline truy xuất thống nhất 3 tầng:} Kết hợp \texttt{Okapi BM25} (tiền xử lý chuyên biệt cho văn bản khoa học), \texttt{Qwen3-Embedding-0.6B} qua Hybrid Fusion (\texttt{RRF} / \texttt{Linear Z-Score}) và \texttt{Qwen3-Reranker-0.6B} cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3). Pipeline đạt \textbf{nDCG@10 = 0.7753}, \textbf{Recall@10 = 0.8952} trên \texttt{allenai/scifact} \texttt{dev} ($+0.1045$ điểm so với BM25 cơ sở, $p < 10^{-7}$), và đạt \textbf{nDCG@10 = 0.9057} (\textbf{Hit@10 = 97.9\%}) trên $188$ claims có bằng chứng.
-  \item \textbf{Phân tích theo cấu trúc nhãn của \texttt{allenai/scifact}:} Làm rõ định lượng khoảng cách hiệu năng giữa \texttt{SUPPORT} ($0.9198$), \texttt{CONTRADICT} ($0.8785$ --- nơi truy xuất ngữ nghĩa cao hơn BM25 gần $+15$ điểm) và \texttt{NEI} ($0.5564$ --- chiếm $87.9\%$ lỗi ngoài Top-10 và $93.8\%$ ca bỏ sót ngoài Top-100); đồng thời đạt \textbf{Sent nDCG@5 = 0.6794} (E2E Top-10) và \textbf{0.7854} (Oracle) ở bài toán truy xuất mức câu.
-  \item \textbf{Đánh giá tính tổng quát trên 3 bộ dữ liệu chuẩn:} Giữ nguyên nhất quán thứ tự hiệu năng $\text{BM25} < \text{Dense} < \text{Hybrid Linear} < \text{Hybrid + Qwen3-Reranker}$ trên \texttt{SciFact-Full} ($1{,}109$ claims, $0.7735$; ổn định qua 5-Fold CV với $\alpha^* = 0.6$ trên $5/5$ fold), \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$ ($0.3867$, $+8.14$ điểm) và \texttt{BEIR SCIDOCS} ($25{,}657$ docs / $1{,}000$ queries, $0.2046$, $+36\%$ vs BM25).
-  \item \textbf{Hỗ trợ liền mạch truy vấn $\text{VI} \to \text{EN}$ trên cùng pipeline:} \texttt{Direct VI $\to$ EN} đạt \textbf{0.7258} (giữ $93.8\%$ hiệu năng tiếng Anh, gần ngang phương pháp dịch máy $0.7303$ mà không cần tầng dịch) và tăng thêm \textbf{+3.12 điểm} ($0.7917$) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác.
+  \item Xây dựng và đánh giá pipeline thống nhất 4 tầng: kết hợp \texttt{Okapi BM25} (tiền xử lý chuyên biệt cho văn bản khoa học), \texttt{Qwen3-Embedding-0.6B} qua Hybrid Fusion (\texttt{RRF} và \texttt{Linear Z-Score}), \texttt{Qwen3-Reranker-0.6B} cho cả tầng Abstract (Stage 2) lẫn tầng Câu bằng chứng (Stage 3), và \texttt{mDeBERTa-v3} NLI đa ngôn ngữ ở tầng kiểm chứng lập trường (Stage 4). Pipeline đạt $\mathrm{nDCG@10} = 0.7753$, $\mathrm{Recall@10} = 0.8952$ trên \texttt{allenai/scifact} \texttt{dev} ($+0.1045$ điểm so với BM25 cơ sở, $p < 10^{-7}$; Bảng 5.1), và đạt $\mathrm{nDCG@10} = 0.9057$ ($\mathrm{Hit@10} = 97.9\%$) trên $188$ claims có bằng chứng (Bảng 5.2).
+  \item Phân tích theo cấu trúc nhãn của \texttt{allenai/scifact}: làm rõ định lượng khoảng cách hiệu năng giữa \texttt{SUPPORT} ($0.9198$), \texttt{CONTRADICT} ($0.8785$, nơi truy xuất ngữ nghĩa cao hơn BM25 gần $+15$ điểm) và \texttt{NEI} ($0.5564$; Bảng 5.2), đồng thời chỉ ra nhóm \texttt{NEI} chiếm $87.9\%$ lỗi ngoài Top-10 và $93.8\%$ ca bỏ sót ngoài Top-100 (Bảng 6.1); ở bài toán truy xuất mức câu đạt $\mathrm{Sent\ nDCG@5} = 0.6794$ (E2E Top-10) và $0.7854$ (Oracle; Bảng 5.3).
+  \item Đánh giá tính tổng quát trên 3 bộ dữ liệu chuẩn (Bảng 4.1 và Bảng 5.4): giữ nguyên nhất quán thứ tự hiệu năng $\text{BM25} < \text{Dense} < \text{Hybrid Linear} < \text{Hybrid + Qwen3-Reranker}$ trên \texttt{SciFact-Full} ($1{,}109$ claims, $0.7735$; ổn định qua 5-Fold CV với $\alpha^* = 0.6$ trên $5/5$ fold), \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$ ($0.3867$, $+8.14$ điểm) và \texttt{BEIR SCIDOCS} ($25{,}657$ docs / $1{,}000$ queries, $0.2046$, $+36\%$ so với BM25).
+  \item Hỗ trợ liền mạch truy vấn $\text{VI} \to \text{EN}$ trên cùng pipeline: \texttt{Direct VI $\to$ EN} đạt $0.7258$ (giữ $93.8\%$ hiệu năng tiếng Anh, gần ngang phương pháp dịch máy $0.7303$ mà không cần tầng dịch; Bảng 5.5) và tăng thêm $+3.12$ điểm ($0.7917$) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác (Bảng 5.6).
+  \item Hoàn thiện tầng phân loại lập trường kiểm chứng (Stage 4): \texttt{mDeBERTa-v3} đa ngôn ngữ đạt $\mathrm{Accuracy} = 80.32\%$ (Oracle 2 lớp), $64.33\%$ ($\mathrm{Macro\text{-}F1} = 0.6156$) ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan $\tau^* = 0.95$, và $58.67\%$ trực tiếp trên truy vấn Tiếng Việt với độ trễ chỉ $4.89\text{ ms/q}$ (Bảng 5.7).
 \end{enumerate}
 
 \subsection{Hạn chế hiện tại}
 \begin{enumerate}
-  \item \textbf{Đánh đổi độ trễ ở tầng Cross-Encoder khi $N = 50$:} \texttt{Qwen3-Reranker-0.6B} cần $\sim 0.85\text{ s}$ tại $N=20$ và $\sim 2.09\text{ s}$ tại $N=50$ mỗi truy vấn --- lớn hơn nhiều so với tầng Bi-Encoder ($1\text{--}4\text{ ms/q}$).
-  \item \textbf{Xử lý tài liệu quá dài ($> 512$ tokens):} Khoảng $0.7\%\text{--}5.5\%$ abstract dài trên $350\text{--}500$ từ (như trường hợp \texttt{Q1110} dài $638$ từ) vẫn có nguy cơ bị cắt mất phần kết luận cuối văn bản.
-  \item \textbf{Chưa tích hợp tầng phân loại lập trường (Stance Verification):} Pipeline hiện dừng ở bước truy xuất đúng tài liệu và đúng câu bằng chứng, chưa dự đoán nhãn phán quyết cuối cùng (\texttt{SUPPORT} / \texttt{CONTRADICT} / \texttt{NEI}).
-\end{enumerate}
-
-\subsection{Hướng phát triển tương lai}
-\begin{enumerate}
-  \item \textbf{Mở rộng đánh giá lên bộ dữ liệu \texttt{SciFact-Open} ($500\text{K}$ abstracts) kết hợp chỉ mục xấp xỉ HNSW:} Đánh giá pipeline trên bộ benchmark \texttt{SciFact-Open} [2] gồm $500{,}000$ abstracts y sinh có nhãn đánh giá lại từ chuyên gia (tránh lỗi thiếu nhãn \textit{unjudged positives}), đồng thời ứng dụng chỉ mục đồ thị FAISS HNSW [10] để giữ độ trễ Stage 1 ở mức vài mili-giây.
-  \item \textbf{Chưng cất tri thức (Cross-Encoder $\to$ Bi-Encoder Distillation) \& tối ưu suy luận:} Dùng điểm mềm từ \texttt{Qwen3-Reranker-0.6B} chưng cất sang Bi-Encoder nhằm đạt tốc độ suy luận vài mili-giây mỗi truy vấn mà vẫn duy trì chất lượng xếp hạng sát tầng Cross-Encoder.
-  \item \textbf{Chia đoạn trượt (\textit{Passage Chunking}) và kết nối chuỗi kiểm chứng khoa học hoàn chỉnh:} Áp dụng cửa sổ trượt theo đoạn/câu có chồng lấn (\texttt{MaxP}) để loại bỏ lỗi cắt cụt ở các bài báo dài ($>512$ tokens), đồng thời nối đầu ra câu bằng chứng Tầng 3 vào mô hình phân loại lập trường (\texttt{SUPPORT} / \texttt{CONTRADICT} / \texttt{NEI}).
+  \item Đánh đổi độ trễ ở tầng Cross-Encoder khi $N = 50$: \texttt{Qwen3-Reranker-0.6B} cần $\sim 0.85\text{ s}$ tại $N=20$ và $\sim 2.09\text{ s}$ tại $N=50$ mỗi truy vấn, lớn hơn nhiều so với tầng Bi-Encoder ($4.0\text{ ms/q}$; Bảng 5.1).
+  \item Xử lý tài liệu quá dài ($> 512$ tokens): khoảng $0.7\%\text{--}5.5\%$ abstract dài trên $350\text{--}500$ từ (xem Bảng 4.1 và Bảng 4.2; chẳng hạn các bài dài trên $600$ từ) vẫn có nguy cơ bị cắt mất phần kết luận cuối văn bản.
+  \item Giới hạn của NLI Zero-Shot trên lớp phản bác tinh vi: dù đạt $80.32\%$ trên 2 lớp Oracle và $64.33\%$ End-to-End 3 lớp (Bảng 5.7), điểm $\mathrm{F1\text{-}CONTRADICT}$ ($0.4912$) vẫn thấp hơn $\mathrm{F1\text{-}SUPPORT}$ ($0.6667$) do nhiều phát biểu y sinh phản bác dựa trên định lượng hoặc cơ chế sinh học gián tiếp; hướng cải thiện tự nhiên là tinh chỉnh nhẹ mô hình NLI trên tập huấn luyện chuyên miền y sinh.
 \end{enumerate}
 
 % ============================================================
@@ -797,5 +776,7 @@ Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, 
 [11] Lavrenko, V., \& Croft, W. B. (2001). \textit{Relevance-Based Language Models (RM3)}. Proceedings of ACM SIGIR 2001, pp. 120--127.
 
 [12] NLLB Team, Costa-juss\`a, M. R., Cross, J., \c{C}elebi, O., et al. (2022). \textit{No Language Left Behind: Scaling Human-Centered Machine Translation}. arXiv preprint arXiv:2207.04672.
+
+[13] Laurer, M., van Atteveldt, W., Casas, A., \& Welbers, K. (2024). \textit{Less Annotating, More Classifying: Addressing the Data Scarcity Issue of Supervised Machine Learning with Deep Transfer Learning and BERT-NLI}. Political Analysis, 32(1), 84--100. Model: \url{https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7}.
 
 \end{document}
