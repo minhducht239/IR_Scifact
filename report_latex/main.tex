@@ -122,7 +122,7 @@ Hệ thống là một pipeline thống nhất 4 tầng kết hợp \texttt{Okap
   \item Ở tầng truy xuất mức câu bằng chứng, \texttt{Qwen3-Reranker-0.6B} đạt $\mathrm{Sent\ nDCG@5} = 0.7854$ (Oracle) và $0.6794$ (End-to-End Top-10 abstracts, $\mathrm{Recall@5} = 0.7483$, $\mathrm{MRR@10} = 0.7285$; Bảng 5.3).
   \item Pipeline tổng quát hóa nhất quán theo chế độ Zero-Shot trên cả 3 bộ dữ liệu khoa học chuẩn nguyên bản (Bảng 4.1 và Bảng 5.4): \texttt{SciFact-Full} ($1{,}109$ claims, $0.7735$; ổn định qua 5-Fold CV), \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$ ($3{,}633$ docs / $323$ queries, $0.3867$, $+8.14$ điểm so với BM25) và \texttt{BEIR SCIDOCS} ($25{,}657$ docs / $1{,}000$ queries, $0.2046$, $+36.0\%$ so với BM25).
   \item Với truy vấn Tiếng Việt $\to$ Corpus Tiếng Anh, chạy trực tiếp pipeline trên (\texttt{Direct VI} $\to$ \texttt{EN}) đạt $\mathrm{nDCG@10} = 0.7258$ (giữ $93.8\%$ hiệu năng tiếng Anh, sát mốc dịch máy $0.7303$ mà không cần mô hình dịch; Bảng 5.5), và việc hiệu đính thuật ngữ y sinh tiếng Việt tăng thêm $+3.12$ điểm ($0.7605 \to 0.7917$; Bảng 5.6).
-  \item Ở tầng phân loại lập trường (Stage 4), mô hình NLI đa ngôn ngữ đạt $\mathrm{Accuracy} = 80.32\%$ ($\mathrm{Macro\text{-}F1} = 0.7862$) trên $188$ claims có câu bằng chứng Oracle (2 lớp \texttt{SUPPORT}/\texttt{CONTRADICT}), đạt $\mathrm{Accuracy} = 64.33\%$ ($\mathrm{Macro\text{-}F1} = 0.6156$) ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan ($\tau^* = 0.95$ chọn trên \texttt{train}), và đạt $\mathrm{Accuracy} = 58.67\%$ trực tiếp trên truy vấn Tiếng Việt với độ trễ chỉ $4.89\text{ ms/q}$ (Bảng 5.7).
+  \item Ở tầng phân loại lập trường (Stage 4), mô hình NLI đa ngôn ngữ đạt $\mathrm{Accuracy} = 80.32\%$ ($\mathrm{Macro\text{-}F1} = 0.7862$) trên $188$ claims có câu bằng chứng Oracle (2 lớp \texttt{SUPPORT}/\texttt{CONTRADICT}), đạt $\mathrm{Accuracy} = 64.33\%$ ($\mathrm{Macro\text{-}F1} = 0.6156$) ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan ($\tau^* = 0.95$ chọn trên \texttt{train}), và đạt $\mathrm{Accuracy} = 58.67\%$ ($\mathrm{Macro\text{-}F1} = 0.5515$) trực tiếp trên truy vấn Tiếng Việt (Bảng 5.7).
 \end{enumerate}
 
 % ============================================================
@@ -313,7 +313,7 @@ Toàn bộ các thực nghiệm sử dụng chuẩn tính toán TREC/BEIR [5]:
 \textbf{Stage 1a} (Sparse) & \texttt{Okapi BM25} (chuẩn hóa y sinh) & Xác suất TF-IDF, chỉ mục ngược & Từ vựng mở & Khớp chính xác tên gene, mã protein, hoạt chất, từ viết tắt hiếm ($0.12\text{ ms/q}$, Bảng 5.1) \\ \hline
 \textbf{Stage 1b} (Dense) & \texttt{Qwen/}\allowbreak\texttt{Qwen3-Embedding-0.6B} & Qwen3 Decoder-only ($\sim 0.6\text{B}$) & Vector $1{,}024\text{d}$ / $512\text{ tok}$ & Biểu diễn ngữ nghĩa theo chỉ dẫn, xử lý paraphrase và đa ngôn ngữ ($100+$ ngôn ngữ) \\ \hline
 \textbf{Stage 2 \& 3} (Reranker) & \texttt{Qwen/}\allowbreak\texttt{Qwen3-Reranker-0.6B} & Qwen3 Causal LM ($\sim 0.6\text{B}$) & Yes/No / $640\text{ tok}$ & Tương tác chéo toàn chuỗi xếp hạng lại Top-$N$ abstract (Stage 2) và câu bằng chứng (Stage 3) \\ \hline
-\textbf{Stage 4} (Verifier) & \texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli} & DeBERTa-v3 Encoder ($\sim 278\text{M}$) & 3 lớp NLI / $512\text{ tok}$ & Phân loại lập trường \texttt{SUPPORT}/\texttt{CONTRADICT}/\texttt{NEI} cho cả EN và VI ($4.89\text{ ms/q}$, Bảng 5.7) \\ \hline
+\textbf{Stage 4} (Verifier) & \texttt{mDeBERTa-v3-base-}\allowbreak\texttt{xnli-multilingual-nli} & DeBERTa-v3 Encoder ($\sim 278\text{M}$) & 3 lớp NLI / $512\text{ tok}$ & Phân loại lập trường \texttt{SUPPORT}/\texttt{CONTRADICT}/\texttt{NEI} cho cả EN và VI (Bảng 5.7) \\ \hline
 \end{tabularx}
 }\par\smallskip
 
@@ -354,7 +354,7 @@ Do \texttt{Qwen3-Reranker-0.6B} chỉ được tối ưu cho tín hiệu liên q
 \begin{itemize}
   \item Phân biệt trực tiếp quan hệ kéo theo (\texttt{entailment} $\to$ \texttt{SUPPORT}), mâu thuẫn (\texttt{contradiction} $\to$ \texttt{CONTRADICT}) và trung tính (\texttt{neutral} $\to$ \texttt{NEI}) theo chế độ Zero-Shot mà không cần huấn luyện lại trên nhãn \texttt{allenai/scifact}.
   \item Hỗ trợ liền mạch truy vấn chéo ngôn ngữ: có thể nhận trực tiếp câu bằng chứng tiếng Anh làm tiền đề và câu claim tiếng Việt làm giả thuyết.
-  \item Rất gọn nhẹ về chi phí tính toán: chỉ bổ sung $4.89\text{ ms/truy vấn}$ khi chạy trên Top-3 câu bằng chứng Stage 3 (xem Bảng 5.7), phù hợp triển khai cùng lúc với cặp Qwen3 trên GPU T4 của Google Colab hoặc Kaggle.
+  \item Quy mô gọn nhẹ ($\sim 278\text{M}$ tham số), nhận đầu vào cô đọng gồm Top-3 câu bằng chứng từ Stage 3 thay vì toàn bộ abstract.
 \end{itemize}
 
 % ============================================================
@@ -419,7 +419,7 @@ Thuật ngữ đặc thù y sinh & \textbf{93.6\%} có dấu gạch nối (\text
 % ============================================================
 \section{Kết quả thực nghiệm}
 
-Tất cả thực nghiệm dưới đây được thực hiện theo giao thức tách dữ liệu chuẩn nhằm tránh rò rỉ dữ liệu: các siêu tham số của pipeline ($\alpha$ của Linear Fusion, $k_1/b/\mathrm{title\_boost}$ của BM25) đều được tinh chỉnh riêng trên tập \texttt{train} ($809$ claims) hoặc qua 5-Fold Cross-Validation trước khi đánh giá cố định trên tập \texttt{allenai/scifact} \texttt{dev} ($300$ claims). Độ trễ truy vấn trong các bảng được đo trực tiếp trên GPU đơn (tương đương môi trường GPU T4/RTX trên Google Colab hoặc Kaggle).
+Tất cả thực nghiệm dưới đây được thực hiện theo giao thức tách dữ liệu chuẩn nhằm tránh rò rỉ dữ liệu: các siêu tham số của pipeline ($\alpha$ của Linear Fusion, $k_1/b/\mathrm{title\_boost}$ của BM25) đều được tinh chỉnh riêng trên tập \texttt{train} ($809$ claims) hoặc qua 5-Fold Cross-Validation trước khi đánh giá cố định trên tập \texttt{allenai/scifact} \texttt{dev} ($300$ claims). Độ trễ truy vấn ở Bảng 5.1 được đo thống nhất trên cùng một GPU đơn (NVIDIA RTX 4060, FP16); các độ đo chất lượng (\texttt{nDCG@10}, \texttt{Recall@k}, \texttt{MRR}, \texttt{MAP}, \texttt{Accuracy}, \texttt{Macro-F1}) độc lập với phần cứng thực thi.
 
 \subsection{Đánh giá tổng thể và từng thành phần của pipeline (EN \texorpdfstring{$\to$}{->} EN)}
 Bảng 5.1 định lượng đóng góp từng bước của pipeline thống nhất (\texttt{BM25} $\to$ \texttt{Dense Qwen3} $\to$ \texttt{Hybrid Fusion} $\to$ \texttt{Qwen3-Reranker-0.6B}) trên \texttt{allenai/scifact} \texttt{dev} ($300$ claims, ground truth \texttt{cited\_doc\_ids}, chuẩn BEIR).
@@ -626,18 +626,18 @@ Trên toàn bộ $300$ truy vấn tập \texttt{allenai/scifact} \texttt{dev} ($
 
 \begin{center}\small\textbf{Bảng 5.7.} Kết quả phân loại lập trường Stage 4 (\texttt{mDeBERTa-v3} đa ngôn ngữ) trên \texttt{allenai/scifact} \texttt{dev}\end{center}
 \vspace{-0.2cm}
-\noindent{\footnotesize\setlength{\tabcolsep}{3.0pt}
-\begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|c|c|}
+\noindent{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|c|}
 \hline
-\rowcolor{black!8} \textbf{Chế độ đánh giá (Stage 4)} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{F1-SUP} & \textbf{F1-CON} & \textbf{F1-NEI} & \textbf{$\tau$} & \textbf{Trễ (ms)} \\ \hline
-\texttt{Oracle Evidence (188, 2 lớp SUP/CON)} & \textbf{0.8032} & \textbf{0.7862} & 0.8465 & 0.7259 & --- & 0.00 & 3.95 \\ \hline
-\texttt{Oracle Gold Abstract (300, 3 lớp)} & 0.5633 & 0.5525 & 0.5897 & 0.4853 & 0.5826 & 0.00 & 3.95 \\ \hline
-\texttt{E2E Top-1 Abstract (EN, Zero-Shot)} & 0.5433 & 0.5291 & 0.5798 & 0.4412 & 0.5664 & 0.00 & 12.13 \\ \hline
-\texttt{E2E Top-3 Sent (EN, Zero-Shot)} & 0.5833 & 0.5698 & 0.6494 & 0.4885 & 0.5714 & 0.00 & 4.89 \\ \hline
-\texttt{E2E Top-1 Abstract + Gate (EN)} & 0.6100 & 0.5777 & 0.6147 & 0.4262 & \textbf{0.6923} & 0.95 & 12.13 \\ \hline
-\textbf{\texttt{E2E Top-3 Sent + Gate (EN)}} & \textbf{0.6433} & \textbf{0.6156} & \textbf{0.6667} & \textbf{0.4912} & 0.6889 & \textbf{0.95} & \textbf{4.89} \\ \hline
-\texttt{E2E Direct VI $\to$ EN (No Gate)} & 0.4933 & 0.4755 & 0.5747 & 0.3972 & 0.4545 & 0.00 & 12.13 \\ \hline
-\textbf{\texttt{E2E Direct VI $\to$ EN (+Gate)}} & \textbf{0.5867} & \textbf{0.5515} & \textbf{0.6161} & 0.3770 & \textbf{0.6614} & \textbf{0.95} & 12.13 \\ \hline
+\rowcolor{black!8} \textbf{Chế độ đánh giá (Stage 4)} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{F1-SUP} & \textbf{F1-CON} & \textbf{F1-NEI} & \textbf{$\tau$} \\ \hline
+\texttt{Oracle Evidence (188, 2 lớp SUP/CON)} & \textbf{0.8032} & \textbf{0.7862} & 0.8465 & 0.7259 & --- & 0.00 \\ \hline
+\texttt{Oracle Gold Abstract (300, 3 lớp)} & 0.5633 & 0.5525 & 0.5897 & 0.4853 & 0.5826 & 0.00 \\ \hline
+\texttt{E2E Top-1 Abstract (EN, Zero-Shot)} & 0.5433 & 0.5291 & 0.5798 & 0.4412 & 0.5664 & 0.00 \\ \hline
+\texttt{E2E Top-3 Sent (EN, Zero-Shot)} & 0.5833 & 0.5698 & 0.6494 & 0.4885 & 0.5714 & 0.00 \\ \hline
+\texttt{E2E Top-1 Abstract + Gate (EN)} & 0.6100 & 0.5777 & 0.6147 & 0.4262 & \textbf{0.6923} & 0.95 \\ \hline
+\textbf{\texttt{E2E Top-3 Sent + Gate (EN)}} & \textbf{0.6433} & \textbf{0.6156} & \textbf{0.6667} & \textbf{0.4912} & 0.6889 & \textbf{0.95} \\ \hline
+\texttt{E2E Direct VI $\to$ EN (No Gate)} & 0.4933 & 0.4755 & 0.5747 & 0.3972 & 0.4545 & 0.00 \\ \hline
+\textbf{\texttt{E2E Direct VI $\to$ EN (+Gate)}} & \textbf{0.5867} & \textbf{0.5515} & \textbf{0.6161} & 0.3770 & \textbf{0.6614} & \textbf{0.95} \\ \hline
 \end{tabularx}
 }\par\smallskip
 
@@ -649,7 +649,7 @@ Trên toàn bộ $300$ truy vấn tập \texttt{allenai/scifact} \texttt{dev} ($
 
 Ba phát hiện nổi bật từ Bảng 5.7 và Hình 10:
 \begin{enumerate}
-  \item Vai trò quyết định của tầng truy xuất câu bằng chứng Stage 3 đối với Stage 4: Khi dùng Top-3 câu bằng chứng Stage 3 làm đầu vào thay vì cả abstract dài $\sim 200$ từ, hiệu năng End-to-End Zero-Shot tăng ngay $+4.00$ điểm Accuracy ($0.5433 \to 0.5833$) và $+4.07$ điểm Macro-F1 ($0.5291 \to 0.5698$), đồng thời giảm độ trễ NLI xuống $2.5\times$ ($12.13 \to 4.89\text{ ms/q}$). Việc loại bỏ các câu nền và phương pháp không liên quan giúp mô hình NLI tập trung trực tiếp vào mệnh đề kết luận của bài báo.
+  \item Vai trò quyết định của tầng truy xuất câu bằng chứng Stage 3 đối với Stage 4: Khi dùng Top-3 câu bằng chứng Stage 3 làm đầu vào thay vì cả abstract dài $\sim 200$ từ, hiệu năng End-to-End Zero-Shot tăng ngay $+4.00$ điểm Accuracy ($0.5433 \to 0.5833$) và $+4.07$ điểm Macro-F1 ($0.5291 \to 0.5698$). Việc loại bỏ các câu nền và phương pháp không liên quan giúp mô hình NLI tập trung trực tiếp vào mệnh đề kết luận của bài báo.
   \item Hiệu quả của cổng lọc độ liên quan từ Stage 2 ($\tau^* = 0.95$): Kết hợp xác suất liên quan chuẩn hóa từ \texttt{Qwen3-Reranker-0.6B} nâng cấu hình \texttt{E2E Top-3 Sent} từ $0.5833 \to 0.6433$ Accuracy ($+6.00$ điểm) và $0.5698 \to 0.6156$ Macro-F1 ($+4.58$ điểm), kéo \texttt{F1-NEI} từ $0.5714 \to 0.6889$ ($93/112$ trường hợp \texttt{NEI} được nhận diện đúng). Kết quả này thậm chí vượt kịch bản \texttt{Oracle Gold Abstract} thuần Zero-Shot ($0.5633$ Acc) vì điểm reranker lọc hiệu quả các abstract trích dẫn không chứa bằng chứng.
   \item Khả năng kiểm chứng trực tiếp Tiếng Việt $\to$ Tiếng Anh: Khi áp dụng cùng mô hình đa ngôn ngữ và cùng ngưỡng $\tau^* = 0.95$ lên truy vấn Tiếng Việt không qua dịch máy, \texttt{Direct VI $\to$ EN (+Gate)} đạt $0.5867$ Accuracy ($91.2\%$ so với Tiếng Anh) và $0.5515$ Macro-F1 ($+9.34$ điểm so với khi không có cổng lọc).
 \end{enumerate}
@@ -736,7 +736,7 @@ Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, 
   \item Phân tích theo cấu trúc nhãn của \texttt{allenai/scifact}: làm rõ định lượng khoảng cách hiệu năng giữa \texttt{SUPPORT} ($0.9198$), \texttt{CONTRADICT} ($0.8785$, nơi truy xuất ngữ nghĩa cao hơn BM25 gần $+15$ điểm) và \texttt{NEI} ($0.5564$; Bảng 5.2), đồng thời chỉ ra nhóm \texttt{NEI} chiếm $87.9\%$ lỗi ngoài Top-10 và $93.8\%$ ca bỏ sót ngoài Top-100 (Bảng 6.1); ở bài toán truy xuất mức câu đạt $\mathrm{Sent\ nDCG@5} = 0.6794$ (E2E Top-10) và $0.7854$ (Oracle; Bảng 5.3).
   \item Đánh giá tính tổng quát trên 3 bộ dữ liệu chuẩn (Bảng 4.1 và Bảng 5.4): giữ nguyên nhất quán thứ tự hiệu năng $\text{BM25} < \text{Dense} < \text{Hybrid Linear} < \text{Hybrid + Qwen3-Reranker}$ trên \texttt{SciFact-Full} ($1{,}109$ claims, $0.7735$; ổn định qua 5-Fold CV với $\alpha^* = 0.6$ trên $5/5$ fold), \texttt{BEIR NFCorpus} nhãn đa mức $0/1/2$ ($0.3867$, $+8.14$ điểm) và \texttt{BEIR SCIDOCS} ($25{,}657$ docs / $1{,}000$ queries, $0.2046$, $+36\%$ so với BM25).
   \item Hỗ trợ liền mạch truy vấn $\text{VI} \to \text{EN}$ trên cùng pipeline: \texttt{Direct VI $\to$ EN} đạt $0.7258$ (giữ $93.8\%$ hiệu năng tiếng Anh, gần ngang phương pháp dịch máy $0.7303$ mà không cần tầng dịch; Bảng 5.5) và tăng thêm $+3.12$ điểm ($0.7917$) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác (Bảng 5.6).
-  \item Hoàn thiện tầng phân loại lập trường kiểm chứng (Stage 4): \texttt{mDeBERTa-v3} đa ngôn ngữ đạt $\mathrm{Accuracy} = 80.32\%$ (Oracle 2 lớp), $64.33\%$ ($\mathrm{Macro\text{-}F1} = 0.6156$) ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan $\tau^* = 0.95$, và $58.67\%$ trực tiếp trên truy vấn Tiếng Việt với độ trễ chỉ $4.89\text{ ms/q}$ (Bảng 5.7).
+  \item Hoàn thiện tầng phân loại lập trường kiểm chứng (Stage 4): \texttt{mDeBERTa-v3} đa ngôn ngữ đạt $\mathrm{Accuracy} = 80.32\%$ (Oracle 2 lớp), $64.33\%$ ($\mathrm{Macro\text{-}F1} = 0.6156$) ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan $\tau^* = 0.95$, và $58.67\%$ ($\mathrm{Macro\text{-}F1} = 0.5515$) trực tiếp trên truy vấn Tiếng Việt (Bảng 5.7).
 \end{enumerate}
 
 \subsection{Hạn chế hiện tại}

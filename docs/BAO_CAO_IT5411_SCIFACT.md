@@ -422,20 +422,20 @@ Kết luận quan trọng cho bài toán Cross-Lingual IR:
 
 Ở Stage 4, pipeline sử dụng bộ phân loại NLI đa ngôn ngữ **`MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`** (~278M tham số, hỗ trợ cả EN và VI) kết hợp cổng lọc độ liên quan từ Stage 2 ($\tau^* = 0.95$ tinh chỉnh riêng trên 809 claims `train`, không rò rỉ sang `dev`):
 
-| Chế độ đánh giá (Stage 4) | Acc | Macro-F1 | F1-SUP | F1-CON | F1-NEI | $\tau$ | Trễ (ms/q) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Oracle Evidence (188, 2 lớp SUP/CON)` | **0.8032** | **0.7862** | 0.8465 | 0.7259 | — | 0.00 | 3.95 |
-| `Oracle Gold Abstract (300, 3 lớp)` | 0.5633 | 0.5525 | 0.5897 | 0.4853 | 0.5826 | 0.00 | 3.95 |
-| `E2E Top-1 Abstract (EN, Zero-Shot)` | 0.5433 | 0.5291 | 0.5798 | 0.4412 | 0.5664 | 0.00 | 12.13 |
-| `E2E Top-3 Sent (EN, Zero-Shot)` | 0.5833 | 0.5698 | 0.6494 | 0.4885 | 0.5714 | 0.00 | 4.89 |
-| `E2E Top-1 Abstract + Gate (EN)` | 0.6100 | 0.5777 | 0.6147 | 0.4262 | **0.6923** | 0.95 | 12.13 |
-| **`E2E Top-3 Sent + Gate (EN)`** | **0.6433** | **0.6156** | **0.6667** | **0.4912** | 0.6889 | **0.95** | **4.89** |
-| `E2E Direct VI → EN (No Gate)` | 0.4933 | 0.4755 | 0.5747 | 0.3972 | 0.4545 | 0.00 | 12.13 |
-| **`E2E Direct VI → EN (+Gate)`** | **0.5867** | **0.5515** | **0.6161** | 0.3770 | **0.6614** | **0.95** | 12.13 |
+| Chế độ đánh giá (Stage 4) | Acc | Macro-F1 | F1-SUP | F1-CON | F1-NEI | $\tau$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Oracle Evidence (188, 2 lớp SUP/CON)` | **0.8032** | **0.7862** | 0.8465 | 0.7259 | — | 0.00 |
+| `Oracle Gold Abstract (300, 3 lớp)` | 0.5633 | 0.5525 | 0.5897 | 0.4853 | 0.5826 | 0.00 |
+| `E2E Top-1 Abstract (EN, Zero-Shot)` | 0.5433 | 0.5291 | 0.5798 | 0.4412 | 0.5664 | 0.00 |
+| `E2E Top-3 Sent (EN, Zero-Shot)` | 0.5833 | 0.5698 | 0.6494 | 0.4885 | 0.5714 | 0.00 |
+| `E2E Top-1 Abstract + Gate (EN)` | 0.6100 | 0.5777 | 0.6147 | 0.4262 | **0.6923** | 0.95 |
+| **`E2E Top-3 Sent + Gate (EN)`** | **0.6433** | **0.6156** | **0.6667** | **0.4912** | 0.6889 | **0.95** |
+| `E2E Direct VI → EN (No Gate)` | 0.4933 | 0.4755 | 0.5747 | 0.3972 | 0.4545 | 0.00 |
+| **`E2E Direct VI → EN (+Gate)`** | **0.5867** | **0.5515** | **0.6161** | 0.3770 | **0.6614** | **0.95** |
 
 ![Hiệu năng phân loại lập trường Stage 4 và ma trận nhầm lẫn](../results/figures/fig14_label_verification.png)
 
-- **Vai trò của Stage 3:** Dùng Top-3 câu bằng chứng thay cho cả abstract tăng ngay `+4.00` điểm Accuracy (`0.5433 → 0.5833`) và giảm độ trễ `2.5x` (`12.13 → 4.89 ms/q`).
+- **Vai trò của Stage 3:** Dùng Top-3 câu bằng chứng thay cho cả abstract tăng ngay `+4.00` điểm Accuracy (`0.5433 → 0.5833`) và `+4.07` điểm Macro-F1 (`0.5291 → 0.5698`).
 - **Vai trò của cổng lọc Stage 2 ($\tau^* = 0.95$):** Nâng `E2E Top-3 Sent` lên **`0.6433` Accuracy / `0.6156` Macro-F1** (`F1-NEI` tăng từ `0.5714 → 0.6889`, `93/112` ca `NEI` đúng).
 - **Direct VI → EN:** Đạt **`0.5867` Accuracy** (`91.2%` so với EN) trực tiếp không cần dịch máy.
 
@@ -496,7 +496,7 @@ Báo cáo đã trình bày phương pháp tiếp cận, lựa chọn mô hình, 
 2. **Phân tích theo cấu trúc nhãn của `allenai/scifact`:** Làm rõ định lượng khoảng cách hiệu năng giữa `SUPPORT` (`0.9198`), `CONTRADICT` (`0.8785` — nơi truy xuất ngữ nghĩa cao hơn BM25 gần `+15` điểm) và `NEI` (`0.5564` — chiếm `87.9%` lỗi ngoài Top-10 và `93.8%` ca bỏ sót ngoài Top-100); đồng thời đạt **`Sentence nDCG@5 = 0.6794`** (E2E Top-10) và **`0.7854`** (Oracle) ở bài toán truy xuất mức câu.
 3. **Đánh giá tính tổng quát trên 3 bộ dữ liệu:** Giữ nguyên nhất quán thứ tự hiệu năng `BM25 < Dense < Hybrid Linear < Hybrid + Qwen3-Reranker` trên `SciFact-Full` (`1,109` claims, `0.7735`; ổn định qua `5-Fold CV` với $\alpha^* = 0.6$ trên 5/5 fold), `BEIR NFCorpus` nhãn đa mức `0/1/2` (`0.3867`, $+8.14$ điểm) và `BEIR SCIDOCS` (`25,657` docs / `1,000` queries, `0.2046`, $+36\%$ vs BM25).
 4. **Hỗ trợ liền mạch truy vấn VI → EN trên cùng pipeline:** `Direct VI → EN` đạt **`0.7258`** (giữ **93.8%** hiệu năng tiếng Anh, gần ngang phương pháp dịch máy `0.7303` mà không cần tầng dịch) và tăng thêm **`+3.12` điểm** (`0.7917`) khi thuật ngữ y sinh tiếng Việt được hiệu đính chuẩn xác.
-5. **Hoàn thiện tầng phân loại lập trường kiểm chứng (Stage 4):** `mDeBERTa-v3` NLI đa ngôn ngữ đạt **`80.32%` Accuracy** (Oracle 2 lớp), **`64.33%` Accuracy / `0.6156` Macro-F1** ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan $\tau^* = 0.95$, và **`58.67%` Accuracy** trực tiếp trên truy vấn Tiếng Việt với độ trễ chỉ **`4.89 ms/q`**.
+5. **Hoàn thiện tầng phân loại lập trường kiểm chứng (Stage 4):** `mDeBERTa-v3` NLI đa ngôn ngữ đạt **`80.32%` Accuracy** (Oracle 2 lớp), **`64.33%` Accuracy / `0.6156` Macro-F1** ở chế độ End-to-End 3 lớp kết hợp câu bằng chứng Stage 3 và cổng lọc độ liên quan $\tau^* = 0.95$, và **`58.67%` Accuracy** (`0.5515` Macro-F1) trực tiếp trên truy vấn Tiếng Việt.
 
 ## 7.2. Hạn chế Hiện tại
 
